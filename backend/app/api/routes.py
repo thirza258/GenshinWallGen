@@ -24,7 +24,9 @@ async def serve_ui():
     html_file = Path(__file__).parent.parent.parent / "templates" / "index.html"
     if not html_file.exists():
         html_file = Path(__file__).parent.parent / "templates" / "index.html"
-    return HTMLResponse(html_file.read_text())
+    if html_file.exists():
+        return HTMLResponse(html_file.read_text())
+    return HTMLResponse("<!DOCTYPE html><html><head><title>GenshinWallGen API</title></head><body><h1>GenshinWallGen API</h1><p>Backend API is running. The frontend is served on port 5155.</p></body></html>")
 
 @router.get("/api/source-images")
 async def get_source_images():

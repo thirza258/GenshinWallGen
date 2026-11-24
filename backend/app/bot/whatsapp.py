@@ -8,11 +8,17 @@ ACCESS_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN")
 PHONE_NUMBER_ID = os.getenv("WHATSAPP_PHONE_NUMBER_ID")
 
 def send_whatsapp_image(to: str, image_url: str):
+    access_token = os.getenv("WHATSAPP_ACCESS_TOKEN") or ACCESS_TOKEN
+    phone_number_id = os.getenv("WHATSAPP_PHONE_NUMBER_ID") or PHONE_NUMBER_ID
 
-    url = f"https://graph.facebook.com/v19.0/{PHONE_NUMBER_ID}/messages"
+    if not access_token or not phone_number_id or not to:
+        print("WhatsApp notification skipped: WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, or recipient not configured")
+        return
+
+    url = f"https://graph.facebook.com/v19.0/{phone_number_id}/messages"
 
     headers = {
-        "Authorization": f"Bearer {ACCESS_TOKEN}",
+        "Authorization": f"Bearer {access_token}",
         "Content-Type": "application/json",
     }
 
