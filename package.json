@@ -1,0 +1,30 @@
+{
+  "name": "genshin-wallgen",
+  "private": true,
+  "version": "0.1.0",
+  "description": "GenshinWallGen Desktop - a local-first Genshin Impact wallpaper studio",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run build:core && npm run dev -w @gwg/desktop",
+    "build": "npm run build:core && npm run build -w @gwg/desktop",
+    "build:core": "npm run build -w @gwg/core",
+    "test": "npm run build:core && npm run test -w @gwg/core && npm run test -w @gwg/cli",
+    "test:cli": "npm run test -w @gwg/cli",
+    "typecheck": "npm run build:core && npm run typecheck -w @gwg/core && npm run typecheck -w @gwg/desktop",
+    "package:linux": "npm run build:core && npm run package:linux -w @gwg/desktop",
+    "package:win": "npm run build:core && npm run package:win -w @gwg/desktop",
+    "package:mac": "npm run build:core && npm run package:mac -w @gwg/desktop",
+    "assets": "npm run build:core && node scripts/generate-assets.mjs",
+    "cli": "npm run build -w @gwg/core && node packages/gwg-cli/bin/gwg.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "allowScripts": {
+    "electron@45.5.0": true,
+    "esbuild@0.28.2": true
+  }
+}

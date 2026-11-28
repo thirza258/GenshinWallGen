@@ -1,0 +1,43 @@
+{
+  "name": "@gwg/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GenshinWallGen Desktop application",
+  "productName": "GenshinWallGen",
+  "desktopName": "genshinwallgen.desktop",
+  "homepage": "https://github.com/thirza258/GenshinWallGen",
+  "main": "./out/main/index.js",
+  "author": "GenshinWallGen contributors",
+  "license": "MIT",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "package": "npm run build && electron-builder --dir",
+    "package:linux": "npm run build && electron-builder --linux AppImage deb --publish never",
+    "package:win": "npm run build && electron-builder --win nsis --publish never",
+    "package:mac": "npm run build && electron-builder --mac dmg --publish never"
+  },
+  "dependencies": {
+    "@gwg/core": "*",
+    "@napi-rs/canvas": "^0.1.80",
+    "fflate": "^0.8.2",
+    "image-size": "^2.0.2",
+    "lucide-react": "^0.552.0",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.1.1",
+    "electron": "45.5.0",
+    "electron-builder": "^26.0.12",
+    "electron-vite": "^6.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2"
+  }
+}

@@ -1,0 +1,57 @@
+appId: com.genshinwallgen.desktop
+productName: GenshinWallGen
+executableName: genshinwallgen
+artifactName: GenshinWallGen-${version}-${arch}.${ext}
+copyright: Copyright © 2026 GenshinWallGen contributors
+directories:
+  output: release
+  buildResources: ../../assets/icons
+files:
+  - out/**/*
+  - package.json
+extraResources:
+  - from: ../../assets
+    to: builtin-assets
+asarUnpack:
+  - "**/*.node"
+fileAssociations:
+  - ext: gwg
+    name: GenshinWallGen Project
+    description: Editable GenshinWallGen wallpaper project
+    role: Editor
+  - ext: gwgpack
+    name: GenshinWallGen Project Package
+    description: Portable GenshinWallGen project with assets
+    role: Editor
+  - ext: gwgt
+    name: GenshinWallGen Template
+    description: Reusable GenshinWallGen wallpaper template
+    role: Editor
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Graphics
+  icon: ../../assets/icons/icon.png
+  maintainer: GenshinWallGen contributors
+  synopsis: Local-first Genshin Impact wallpaper studio
+  syncDesktopName: true
+deb:
+  packageName: genshinwallgen
+win:
+  target:
+    - nsis
+  icon: ../../assets/icons/icon.png
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+mac:
+  target:
+    - dmg
+  category: public.app-category.graphics-design
+  icon: ../../assets/icons/icon.png
+  hardenedRuntime: true
+  gatekeeperAssess: false

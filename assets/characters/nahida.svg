@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1536" viewBox="0 0 1024 1536">
+  <defs>
+    <radialGradient id="aura" cx="50%" cy="38%" r="55%">
+      <stop offset="0" stop-color="#a7e36b" stop-opacity=".42"/>
+      <stop offset=".45" stop-color="#a7e36b" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#a7e36b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17320c"/>
+      <stop offset=".45" stop-color="#080b12"/>
+      <stop offset="1" stop-color="#17320c"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17320c"/>
+      <stop offset=".5" stop-color="#a7e36b" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#17320c"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e4ffd0"/>
+      <stop offset=".35" stop-color="#a7e36b"/>
+      <stop offset=".7" stop-color="#a7e36b" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#e4ffd0" stop-opacity=".15"/>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="48"/></filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <g>
+    <circle cx="512" cy="600" r="500" fill="url(#aura)" filter="url(#blur)"/>
+    <circle cx="512" cy="500" r="300" fill="none" stroke="#a7e36b" stroke-opacity=".2" stroke-width="2" stroke-dasharray="3 16"/>
+    <circle cx="512" cy="500" r="360" fill="none" stroke="#e4ffd0" stroke-opacity=".1" stroke-width="1"/>
+    <circle cx="417.6" cy="244.8" r="6" fill="#e4ffd0" opacity="0.18"/><circle cx="853.2" cy="831.1" r="6" fill="#a7e36b" opacity="0.28"/><circle cx="53.2" cy="712.1" r="6" fill="#a7e36b" opacity="0.38"/><circle cx="716.4" cy="270.4" r="6" fill="#e4ffd0" opacity="0.48"/><circle cx="563.8" cy="1085.1" r="6" fill="#a7e36b" opacity="0.58"/><circle cx="277.8" cy="370.0" r="6" fill="#a7e36b" opacity="0.18"/><circle cx="892.8" cy="584.7" r="6" fill="#e4ffd0" opacity="0.28"/><circle cx="188.2" cy="965.9" r="6" fill="#a7e36b" opacity="0.38"/><circle cx="529.6" cy="213.0" r="6" fill="#a7e36b" opacity="0.48"/><circle cx="772.8" cy="963.8" r="6" fill="#e4ffd0" opacity="0.58"/><circle cx="221.9" cy="553.1" r="6" fill="#a7e36b" opacity="0.18"/><circle cx="813.6" cy="361.6" r="6" fill="#a7e36b" opacity="0.28"/><circle cx="413.2" cy="1091.9" r="6" fill="#e4ffd0" opacity="0.38"/><circle cx="353.4" cy="277.7" r="6" fill="#a7e36b" opacity="0.48"/><circle cx="887.7" cy="740.4" r="6" fill="#a7e36b" opacity="0.58"/><circle cx="86.1" cy="823.2" r="6" fill="#e4ffd0" opacity="0.18"/>
+    <path d="M 210 1090 C 240 830 360 720 512 720 C 664 720 784 830 814 1090 L 900 1536 L 124 1536 Z" fill="url(#body)" stroke="url(#rim)" stroke-width="3"/>
+    <path d="M 512 720 C 470 820 450 950 452 1100 C 454 1270 470 1410 512 1536 C 554 1410 570 1270 572 1100 C 574 950 554 820 512 720 Z" fill="#17320c" opacity=".65"/>
+    <path d="M 300 980 C 390 1010 440 1050 470 1120" fill="none" stroke="#a7e36b" stroke-opacity=".35" stroke-width="2"/>
+    <path d="M 724 980 C 634 1010 584 1050 554 1120" fill="none" stroke="#a7e36b" stroke-opacity=".35" stroke-width="2"/>
+    <ellipse cx="512" cy="492" rx="132" ry="164" fill="url(#body)" stroke="url(#rim)" stroke-width="3"/>
+    <path d="M 512 250 C 632 250 714 344 710 490 C 708 600 730 700 780 800 C 700 790 650 760 620 700 C 610 810 620 930 650 1040 C 570 960 530 850 520 720 C 512 640 500 580 480 540 C 460 620 440 720 400 820 C 360 920 300 1010 230 1080 C 300 960 330 850 330 720 C 300 780 260 820 200 850 C 280 730 312 620 312 500 C 310 350 392 250 512 250 Z" fill="url(#hair)" opacity=".92"/>
+    <path d="M 430 700 C 470 735 554 735 594 700 C 570 770 454 770 430 700 Z" fill="#17320c" stroke="#a7e36b" stroke-opacity=".35" stroke-width="2"/>
+    <circle cx="512" cy="1080" r="88" fill="none" stroke="#a7e36b" stroke-opacity=".38" stroke-width="2"/>
+    <circle cx="512" cy="1080" r="66" fill="#a7e36b" opacity=".08"/>
+    <path d="M 485.75 1099.25 C 487.5 1055.5, 524.25 1050.25, 538.25 1053.75 C 540 1088.75, 508.5 1109.75, 485.75 1099.25 Z" fill="#a7e36b"/><path d="M 492.75 1094 C 506.75 1081.75, 522.5 1071.25, 533.7 1060.75" stroke="#ffffff" stroke-width="3.85" stroke-linecap="round" opacity=".55" fill="none"/>
+    <path d="M 512 130 C 560 190 560 260 512 320 C 464 260 464 190 512 130 Z" fill="#a7e36b" opacity=".18" filter="url(#soft)"/>
+    <text x="512" y="1440" text-anchor="middle" font-family="Inter, sans-serif" font-size="38" font-weight="600" letter-spacing="14" fill="#e4ffd0" fill-opacity=".26">NAHIDA</text>
+    <text x="512" y="1478" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" font-weight="500" letter-spacing="6" fill="#a7e36b" fill-opacity=".4">SUMERU · DENDRO</text>
+  </g>
+</svg>

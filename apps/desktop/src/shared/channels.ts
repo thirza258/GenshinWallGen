@@ -1,0 +1,67 @@
+export const CH = {
+  appInfo: "app:info",
+  appOpenPath: "app:open-path",
+  appOpenExternal: "app:open-external",
+  appSetTheme: "app:set-theme",
+  windowMinimize: "window:minimize",
+  windowMaximize: "window:maximize",
+  windowClose: "window:close",
+  windowIsMaximized: "window:is-maximized",
+  windowMaximizedChanged: "window:maximized-changed",
+  menuAction: "menu:action",
+
+  librarySnapshot: "library:snapshot",
+  libraryRefresh: "library:refresh",
+
+  settingsGet: "settings:get",
+  settingsUpdate: "settings:update",
+
+  projectSave: "project:save",
+  projectOpen: "project:open",
+  projectOpenPath: "project:open-path",
+  projectDelete: "project:delete",
+  projectFavorite: "project:favorite",
+  projectPreview: "project:preview",
+  projectRecoveryList: "project:recovery-list",
+  projectRecoveryRead: "project:recovery-read",
+  projectRecoverySave: "project:recovery-save",
+  projectRecoveryDelete: "project:recovery-delete",
+  projectPackage: "project:package",
+
+  templateSave: "template:save",
+  templateImport: "template:import",
+  templateExport: "template:export",
+  templateDelete: "template:delete",
+  templateRead: "template:read",
+
+  assetsImport: "assets:import",
+  assetsDelete: "assets:delete",
+  assetsFavorite: "assets:favorite",
+  assetsLocate: "assets:locate",
+
+  fontsImport: "fonts:import",
+  fontsList: "fonts:list",
+
+  renderGenerate: "render:generate",
+  renderExport: "render:export",
+  renderCancel: "render:cancel",
+  renderProgress: "render:progress",
+
+  monitorsList: "monitors:list",
+  wallpaperSet: "wallpaper:set",
+  wallpaperDelete: "wallpaper:delete",
+  wallpaperFavorite: "wallpaper:favorite",
+  wallpaperReveal: "wallpaper:reveal",
+  rotationNext: "wallpaper:rotation-next",
+  rotationStatus: "wallpaper:rotation-status",
+
+  aiTest: "ai:test",
+  aiGenerate: "ai:generate",
+  aiLocalDesign: "ai:local-design",
+  aiSetKey: "ai:set-key",
+  aiHasKey: "ai:has-key",
+
+  builtinManifest: "builtin:manifest",
+  builtinUrl: "builtin:url",
+  libraryPaths: "library:paths",
+} as const;

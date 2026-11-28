@@ -1,0 +1,17 @@
+{
+  "name": "@gwg/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Command-line companion for GenshinWallGen, built on the shared core renderer",
+  "bin": {
+    "gwg": "./bin/gwg.mjs"
+  },
+  "dependencies": {
+    "@gwg/core": "*",
+    "@napi-rs/canvas": "^0.1.80"
+  },
+  "scripts": {
+    "test": "node --test test"
+  }
+}

@@ -1,0 +1,903 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-28T14:13:06.988Z",
+  "note": "Character portraits are original abstract placeholders, not official Genshin Impact artwork.",
+  "characters": [
+    {
+      "assetId": "char-furina",
+      "characterId": "furina",
+      "name": "Furina",
+      "category": "characters",
+      "path": "characters/furina.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-neuvillette",
+      "characterId": "neuvillette",
+      "name": "Neuvillette",
+      "category": "characters",
+      "path": "characters/neuvillette.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-nahida",
+      "characterId": "nahida",
+      "name": "Nahida",
+      "category": "characters",
+      "path": "characters/nahida.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-raiden",
+      "characterId": "raiden",
+      "name": "Raiden Shogun",
+      "category": "characters",
+      "path": "characters/raiden.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-yae-miko",
+      "characterId": "yae-miko",
+      "name": "Yae Miko",
+      "category": "characters",
+      "path": "characters/yae-miko.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-kazuha",
+      "characterId": "kazuha",
+      "name": "Kaedehara Kazuha",
+      "category": "characters",
+      "path": "characters/kazuha.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-hu-tao",
+      "characterId": "hu-tao",
+      "name": "Hu Tao",
+      "category": "characters",
+      "path": "characters/hu-tao.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-zhongli",
+      "characterId": "zhongli",
+      "name": "Zhongli",
+      "category": "characters",
+      "path": "characters/zhongli.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-ganyu",
+      "characterId": "ganyu",
+      "name": "Ganyu",
+      "category": "characters",
+      "path": "characters/ganyu.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-xiao",
+      "characterId": "xiao",
+      "name": "Xiao",
+      "category": "characters",
+      "path": "characters/xiao.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-venti",
+      "characterId": "venti",
+      "name": "Venti",
+      "category": "characters",
+      "path": "characters/venti.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-klee",
+      "characterId": "klee",
+      "name": "Klee",
+      "category": "characters",
+      "path": "characters/klee.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-diluc",
+      "characterId": "diluc",
+      "name": "Diluc",
+      "category": "characters",
+      "path": "characters/diluc.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-jean",
+      "characterId": "jean",
+      "name": "Jean",
+      "category": "characters",
+      "path": "characters/jean.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-mona",
+      "characterId": "mona",
+      "name": "Mona",
+      "category": "characters",
+      "path": "characters/mona.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-keqing",
+      "characterId": "keqing",
+      "name": "Keqing",
+      "category": "characters",
+      "path": "characters/keqing.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-ayaka",
+      "characterId": "ayaka",
+      "name": "Kamisato Ayaka",
+      "category": "characters",
+      "path": "characters/ayaka.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-yoimiya",
+      "characterId": "yoimiya",
+      "name": "Yoimiya",
+      "category": "characters",
+      "path": "characters/yoimiya.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-kokomi",
+      "characterId": "kokomi",
+      "name": "Sangonomiya Kokomi",
+      "category": "characters",
+      "path": "characters/kokomi.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-itto",
+      "characterId": "itto",
+      "name": "Arataki Itto",
+      "category": "characters",
+      "path": "characters/itto.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-shenhe",
+      "characterId": "shenhe",
+      "name": "Shenhe",
+      "category": "characters",
+      "path": "characters/shenhe.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-yelan",
+      "characterId": "yelan",
+      "name": "Yelan",
+      "category": "characters",
+      "path": "characters/yelan.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-nilou",
+      "characterId": "nilou",
+      "name": "Nilou",
+      "category": "characters",
+      "path": "characters/nilou.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-tighnari",
+      "characterId": "tighnari",
+      "name": "Tighnari",
+      "category": "characters",
+      "path": "characters/tighnari.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-cyno",
+      "characterId": "cyno",
+      "name": "Cyno",
+      "category": "characters",
+      "path": "characters/cyno.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-wanderer",
+      "characterId": "wanderer",
+      "name": "Wanderer",
+      "category": "characters",
+      "path": "characters/wanderer.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-alhaitham",
+      "characterId": "alhaitham",
+      "name": "Alhaitham",
+      "category": "characters",
+      "path": "characters/alhaitham.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-dehya",
+      "characterId": "dehya",
+      "name": "Dehya",
+      "category": "characters",
+      "path": "characters/dehya.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-baizhu",
+      "characterId": "baizhu",
+      "name": "Baizhu",
+      "category": "characters",
+      "path": "characters/baizhu.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-lyney",
+      "characterId": "lyney",
+      "name": "Lyney",
+      "category": "characters",
+      "path": "characters/lyney.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-lynette",
+      "characterId": "lynette",
+      "name": "Lynette",
+      "category": "characters",
+      "path": "characters/lynette.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-freminet",
+      "characterId": "freminet",
+      "name": "Freminet",
+      "category": "characters",
+      "path": "characters/freminet.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-navia",
+      "characterId": "navia",
+      "name": "Navia",
+      "category": "characters",
+      "path": "characters/navia.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-clorinde",
+      "characterId": "clorinde",
+      "name": "Clorinde",
+      "category": "characters",
+      "path": "characters/clorinde.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-arlecchino",
+      "characterId": "arlecchino",
+      "name": "Arlecchino",
+      "category": "characters",
+      "path": "characters/arlecchino.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-chasca",
+      "characterId": "chasca",
+      "name": "Chasca",
+      "category": "characters",
+      "path": "characters/chasca.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-mavuika",
+      "characterId": "mavuika",
+      "name": "Mavuika",
+      "category": "characters",
+      "path": "characters/mavuika.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-citlali",
+      "characterId": "citlali",
+      "name": "Citlali",
+      "category": "characters",
+      "path": "characters/citlali.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-mualani",
+      "characterId": "mualani",
+      "name": "Mualani",
+      "category": "characters",
+      "path": "characters/mualani.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-kinich",
+      "characterId": "kinich",
+      "name": "Kinich",
+      "category": "characters",
+      "path": "characters/kinich.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-xilonen",
+      "characterId": "xilonen",
+      "name": "Xilonen",
+      "category": "characters",
+      "path": "characters/xilonen.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-emilie",
+      "characterId": "emilie",
+      "name": "Emilie",
+      "category": "characters",
+      "path": "characters/emilie.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-sigewinne",
+      "characterId": "sigewinne",
+      "name": "Sigewinne",
+      "category": "characters",
+      "path": "characters/sigewinne.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-wriothesley",
+      "characterId": "wriothesley",
+      "name": "Wriothesley",
+      "category": "characters",
+      "path": "characters/wriothesley.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-charlotte",
+      "characterId": "charlotte",
+      "name": "Charlotte",
+      "category": "characters",
+      "path": "characters/charlotte.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-chevreuse",
+      "characterId": "chevreuse",
+      "name": "Chevreuse",
+      "category": "characters",
+      "path": "characters/chevreuse.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-xianyun",
+      "characterId": "xianyun",
+      "name": "Xianyun",
+      "category": "characters",
+      "path": "characters/xianyun.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-chiori",
+      "characterId": "chiori",
+      "name": "Chiori",
+      "category": "characters",
+      "path": "characters/chiori.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-sethos",
+      "characterId": "sethos",
+      "name": "Sethos",
+      "category": "characters",
+      "path": "characters/sethos.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-kachina",
+      "characterId": "kachina",
+      "name": "Kachina",
+      "category": "characters",
+      "path": "characters/kachina.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-ororon",
+      "characterId": "ororon",
+      "name": "Ororon",
+      "category": "characters",
+      "path": "characters/ororon.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-fischl",
+      "characterId": "fischl",
+      "name": "Fischl",
+      "category": "characters",
+      "path": "characters/fischl.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-bennett",
+      "characterId": "bennett",
+      "name": "Bennett",
+      "category": "characters",
+      "path": "characters/bennett.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-xingqiu",
+      "characterId": "xingqiu",
+      "name": "Xingqiu",
+      "category": "characters",
+      "path": "characters/xingqiu.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-beidou",
+      "characterId": "beidou",
+      "name": "Beidou",
+      "category": "characters",
+      "path": "characters/beidou.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-xiangling",
+      "characterId": "xiangling",
+      "name": "Xiangling",
+      "category": "characters",
+      "path": "characters/xiangling.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-noelle",
+      "characterId": "noelle",
+      "name": "Noelle",
+      "category": "characters",
+      "path": "characters/noelle.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-sucrose",
+      "characterId": "sucrose",
+      "name": "Sucrose",
+      "category": "characters",
+      "path": "characters/sucrose.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-barbara",
+      "characterId": "barbara",
+      "name": "Barbara",
+      "category": "characters",
+      "path": "characters/barbara.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-collei",
+      "characterId": "collei",
+      "name": "Collei",
+      "category": "characters",
+      "path": "characters/collei.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-faruzan",
+      "characterId": "faruzan",
+      "name": "Faruzan",
+      "category": "characters",
+      "path": "characters/faruzan.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-layla",
+      "characterId": "layla",
+      "name": "Layla",
+      "category": "characters",
+      "path": "characters/layla.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-candace",
+      "characterId": "candace",
+      "name": "Candace",
+      "category": "characters",
+      "path": "characters/candace.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-kaveh",
+      "characterId": "kaveh",
+      "name": "Kaveh",
+      "category": "characters",
+      "path": "characters/kaveh.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-kirara",
+      "characterId": "kirara",
+      "name": "Kirara",
+      "category": "characters",
+      "path": "characters/kirara.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-gaming",
+      "characterId": "gaming",
+      "name": "Gaming",
+      "category": "characters",
+      "path": "characters/gaming.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-yanfei",
+      "characterId": "yanfei",
+      "name": "Yanfei",
+      "category": "characters",
+      "path": "characters/yanfei.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-rosaria",
+      "characterId": "rosaria",
+      "name": "Rosaria",
+      "category": "characters",
+      "path": "characters/rosaria.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-sayu",
+      "characterId": "sayu",
+      "name": "Sayu",
+      "category": "characters",
+      "path": "characters/sayu.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-diona",
+      "characterId": "diona",
+      "name": "Diona",
+      "category": "characters",
+      "path": "characters/diona.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-thoma",
+      "characterId": "thoma",
+      "name": "Thoma",
+      "category": "characters",
+      "path": "characters/thoma.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-gorou",
+      "characterId": "gorou",
+      "name": "Gorou",
+      "category": "characters",
+      "path": "characters/gorou.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-kujou-sara",
+      "characterId": "kujou-sara",
+      "name": "Kujou Sara",
+      "category": "characters",
+      "path": "characters/kujou-sara.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-heizou",
+      "characterId": "heizou",
+      "name": "Shikanoin Heizou",
+      "category": "characters",
+      "path": "characters/heizou.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-yun-jin",
+      "characterId": "yun-jin",
+      "name": "Yun Jin",
+      "category": "characters",
+      "path": "characters/yun-jin.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    },
+    {
+      "assetId": "char-kuki-shinobu",
+      "characterId": "kuki-shinobu",
+      "name": "Kuki Shinobu",
+      "category": "characters",
+      "path": "characters/kuki-shinobu.svg",
+      "width": 1024,
+      "height": 1536,
+      "source": "builtin"
+    }
+  ],
+  "backgrounds": [
+    {
+      "assetId": "bg-abyssal-tide",
+      "name": "Abyssal Tide",
+      "category": "backgrounds",
+      "path": "backgrounds/abyssal-tide.svg",
+      "width": 2560,
+      "height": 1440,
+      "source": "builtin"
+    },
+    {
+      "assetId": "bg-golden-hour",
+      "name": "Golden Hour",
+      "category": "backgrounds",
+      "path": "backgrounds/golden-hour.svg",
+      "width": 2560,
+      "height": 1440,
+      "source": "builtin"
+    },
+    {
+      "assetId": "bg-sakura-mist",
+      "name": "Sakura Mist",
+      "category": "backgrounds",
+      "path": "backgrounds/sakura-mist.svg",
+      "width": 2560,
+      "height": 1440,
+      "source": "builtin"
+    },
+    {
+      "assetId": "bg-verdant-hush",
+      "name": "Verdant Hush",
+      "category": "backgrounds",
+      "path": "backgrounds/verdant-hush.svg",
+      "width": 2560,
+      "height": 1440,
+      "source": "builtin"
+    },
+    {
+      "assetId": "bg-electro-storm",
+      "name": "Electro Storm",
+      "category": "backgrounds",
+      "path": "backgrounds/electro-storm.svg",
+      "width": 2560,
+      "height": 1440,
+      "source": "builtin"
+    },
+    {
+      "assetId": "bg-frostfall",
+      "name": "Frostfall",
+      "category": "backgrounds",
+      "path": "backgrounds/frostfall.svg",
+      "width": 2560,
+      "height": 1440,
+      "source": "builtin"
+    },
+    {
+      "assetId": "bg-ember-dusk",
+      "name": "Ember Dusk",
+      "category": "backgrounds",
+      "path": "backgrounds/ember-dusk.svg",
+      "width": 2560,
+      "height": 1440,
+      "source": "builtin"
+    },
+    {
+      "assetId": "bg-celestial-map",
+      "name": "Celestial Map",
+      "category": "backgrounds",
+      "path": "backgrounds/celestial-map.svg",
+      "width": 2560,
+      "height": 1440,
+      "source": "builtin"
+    },
+    {
+      "assetId": "bg-jade-terrace",
+      "name": "Jade Terrace",
+      "category": "backgrounds",
+      "path": "backgrounds/jade-terrace.svg",
+      "width": 2560,
+      "height": 1440,
+      "source": "builtin"
+    },
+    {
+      "assetId": "bg-void-bloom",
+      "name": "Void Bloom",
+      "category": "backgrounds",
+      "path": "backgrounds/void-bloom.svg",
+      "width": 2560,
+      "height": 1440,
+      "source": "builtin"
+    }
+  ],
+  "fonts": [
+    {
+      "family": "Inter",
+      "path": "fonts/Inter.ttf",
+      "weights": "100-900"
+    },
+    {
+      "family": "Cinzel",
+      "path": "fonts/Cinzel.ttf",
+      "weights": "400-900"
+    },
+    {
+      "family": "Noto Sans SC",
+      "path": "fonts/NotoSansSC.ttf",
+      "weights": "100-900"
+    }
+  ],
+  "templatePreviews": {
+    "aurora-furina": "template-previews/aurora-furina.png",
+    "eternal-euthymia": "template-previews/eternal-euthymia.png",
+    "akasha-wisdom": "template-previews/akasha-wisdom.png",
+    "noir-balemoon": "template-previews/noir-balemoon.png",
+    "neuvillette-minimal": "template-previews/neuvillette-minimal.png",
+    "ultrawide-horizon": "template-previews/ultrawide-horizon.png",
+    "mobile-focalors": "template-previews/mobile-focalors.png",
+    "desktop-command-center": "template-previews/desktop-command-center.png",
+    "amoled-noir": "template-previews/amoled-noir.png",
+    "dual-monitor-duality": "template-previews/dual-monitor-duality.png",
+    "cinematic-lyney": "template-previews/cinematic-lyney.png",
+    "sakura-reverie": "template-previews/sakura-reverie.png",
+    "eightk-teyvat": "template-previews/eightk-teyvat.png"
+  },
+  "icons": {
+    "app": "icons/icon.png",
+    "app256": "icons/icon-256.png",
+    "tray": "icons/tray.png",
+    "tray2x": "icons/tray@2x.png",
+    "source": "icons/icon.svg"
+  },
+  "sample": {
+    "path": "samples/aurora-reverie.gwg",
+    "preview": "samples/preview.png",
+    "name": "Aurora Reverie — Sample"
+  }
+}

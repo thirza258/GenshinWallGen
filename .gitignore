@@ -5,7 +5,11 @@ __pycache__/
 dist/
 build/
 *.egg-info/
+node_modules/
 
 # Ignore generated wallpapers
 .env
 docker-compose.prod.yml
+# Desktop build output
+apps/desktop/out/
+apps/desktop/release/

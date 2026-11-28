@@ -9,6 +9,27 @@ It also includes **Pixel Studio**, a separate workspace for drawing pixel art, a
 
 The stack is designed to run with Docker Compose only. No manual database setup and no separate MinIO install are required.
 
+## Desktop Platform
+
+This repository now ships a second, independent platform alongside the web app: **GenshinWallGen Desktop**, a local-first wallpaper studio for Windows, Linux and macOS. It reuses the same template/character data through a shared core renderer, but it does not replace or require the web frontend or backend.
+
+- Editable `.gwg` projects with image, text, shape, widget and effect layers
+- Local Canvas2D rendering in a background worker, with PNG/JPEG/WebP export
+- Set-wallpaper integration, monitor detection, wallpaper history and rotation
+- Crash recovery, autosave, render cache, optional AI design assistant
+- A `gwg` CLI that creates, inspects and renders the same projects offline
+- GitHub Actions builds Windows installers and Linux packages; tag pushes create a draft release
+
+```bash
+npm install
+npm run dev            # launch the desktop studio
+npm run build          # compile core + desktop
+npm test               # core unit tests + CLI integration tests
+npm run package:linux  # AppImage and .deb (package:win / package:mac also exist)
+```
+
+See [docs/desktop.md](docs/desktop.md) for features, project formats, the CLI, storage layout and packaging notes. The web app below continues to run exactly as before.
+
 ## What Runs In Compose
 
 - `frontend` - React app served by Nginx on `http://localhost:5155`
@@ -120,9 +141,15 @@ Fresh volumes are initialized once from the bundled database. Existing persisten
 
 ```text
 .
-├── backend/
-├── frontend/
-├── source/
+├── backend/            # web API (unchanged)
+├── frontend/           # web app, Nginx and Pixel Studio (unchanged)
+├── apps/desktop/       # GenshinWallGen Desktop (Electron + React)
+├── packages/gwg-core/  # shared project schema, templates, renderer
+├── packages/gwg-cli/   # gwg command-line companion
+├── assets/             # built-in desktop artwork, fonts and icons
+├── samples/            # example .gwg project and preview
+├── source/             # web wallpaper source artwork
+├── docs/
 ├── docker-compose.yml
 └── README.md
 ```
