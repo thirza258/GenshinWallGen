@@ -58,7 +58,7 @@ Building the Windows installer on Linux requires Wine, so the supported cross-pl
 
 - **Pushing a tag matching `v*`** runs typecheck and the full test suite, builds the Windows and Linux packages, and publishes a **GitHub Release** containing both platforms' installers.
 - The tag must match the version in `apps/desktop/package.json`; the workflow fails early if they differ.
-- **Windows** (`windows-latest`) produces the NSIS `.exe`, blockmap and `latest.yml`.
+- **Windows** (`windows-latest`) produces the NSIS `.exe` and its blockmap.
 - **Linux** (`ubuntu-latest`) produces the AppImage and `.deb`.
 - Build artifacts are also uploaded to the workflow run for inspection.
 

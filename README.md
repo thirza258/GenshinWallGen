@@ -13,6 +13,8 @@ The stack is designed to run with Docker Compose only. No manual database setup 
 
 This repository now ships a second, independent platform alongside the web app: **GenshinWallGen Desktop**, a local-first wallpaper studio for Windows, Linux and macOS. It reuses the same template/character data through a shared core renderer, but it does not replace or require the web frontend or backend.
 
+Windows and Linux installers are published on the [Releases](https://github.com/thirza258/GenshinWallGen/releases) page whenever a `v*` tag is pushed.
+
 - Editable `.gwg` projects with image, text, shape, widget and effect layers
 - Local Canvas2D rendering in a background worker, with PNG/JPEG/WebP export
 - Set-wallpaper integration, monitor detection, wallpaper history and rotation
