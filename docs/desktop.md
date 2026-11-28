@@ -50,28 +50,29 @@ npm run package:win
 # apps/desktop/release/GenshinWallGen-<version>-x64.exe
 ```
 
-Building the Windows installer on Linux requires Wine, so the supported cross-platform path is the GitHub Actions workflow below. The installer is not code-signed yet; Windows SmartScreen may warn on first launch until a signing certificate is configured.
+Building the Windows installer on Linux requires Wine, so the supported cross-platform path is the tag-driven GitHub Actions workflow below. The installer is not code-signed yet; Windows SmartScreen may warn on first launch until a signing certificate is configured.
 
 ## GitHub Actions release pipeline
 
-`.github/workflows/release.yml` builds the app on GitHub-hosted runners:
+`.github/workflows/release.yml` builds and publishes the app from Git tags:
 
-- **Every branch push / pull request to `main`** runs typecheck, the full test suite, and both build jobs.
+- **Pushing a tag matching `v*`** runs typecheck and the full test suite, builds the Windows and Linux packages, and publishes a **GitHub Release** containing both platforms' installers.
+- The tag must match the version in `apps/desktop/package.json`; the workflow fails early if they differ.
 - **Windows** (`windows-latest`) produces the NSIS `.exe`, blockmap and `latest.yml`.
 - **Linux** (`ubuntu-latest`) produces the AppImage and `.deb`.
-- **Tag pushes (`v*`)** additionally create a **draft GitHub Release** containing both platforms' artifacts.
-- **Manual dispatch** builds artifacts; optionally provide a tag to create a draft release.
+- Build artifacts are also uploaded to the workflow run for inspection.
 
-Every run also uploads installers as Actions artifacts, so a signed-in maintainer can download the Windows installer from the run summary without publishing anything. The workflow uses only the default `GITHUB_TOKEN` and does not require signing secrets.
+The workflow uses only the default `GITHUB_TOKEN` and does not require signing secrets.
 
-To cut a draft release:
+To publish a release:
 
 ```bash
+# bump apps/desktop/package.json (and package versions) first
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-Then review the draft release in GitHub and publish it when the unsigned artifacts are acceptable.
+The tag push triggers the build and publishes the release automatically. The Windows installer is currently unsigned, so SmartScreen may warn on first launch until a signing certificate is configured.
 
 ## Feature overview
 

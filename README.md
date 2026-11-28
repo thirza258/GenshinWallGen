@@ -18,7 +18,7 @@ This repository now ships a second, independent platform alongside the web app: 
 - Set-wallpaper integration, monitor detection, wallpaper history and rotation
 - Crash recovery, autosave, render cache, optional AI design assistant
 - A `gwg` CLI that creates, inspects and renders the same projects offline
-- GitHub Actions builds Windows installers and Linux packages; tag pushes create a draft release
+- GitHub Actions builds and publishes Windows/Linux releases when a `v*` Git tag is pushed
 
 ```bash
 npm install
