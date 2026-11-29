@@ -16,3 +16,7 @@ apps/desktop/release/
 
 # Visual regression failure artifacts
 packages/gwg-core/tests/fixtures/*.actual.png
+
+# Editor swap files
+*.swp
+*.swo
