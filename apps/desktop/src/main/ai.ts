@@ -1,7 +1,9 @@
 import {
   BUILTIN_TEMPLATES,
   CHARACTERS,
+  OpenRouterProvider,
   WallpaperProjectSchema,
+  buildProjectFromDesignPlan,
   createId,
   getCharacter,
   instantiateTemplate,
@@ -296,6 +298,37 @@ export class AiService {
     const apiKey = await this.secrets.get(settings.ai.provider);
     if (!apiKey && settings.ai.provider !== "ollama") {
       throw new Error("Add an API key in Settings, or use the local design assistant instead.");
+    }
+    if (settings.ai.provider === "openrouter") {
+      const provider = new OpenRouterProvider({
+        apiKey,
+        model: settings.ai.model,
+        baseUrl: settings.ai.baseUrl,
+        referer: "https://github.com/thirza258/GenshinWallGen",
+        title: "GenshinWallGen Desktop",
+      });
+      const result = await provider.generatePlan({
+        prompt: request.prompt,
+        width: request.width,
+        height: request.height,
+        characterId: request.characterId,
+        templateId: request.templateId,
+      });
+      const project = buildProjectFromDesignPlan(
+        { ...result.plan, canvas: { width: request.width, height: request.height } },
+        {
+          width: request.width,
+          height: request.height,
+          characterId: request.characterId,
+          templateId: request.templateId,
+        },
+      );
+      const usage = result.usage?.totalTokens ? ` · ${result.usage.totalTokens} tokens` : "";
+      return {
+        project,
+        explanation: `${result.explanation} The design plan was validated and laid out by the local layout engine.`,
+        provider: `openrouter · ${result.model}${usage}`,
+      };
     }
     const prompt = [
       `Design a wallpaper at ${request.width}×${request.height}.`,

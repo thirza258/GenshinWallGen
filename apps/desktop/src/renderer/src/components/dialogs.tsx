@@ -572,11 +572,15 @@ export function AiPanel() {
             <div>
               <strong>Cloud provider</strong>
               <p>
-                {settings?.ai.provider ?? "openai"} · {settings?.ai.model ?? "not configured"}.{" "}
+                {settings?.ai.provider ?? "openrouter"} · {settings?.ai.model ?? "not configured"}.{" "}
                 {cloudEnabled
-                  ? settings?.ai.hasKey
-                    ? "API key stored locally with OS encryption."
-                    : "Add an API key in Settings, or use the local engine."
+                  ? settings?.ai.provider === "openrouter"
+                    ? settings?.ai.hasKey
+                      ? "OpenRouter returns a validated design plan; the local layout engine places every layer."
+                      : "Add an OpenRouter API key in Settings, or use the local engine."
+                    : settings?.ai.hasKey
+                      ? "API key stored locally with OS encryption."
+                      : "Add an API key in Settings, or use the local engine."
                   : "Cloud features are off. Enable them in Settings → Privacy to send prompts to a provider."}
               </p>
             </div>

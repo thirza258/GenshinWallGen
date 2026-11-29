@@ -91,13 +91,15 @@ The tag push triggers the build and publishes the release automatically. The Win
 - Layer reordering, visibility, locking, duplication, multi-select and undo/redo
 - Searchable character browser with element, weapon and rarity filters
 - Template browser with 13 built-in compositions and user-saved templates
+- Smart layout engine for character/text side, safe areas and responsive repositioning
 - Project packaging, template import and template export
+- Batch generation through the CLI (characters × resolutions) backed by a priority queue with retries, cancellation and deduplication
 - Desktop, canvas and multi-monitor preview
 - PNG, JPEG and WebP export with quality control
 - Batch rendering through the CLI for a folder of projects
 - Render cache keyed by project, assets, renderer version and resolution
 - Autosave plus crash recovery for unsaved sessions
-- Optional AI design assistant (OpenAI-compatible, OpenRouter, Gemini or Ollama). The AI returns a validated project, never an image or a shell command. A deterministic local design assistant works without a key.
+- Optional AI design assistant. **OpenRouter is the default cloud provider.** The AI returns a validated design plan, never an image or a shell command; the shared layout engine deterministically places every layer. A local design engine works without a key. See [docs/openrouter.md](openrouter.md).
 
 ### Desktop integration
 
@@ -141,11 +143,35 @@ npm run cli -- preview furina.gwg --out preview.png
 # Render every project in a folder
 npm run cli -- batch ./projects --out-dir ./renders --format webp
 
+# Structured OpenRouter design plan → project → 4K render
+OPENROUTER_API_KEY=sk-or-... npm run cli -- ai \
+  "dark Furina wallpaper, character right, empty left for text" \
+  --out furina.gwg --render furina.png --width 3840 --height 2160
+
+# Batch: 3 characters × 3 resolutions, queued with bounded concurrency
+npm run cli -- batch generate \
+  --template aurora-furina \
+  --characters furina,nahida,raiden \
+  --resolutions 1920x1080,2560x1440,3840x2160 \
+  --out-dir renders --format webp --concurrency 2
+
 # Apply an exported image to the desktop
 npm run cli -- render furina.gwg --out furina.png --set-wallpaper
 ```
 
-`npm run cli -- <command>` rebuilds `@gwg/core` first. Rendering uses the same `renderProjectToCanvas` path as the desktop app, and output can be verified with `npm test` (the CLI suite creates, inspects and renders a project end to end).
+`npm run cli -- <command>` rebuilds `@gwg/core` first. Rendering uses the same `renderProjectToCanvas` path as the desktop app, and output can be verified with `npm test` (the CLI suite creates, inspects and renders a project end to end). Without an OpenRouter key, `gwg ai` automatically uses the offline planner.
+
+## Testing and visual regression
+
+```bash
+npm test
+```
+
+The core suite includes unit tests for schema, migrations, bundles, factories, templates, renderer, smart layout, design plans, OpenRouter requests, the generation queue, batch expansion and the CLI. `packages/gwg-core/tests/visual.test.ts` renders a canonical Aurora/Furina project and compares it perceptually against `tests/fixtures/golden-aurora.png`; unexpected layout, font or effect regressions fail the build. To intentionally accept a renderer change:
+
+```bash
+UPDATE_VISUAL_SNAPSHOTS=1 npm test -w @gwg/core
+```
 
 ## Data locations
 

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { spawn, spawnSync } from "node:child_process";
+import { createServer } from "node:http";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,6 +18,30 @@ function gwg(args, options = {}) {
     timeout: 120_000,
     ...options,
   });
+}
+
+function gwgAsync(args, options = {}) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [cli, ...args], {
+      cwd: repoRoot,
+      ...options,
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk;
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk;
+    });
+    child.on("close", (status) => resolve({ status, stdout, stderr }));
+  });
+}
+
+function expectProject(project, expected) {
+  assert.equal(project.canvas.width, expected.width);
+  assert.equal(project.canvas.height, expected.height);
+  assert.equal(project.metadata.characterId, expected.characterId);
 }
 
 describe("gwg CLI", () => {
@@ -104,6 +129,125 @@ describe("gwg CLI", () => {
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /2 rendered, 0 failed/);
     for (const name of ["furina", "nahida"]) {
+      const buffer = await readFile(path.join(outDir, `${name}.webp`));
+      assert.equal(buffer.subarray(0, 4).toString("ascii"), "RIFF");
+    }
+  });
+
+  it("creates and renders a design with the local AI planner", async () => {
+    const projectFile = path.join(workDir, "local-plan.gwg");
+    const imageFile = path.join(workDir, "local-plan.png");
+    const result = gwg(
+      [
+        "ai",
+        "create a dark Furina wallpaper for 960x540, Furina on the right, leave the left empty for text, add a clock",
+        "--local",
+        "--out",
+        projectFile,
+        "--render",
+        imageFile,
+      ],
+      { env: { ...process.env, OPENROUTER_API_KEY: "" } },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /local design engine/);
+    assert.match(result.stdout, /Rendered 960×540/);
+    const png = await readFile(imageFile);
+    assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+    const core = await import(path.join(repoRoot, "packages", "gwg-core", "dist", "index.js"));
+    const bundle = core.readProjectBundle(new Uint8Array(await readFile(projectFile)));
+    expectProject(bundle.project, { width: 960, height: 540, characterId: "furina" });
+  });
+
+  it("uses OpenRouter when configured and validates the structured plan", async () => {
+    const plan = {
+      action: "create_wallpaper",
+      name: "OpenRouter Nahida",
+      templateId: "akasha-wisdom",
+      characterId: "nahida",
+      canvas: { width: 960, height: 540 },
+      title: "NAHIDA",
+      subtitle: "Dendro · Catalyst",
+      label: "Sumeru · Dendro · Catalyst",
+      quote: "Physic of Purity",
+      widgets: ["clock"],
+      layout: {
+        characterSide: "right",
+        characterVertical: "bottom",
+        characterScale: 0.9,
+        textSide: "left",
+        textVertical: "middle",
+        textWidth: 0.42,
+        safeArea: 0.05,
+      },
+      explanation: "OpenRouter plan for the CLI test.",
+    };
+    let receivedAuthorization = "";
+    let receivedBody = null;
+    const server = createServer((req, res) => {
+      receivedAuthorization = String(req.headers.authorization ?? "");
+      const chunks = [];
+      req.on("data", (chunk) => chunks.push(chunk));
+      req.on("end", () => {
+        receivedBody = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(
+          JSON.stringify({
+            model: "test/model",
+            choices: [{ message: { content: JSON.stringify(plan) }, finish_reason: "stop" }],
+            usage: { prompt_tokens: 10, completion_tokens: 20, total_tokens: 30 },
+          }),
+        );
+      });
+    });
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    try {
+      const { port } = server.address();
+      const projectFile = path.join(workDir, "openrouter.gwg");
+      const result = await gwgAsync(["ai", "a Nahida wallpaper for 960x540", "--out", projectFile], {
+        env: {
+          ...process.env,
+          OPENROUTER_API_KEY: "test-key",
+          OPENROUTER_BASE_URL: `http://127.0.0.1:${port}/v1`,
+          OPENROUTER_MODEL: "test/model",
+        },
+      });
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /openrouter · test\/model/);
+      assert.match(result.stdout, /30 tokens/);
+      assert.equal(receivedAuthorization, "Bearer test-key");
+      assert.equal(receivedBody.model, "test/model");
+      const core = await import(path.join(repoRoot, "packages", "gwg-core", "dist", "index.js"));
+      const bundle = core.readProjectBundle(new Uint8Array(await readFile(projectFile)));
+      expectProject(bundle.project, { width: 960, height: 540, characterId: "nahida" });
+      assert.ok(bundle.project.layers.some((layer) => layer.type === "text" && layer.content === "NAHIDA"));
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  });
+
+  it("batch-generates character × resolution variants through the queue", async () => {
+    const outDir = path.join(workDir, "batch-generate");
+    const result = gwg([
+      "batch",
+      "generate",
+      "--template",
+      "aurora-furina",
+      "--characters",
+      "furina,nahida",
+      "--resolutions",
+      "320x180,480x270",
+      "--out-dir",
+      outDir,
+      "--format",
+      "webp",
+      "--concurrency",
+      "2",
+    ]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Generating 4 wallpapers/);
+    assert.match(result.stdout, /4 completed, 0 failed/);
+    for (const name of ["furina-320x180", "furina-480x270", "nahida-320x180", "nahida-480x270"]) {
       const buffer = await readFile(path.join(outDir, `${name}.webp`));
       assert.equal(buffer.subarray(0, 4).toString("ascii"), "RIFF");
     }

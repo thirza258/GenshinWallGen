@@ -13,3 +13,6 @@ docker-compose.prod.yml
 # Desktop build output
 apps/desktop/out/
 apps/desktop/release/
+
+# Visual regression failure artifacts
+packages/gwg-core/tests/fixtures/*.actual.png

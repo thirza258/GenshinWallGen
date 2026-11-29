@@ -27,9 +27,9 @@ export const DEFAULT_SETTINGS: Settings = {
     },
   },
   ai: {
-    provider: "openai",
-    baseUrl: "https://api.openai.com/v1",
-    model: "gpt-4o-mini",
+    provider: "openrouter",
+    baseUrl: "https://openrouter.ai/api/v1",
+    model: "openrouter/free",
     hasKey: false,
   },
   privacy: {
@@ -52,7 +52,7 @@ export const PROVIDER_DEFAULT_URLS: Record<Settings["ai"]["provider"], string> =
 
 export const PROVIDER_DEFAULT_MODELS: Record<Settings["ai"]["provider"], string> = {
   openai: "gpt-4o-mini",
-  openrouter: "openai/gpt-4o-mini",
+  openrouter: "openrouter/free",
   gemini: "gemini-2.0-flash",
   ollama: "llama3.2",
   custom: "",
@@ -100,7 +100,12 @@ export function normalizeSettings(input: unknown): Settings {
   if (!["dark", "light", "system"].includes(merged.general.theme)) merged.general.theme = "dark";
   if (!["png", "jpeg", "webp"].includes(merged.general.defaultExportFormat)) merged.general.defaultExportFormat = "png";
   if (!["en", "id", "ja", "zh"].includes(merged.general.language)) merged.general.language = "en";
-  if (!["openai", "openrouter", "gemini", "ollama", "custom"].includes(merged.ai.provider)) merged.ai.provider = "openai";
+  if (!["openai", "openrouter", "gemini", "ollama", "custom"].includes(merged.ai.provider)) merged.ai.provider = "openrouter";
+  const configuredModel = typeof merged.ai.model === "string" ? merged.ai.model.trim() : "";
+  if (merged.ai.provider === "openrouter" && ["", "gpt-4o-mini", "openai/gpt-4o-mini"].includes(configuredModel)) {
+    // Migrate previous OpenRouter defaults to the free router.
+    merged.ai.model = "openrouter/free";
+  }
   if (!["sequential", "random"].includes(merged.wallpaper.rotation.mode)) merged.wallpaper.rotation.mode = "random";
   if (!["all", "favorites"].includes(merged.wallpaper.rotation.collection)) merged.wallpaper.rotation.collection = "favorites";
   return merged;

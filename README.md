@@ -17,6 +17,8 @@ Windows and Linux installers are published on the [Releases](https://github.com/
 
 - Editable `.gwg` projects with image, text, shape, widget and effect layers
 - Local Canvas2D rendering in a background worker, with PNG/JPEG/WebP export
+- Smart layout engine and structured OpenRouter design plans (AI plans layers; the renderer stays deterministic)
+- Batch generation (characters × resolutions) backed by a priority queue with retries and cancellation
 - Set-wallpaper integration, monitor detection, wallpaper history and rotation
 - Crash recovery, autosave, render cache, optional AI design assistant
 - A `gwg` CLI that creates, inspects and renders the same projects offline
@@ -30,7 +32,7 @@ npm test               # core unit tests + CLI integration tests
 npm run package:linux  # AppImage and .deb (package:win / package:mac also exist)
 ```
 
-See [docs/desktop.md](docs/desktop.md) for features, project formats, the CLI, storage layout and packaging notes. The web app below continues to run exactly as before.
+See [docs/desktop.md](docs/desktop.md) for features, project formats, the CLI, storage layout and packaging notes, and [docs/openrouter.md](docs/openrouter.md) for the AI design-plan pipeline. The web app below continues to run exactly as before.
 
 ## What Runs In Compose
 

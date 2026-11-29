@@ -31,7 +31,7 @@ const PROVIDER_URLS: Record<AiProvider, string> = {
 
 const PROVIDER_MODELS: Record<AiProvider, string> = {
   openai: "gpt-4o-mini",
-  openrouter: "openai/gpt-4o-mini",
+  openrouter: "openrouter/free",
   gemini: "gemini-2.0-flash",
   ollama: "llama3.2",
   custom: "",
@@ -341,7 +341,7 @@ export function SettingsPage() {
                   <input className="text-input" value={draft.ai.baseUrl} onChange={(event) => patch((next) => { next.ai.baseUrl = event.target.value; })} placeholder="https://api.example.com/v1" />
                 </Field>
                 <Field label="Model">
-                  <input className="text-input" value={draft.ai.model} onChange={(event) => patch((next) => { next.ai.model = event.target.value; })} placeholder="gpt-4o-mini" />
+                  <input className="text-input" value={draft.ai.model} onChange={(event) => patch((next) => { next.ai.model = event.target.value; })} placeholder={PROVIDER_MODELS[draft.ai.provider] || "model-id"} />
                 </Field>
                 <div className="ai-key-row">
                   <Field label="API key" hint={settings?.ai.hasKey ? "A key is stored locally. Saving a new key replaces it." : "Keys are encrypted with the OS keychain via Electron safeStorage when available."}>

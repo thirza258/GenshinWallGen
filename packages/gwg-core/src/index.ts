@@ -5,3 +5,8 @@ export * from "./templates.js";
 export * from "./factories.js";
 export * from "./renderer.js";
 export * from "./project-file.js";
+export * from "./layout.js";
+export * from "./design.js";
+export * from "./openrouter.js";
+export * from "./queue.js";
+export * from "./batch.js";
