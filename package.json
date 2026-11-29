@@ -18,7 +18,9 @@
     "package:win": "npm run build:core && npm run package:win -w @gwg/desktop",
     "package:mac": "npm run build:core && npm run package:mac -w @gwg/desktop",
     "assets": "npm run build:core && node scripts/generate-assets.mjs",
-    "cli": "npm run build -w @gwg/core && node packages/gwg-cli/bin/gwg.mjs"
+    "cli": "npm run build -w @gwg/core && node packages/gwg-cli/bin/gwg.mjs",
+    "assets:landing": "node scripts/generate-landing-assets.mjs",
+    "assets:fonts": "bash scripts/generate-font-subsets.sh"
   },
   "engines": {
     "node": ">=22"

@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -9,16 +10,21 @@ from app.api.pixel import router as pixel_router
 from app.api.pixel_projects import router as pixel_projects_router
 from app.auth.routes import router as auth_router
 from app.bot.scheduler import start_scheduler
-from wallpaper_gen import  preload_backgrounds
+from wallpaper_gen import preload_backgrounds
 
 
-        
-        
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     start_scheduler()
-    preload_backgrounds(1920, 1080)
+    # Warm the background cache off the startup path so the API starts serving
+    # immediately. Generation still lazily loads any image that is not warmed yet.
+    app.state.background_preload = asyncio.create_task(
+        asyncio.to_thread(preload_backgrounds, 1920, 1080)
+    )
     yield
+    task = getattr(app.state, "background_preload", None)
+    if task is not None and not task.done():
+        task.cancel()
     # shutdown
     print("Application shutting down")
 

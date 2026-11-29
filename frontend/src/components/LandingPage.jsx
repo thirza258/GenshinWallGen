@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import landingManifest from "../landing-manifest.json";
 
 const FAQ_ITEMS = [
   {
@@ -200,6 +201,53 @@ const HERO_SLIDES = [
 
 const SLIDE_DURATION = 5500; // 5.5 seconds per slide
 
+function LandingImage({
+  name,
+  alt,
+  className,
+  sizes = "100vw",
+  priority = false,
+  fallbackSrc,
+  onError,
+  width,
+  height,
+}) {
+  const meta = landingManifest[name];
+  if (!meta) {
+    return (
+      <img
+        src={fallbackSrc}
+        alt={alt}
+        className={className}
+        width={width}
+        height={height}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        decoding="async"
+        onError={onError}
+      />
+    );
+  }
+  return (
+    <picture className="contents">
+      <source type="image/avif" srcSet={meta.avif} sizes={sizes} />
+      <source type="image/webp" srcSet={meta.webp} sizes={sizes} />
+      <img
+        src={meta.fallback}
+        alt={alt}
+        className={className}
+        width={meta.width}
+        height={meta.height}
+        sizes={sizes}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        decoding="async"
+        onError={onError}
+      />
+    </picture>
+  );
+}
+
 const LandingPage = ({
   backendUrl,
   onGetStarted,
@@ -219,11 +267,12 @@ const LandingPage = ({
 
   const [activeFaq, setActiveFaq] = useState(0);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+  const [previousSlideIndex, setPreviousSlideIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
-  const [slideProgress, setSlideProgress] = useState(0);
 
   const activeSlide = HERO_SLIDES[currentSlideIndex] || HERO_SLIDES[0];
+  const mountedSlideIndexes = new Set([currentSlideIndex, previousSlideIndex]);
 
   const getImageUrl = useCallback(
     (name) => {
@@ -246,38 +295,33 @@ const LandingPage = ({
     }
   }, []);
 
-  // Preload hero slide images into cache
+  // Preload only the next slide in AVIF at the browser-selected width.
   useEffect(() => {
-    HERO_SLIDES.forEach((slide) => {
-      const img = new Image();
-      img.src = getImageUrl(slide.name);
-    });
-  }, [getImageUrl]);
-
-  // Slideshow auto-advance timer with progress bar
-  useEffect(() => {
-    if (!isPlaying || isHovered) return;
-
-    const intervalTime = 60; // tick every 60ms for smooth progress bar
-    const step = (intervalTime / SLIDE_DURATION) * 100;
-
-    const timer = setInterval(() => {
-      setSlideProgress((prev) => {
-        if (prev >= 100) {
-          setCurrentSlideIndex((curr) => (curr + 1) % HERO_SLIDES.length);
-          return 0;
-        }
-        return prev + step;
-      });
-    }, intervalTime);
-
-    return () => clearInterval(timer);
-  }, [isPlaying, isHovered, currentSlideIndex]);
+    const next = HERO_SLIDES[(currentSlideIndex + 1) % HERO_SLIDES.length];
+    const meta = landingManifest[next?.name];
+    if (!meta?.avif) return;
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "image";
+    link.type = "image/avif";
+    link.setAttribute("imagesrcset", meta.avif);
+    link.setAttribute("imagesizes", "100vw");
+    link.fetchPriority = "low";
+    document.head.appendChild(link);
+    return () => link.remove();
+  }, [currentSlideIndex]);
 
   const goToSlide = (index) => {
-    setCurrentSlideIndex((index + HERO_SLIDES.length) % HERO_SLIDES.length);
-    setSlideProgress(0);
+    const next = (index + HERO_SLIDES.length) % HERO_SLIDES.length;
+    if (next === currentSlideIndex) return;
+    setPreviousSlideIndex(currentSlideIndex);
+    setCurrentSlideIndex(next);
   };
+
+  const advanceSlide = useCallback(() => {
+    setPreviousSlideIndex(currentSlideIndex);
+    setCurrentSlideIndex((current) => (current + 1) % HERO_SLIDES.length);
+  }, [currentSlideIndex]);
 
   const nextSlide = () => goToSlide(currentSlideIndex + 1);
   const prevSlide = () => goToSlide(currentSlideIndex - 1);
@@ -412,23 +456,39 @@ const LandingPage = ({
       <section className="relative overflow-hidden pt-12 pb-20 sm:pt-16 sm:pb-28">
         {/* ─── HERO BACKGROUND SLIDESHOW (DIRECTLY BEHIND HERO TEXT & BANNER) ─── */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none select-none z-0">
-          {HERO_SLIDES.map((slide, idx) => (
-            <div
-              key={`hero-bg-${slide.id}`}
-              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                idx === currentSlideIndex
-                  ? "opacity-100"
-                  : "opacity-0 pointer-events-none"
-              }`}
-            >
-              <img
-                src={getImageUrl(slide.name)}
-                onError={(e) => handleImageError(e, slide.name)}
-                alt={slide.title}
-                className="w-full h-full object-cover object-center transform transition-transform duration-[7000ms] ease-out brightness-95"
-              />
-            </div>
-          ))}
+          {HERO_SLIDES.map((slide, idx) => {
+            if (!mountedSlideIndexes.has(idx)) return null;
+            const meta = landingManifest[slide.name];
+            return (
+              <div
+                key={`hero-bg-${slide.id}`}
+                className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                  idx === currentSlideIndex
+                    ? "opacity-100"
+                    : "opacity-0 pointer-events-none"
+                }`}
+                style={
+                  meta
+                    ? {
+                        backgroundImage: `url("${meta.lqip}")`,
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                      }
+                    : undefined
+                }
+              >
+                <LandingImage
+                  name={slide.name}
+                  alt={slide.title}
+                  fallbackSrc={getImageUrl(slide.name)}
+                  onError={(e) => handleImageError(e, slide.name)}
+                  className="w-full h-full object-cover object-center"
+                  sizes="100vw"
+                  priority={idx === currentSlideIndex}
+                />
+              </div>
+            );
+          })}
 
           {/* Cinematic Scrim: deep navy/black scrim on top for crisp typography, smooth gradient fade to page at bottom */}
           <div className="absolute inset-0 bg-gradient-to-b from-[#070B1F]/80 via-[#0D1438]/65 to-[#FDE7CE]"></div>
@@ -575,9 +635,15 @@ const LandingPage = ({
             {/* Slideshow Progress Bar */}
             <div className="w-full bg-[#151D4D]/10 h-1 overflow-hidden">
               <div
-                className="bg-[#C58B35] h-full transition-all duration-75"
-                style={{ width: `${isPlaying && !isHovered ? slideProgress : 100}%` }}
-              ></div>
+                key={`slide-progress-${currentSlideIndex}`}
+                aria-hidden="true"
+                className="gwg-slide-progress h-full w-full bg-[#C58B35]"
+                style={{
+                  animationDuration: `${SLIDE_DURATION}ms`,
+                  animationPlayState: isPlaying && !isHovered ? "running" : "paused",
+                }}
+                onAnimationEnd={advanceSlide}
+              />
             </div>
 
             {/* Desktop Mockup Screen with Real Source Image Slideshow */}
@@ -585,23 +651,38 @@ const LandingPage = ({
               className={`relative border-x border-b border-black/20 rounded-b-2xl overflow-hidden shadow-2xl p-4 sm:p-8 min-h-[480px] flex flex-col justify-between ${activeSlide.bgClass} transition-colors duration-700 group`}
             >
               {/* Slideshow Images with Smooth Crossfade */}
-              {HERO_SLIDES.map((slide, idx) => (
-                <div
-                  key={`mockup-slide-${slide.id}`}
-                  className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                    idx === currentSlideIndex ? "opacity-100" : "opacity-0 pointer-events-none"
-                  }`}
-                >
-                  <img
-                    src={getImageUrl(slide.name)}
-                    onError={(e) => handleImageError(e, slide.name)}
-                    alt={slide.title}
-                    className="w-full h-full object-cover object-center transform transition-transform duration-1000 group-hover:scale-105"
-                  />
-                  {/* Subtle dark gradient overlay to ensure card readability */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/50 pointer-events-none"></div>
-                </div>
-              ))}
+              {HERO_SLIDES.map((slide, idx) => {
+                if (!mountedSlideIndexes.has(idx)) return null;
+                const meta = landingManifest[slide.name];
+                return (
+                  <div
+                    key={`mockup-slide-${slide.id}`}
+                    className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+                      idx === currentSlideIndex ? "opacity-100" : "opacity-0 pointer-events-none"
+                    }`}
+                    style={
+                      meta
+                        ? {
+                            backgroundImage: `url("${meta.lqip}")`,
+                            backgroundSize: "cover",
+                            backgroundPosition: "center",
+                          }
+                        : undefined
+                    }
+                  >
+                    <LandingImage
+                      name={slide.name}
+                      alt={slide.title}
+                      fallbackSrc={getImageUrl(slide.name)}
+                      onError={(e) => handleImageError(e, slide.name)}
+                      className="w-full h-full object-cover object-center transform transition-transform duration-1000 group-hover:scale-105"
+                      sizes="100vw"
+                    />
+                    {/* Subtle dark gradient overlay to ensure card readability */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/50 pointer-events-none"></div>
+                  </div>
+                );
+              })}
 
               {/* Prev / Next Navigation Arrows on Mockup */}
               <button
@@ -909,11 +990,13 @@ const LandingPage = ({
                 <div
                   className={`h-40 bg-gradient-to-tr ${card.color} p-5 flex flex-col justify-between relative overflow-hidden`}
                 >
-                  <img
-                    src={getImageUrl(card.file)}
-                    onError={(e) => handleImageError(e, card.file)}
+                  <LandingImage
+                    name={card.file}
                     alt={card.name}
+                    fallbackSrc={getImageUrl(card.file)}
+                    onError={(e) => handleImageError(e, card.file)}
                     className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />
                   <div className="absolute inset-0 bg-black/40 group-hover:bg-black/25 transition-colors"></div>
                   <div className="relative z-10 flex justify-between items-start">

@@ -24,6 +24,12 @@
     <link rel="apple-touch-icon" href="/ui_items.png" />
     <link rel="manifest" href="/manifest.json" />
 
+    <!-- Only the small Latin subset is needed for first paint. CJK loads on demand via unicode-range. -->
+    <link rel="preload" href="/font/zh-cn-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- LANDING_PRELOAD_START -->
+    <link rel="preload" as="image" type="image/avif" imagesrcset="/landing/50-flowers-resplendent-on-the-sun-scorched-sojourn-a0ae70b14f-640.avif 640w, /landing/50-flowers-resplendent-on-the-sun-scorched-sojourn-a0ae70b14f-1280.avif 1280w, /landing/50-flowers-resplendent-on-the-sun-scorched-sojourn-a0ae70b14f-1920.avif 1920w, /landing/50-flowers-resplendent-on-the-sun-scorched-sojourn-a0ae70b14f-2560.avif 2560w" imagesizes="100vw" fetchpriority="high" />
+    <!-- LANDING_PRELOAD_END -->
+
     <!-- Open Graph / Facebook / Discord -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://genshinwallpaper.nevatal.id/" />
@@ -149,7 +155,7 @@
 </div>
     <!-- Infolinks -->
     <script type="text/javascript"> var infolinks_pid = 3448935; var infolinks_wsid = 0; </script>
-    <script type="text/javascript" src="//resources.infolinks.com/js/infolinks_main.js"></script>
+    <script type="text/javascript" src="//resources.infolinks.com/js/infolinks_main.js" async></script>
     <script type="module" src="/src/main.jsx"></script>
   <script id="webmcp-tools">
   (function () {

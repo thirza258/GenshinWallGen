@@ -32,7 +32,7 @@ npm test               # core unit tests + CLI integration tests
 npm run package:linux  # AppImage and .deb (package:win / package:mac also exist)
 ```
 
-See [docs/desktop.md](docs/desktop.md) for features, project formats, the CLI, storage layout and packaging notes, and [docs/openrouter.md](docs/openrouter.md) for the AI design-plan pipeline. The web app below continues to run exactly as before.
+See [docs/desktop.md](docs/desktop.md) for features, project formats, the CLI, storage layout and packaging notes, and [docs/openrouter.md](docs/openrouter.md) for the AI design-plan pipeline. Web landing performance work is documented in [docs/landing-performance.md](docs/landing-performance.md). The web app below continues to run exactly as before.
 
 ## What Runs In Compose
 

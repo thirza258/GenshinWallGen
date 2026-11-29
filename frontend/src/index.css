@@ -2,8 +2,17 @@
 
 @font-face {
   font-family: "zh-cn";
-  src: url("../font/zh-cn.ttf") format("truetype");
+  src: url("/font/zh-cn-latin.woff2") format("woff2");
   font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2700-27BF;
+}
+
+/* CJK glyphs are only fetched when the page actually renders CJK text. */
+@font-face {
+  font-family: "zh-cn";
+  src: url("/font/zh-cn-cjk.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+2E80-2FFF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
 }
 
 :root {
@@ -28,13 +37,19 @@ body,
   min-height: 100%;
 }
 
-* {
+.font-body {
   font-family: var(--theme-font);
 }
 
-.font-mono,
-.font-body {
-  font-family: var(--theme-font) !important;
+.font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 body {
@@ -78,4 +93,18 @@ body {
 
 .animate-float {
   animation: subtleFloat 6s ease-in-out infinite;
+}
+
+/* Landing slideshow progress: runs on the compositor, no React re-renders. */
+@keyframes gwgSlideProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.gwg-slide-progress {
+  transform-origin: left center;
+  animation-name: gwgSlideProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  will-change: transform;
 }
