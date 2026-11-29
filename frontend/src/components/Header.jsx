@@ -27,7 +27,7 @@ const Header = ({
           </button>
         )}
         <div 
-          className="font-mono text-base sm:text-xl font-bold tracking-tight cursor-pointer hover:opacity-80 transition-opacity"
+          className="font-body text-base sm:text-xl font-bold tracking-tight cursor-pointer hover:opacity-80 transition-opacity"
           onClick={onNavigateHome}
         >
           GenshinWall<span className="text-[#C58B35]">Craft</span>

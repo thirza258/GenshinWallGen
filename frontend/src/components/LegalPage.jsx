@@ -45,7 +45,7 @@ const LegalPage = ({
             <span>Home</span>
           </button>
           <div
-            className="font-mono text-base sm:text-xl font-bold tracking-tight cursor-pointer hover:opacity-80 transition-opacity"
+            className="font-body text-base sm:text-xl font-bold tracking-tight cursor-pointer hover:opacity-80 transition-opacity"
             onClick={onNavigateHome}
           >
             GenshinWall<span className="text-[#C58B35]">Craft</span>
@@ -412,7 +412,7 @@ const LegalPage = ({
       <footer className="bg-[#0A102E] text-white/70 py-12 border-t border-white/10 text-xs">
         <div className="max-w-4xl mx-auto px-5 sm:px-8 space-y-6 text-center sm:text-left">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div className="flex items-center gap-2 font-mono text-white font-bold">
+            <div className="flex items-center gap-2 font-body text-white font-bold">
               <span className="text-[#C58B35]">✦</span>
               <span>GenshinWallCraft Legal Center</span>
             </div>

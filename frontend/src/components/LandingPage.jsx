@@ -361,10 +361,10 @@ const LandingPage = ({
               <span className="text-xl">✦</span>
             </div>
             <div>
-              <div className="font-mono text-lg sm:text-xl font-bold tracking-tight text-[#151D4D]">
+              <div className="font-body text-lg sm:text-xl font-bold tracking-tight text-[#151D4D]">
                 GenshinWall<span className="text-[#C58B35]">Craft</span>
               </div>
-              <div className="text-[10px] text-[#151D4D]/60 tracking-wider uppercase hidden sm:block">
+              <div className="font-body text-[10px] text-[#151D4D]/60 tracking-wider uppercase hidden sm:block">
                 Daily Task Wallpaper Studio
               </div>
             </div>
@@ -1250,7 +1250,7 @@ const LandingPage = ({
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             {/* Col 1 */}
             <div className="space-y-3 md:col-span-1">
-              <div className="flex items-center gap-2.5 text-white font-mono text-base font-bold">
+              <div className="flex items-center gap-2.5 text-white font-body text-base font-bold">
                 <span className="text-[#FFE8A3]">✦</span>
                 <span>GenshinWallCraft</span>
               </div>
