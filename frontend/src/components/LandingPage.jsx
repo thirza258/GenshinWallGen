@@ -32,7 +32,190 @@ const FAQ_ITEMS = [
     answer:
       "Our collection includes over 50 official Genshin Impact splashscreens and launcher artworks spanning Mondstadt, Liyue, Inazuma, Sumeru, Fontaine, Natlan, and special seasonal version updates.",
   },
+  {
+    question: "What is Pixel Studio?",
+    answer:
+      "Pixel Studio is a complete procedural pixel-art editor built into GenshinWallCraft. It combines a layered drawing canvas with seeded generators for backgrounds, props, characters, creatures, animations, tilemaps, VFX and UI, plus a node graph, asset-pack builder and game-engine export. It is free, runs in your browser, and every generated asset stays editable.",
+  },
 ];
+
+const PIXEL_STUDIO_FEATURES = [
+  {
+    icon: "✦",
+    title: "Seeded procedural generators",
+    body: "Create 18 environment types, 53 props, humanoid and creature characters, VFX and UI elements. Every result is reproducible from its seed.",
+  },
+  {
+    icon: "✎",
+    title: "Real layers, cels and palettes",
+    body: "Generated art arrives as an editable project with layers, frame cels, indexed palettes, rigs and constraints — never a flattened image.",
+  },
+  {
+    icon: "▶",
+    title: "Rig, animate and sprite-sheet",
+    body: "Pose characters with two-bone IK, build keyframed animations, add secondary motion, then export packed or grid sprite sheets with engine metadata.",
+  },
+  {
+    icon: "▩",
+    title: "Tilemaps and node graphs",
+    body: "Generate 16/47/Wang autotiles and WFC, cellular or BSP maps, or compose custom pipelines visually in the typed Node Graph workspace.",
+  },
+];
+
+const PIXEL_STUDIO_WORKSPACES = [
+  "Draw",
+  "Background",
+  "Objects",
+  "Characters",
+  "Animation",
+  "Tilemap",
+  "Node Graph",
+  "VFX",
+  "UI",
+  "Library",
+  "Asset Pack",
+];
+
+const PIXEL_STUDIO_STATS = [
+  { value: "11", label: "workspaces" },
+  { value: "100+", label: "procedural templates" },
+  { value: "18", label: "environment types" },
+  { value: "53", label: "modular props" },
+];
+
+function PixelStudioPreview() {
+  return (
+    <div className="relative">
+      <div
+        aria-hidden="true"
+        className="absolute -inset-6 rounded-[2rem] bg-[#FFE8A3]/10 blur-2xl"
+      />
+      <div className="relative rounded-2xl border border-white/15 bg-[#0A102E] shadow-2xl shadow-black/40 overflow-hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+          <div className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#E8756D]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#E3C565]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#7FB77E]" />
+          </div>
+          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-white/60">
+            <span className="text-[#FFE8A3]">▦</span> Pixel Studio 3.0
+          </div>
+          <div className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-white/50">
+            seed 7421
+          </div>
+        </div>
+
+        <div className="flex gap-1 overflow-hidden border-b border-white/10 bg-white/[0.03] px-2 py-2">
+          {PIXEL_STUDIO_WORKSPACES.map((name, index) => (
+            <span
+              key={name}
+              className={`shrink-0 rounded-md px-2 py-1 text-[9px] font-semibold ${
+                index === 1
+                  ? "bg-[#FFE8A3] text-[#151D4D]"
+                  : index > 4
+                    ? "hidden text-white/45 sm:inline"
+                    : "text-white/55"
+              }`}
+            >
+              {name}
+            </span>
+          ))}
+        </div>
+
+        <div className="relative aspect-[16/9] overflow-hidden bg-[#7FC8D8]">
+          <svg
+            viewBox="0 0 160 90"
+            className="h-full w-full"
+            shapeRendering="crispEdges"
+            role="img"
+            aria-label="Pixel art forest clearing with a character, mountains, trees and a sunny sky"
+          >
+            <rect width="160" height="90" fill="#7FC8D8" />
+            <rect x="124" y="11" width="14" height="14" fill="#FFE8A3" />
+            <rect x="121" y="14" width="20" height="8" fill="#FFE8A3" />
+            <rect x="127" y="8" width="8" height="20" fill="#FFE8A3" />
+            <rect x="126" y="10" width="10" height="10" fill="#FFF3C4" />
+            <g fill="#FFFCF3" opacity="0.9">
+              <rect x="18" y="16" width="20" height="5" />
+              <rect x="23" y="12" width="12" height="5" />
+              <rect x="96" y="24" width="16" height="4" />
+              <rect x="101" y="20" width="8" height="4" />
+            </g>
+            <g fill="#6A9B8F">
+              <rect x="0" y="46" width="160" height="14" />
+              <rect x="8" y="40" width="22" height="6" />
+              <rect x="16" y="34" width="12" height="6" />
+              <rect x="48" y="42" width="26" height="4" />
+              <rect x="58" y="37" width="14" height="5" />
+              <rect x="98" y="41" width="30" height="5" />
+              <rect x="108" y="35" width="16" height="6" />
+              <rect x="138" y="43" width="22" height="3" />
+            </g>
+            <g fill="#4F7F70">
+              <rect x="0" y="52" width="160" height="8" />
+              <rect x="30" y="48" width="26" height="4" />
+              <rect x="105" y="47" width="32" height="5" />
+            </g>
+            <rect x="0" y="58" width="160" height="32" fill="#5F9E5A" />
+            <rect x="0" y="72" width="160" height="18" fill="#437A46" />
+            <g fill="#C9B27A">
+              <rect x="72" y="58" width="16" height="4" />
+              <rect x="68" y="62" width="24" height="5" />
+              <rect x="63" y="67" width="32" height="6" />
+              <rect x="57" y="73" width="40" height="7" />
+              <rect x="48" y="80" width="50" height="10" />
+            </g>
+            <g>
+              <rect x="26" y="58" width="5" height="18" fill="#6B4A32" />
+              <rect x="16" y="42" width="25" height="18" fill="#2F6045" />
+              <rect x="20" y="38" width="17" height="10" fill="#3C7752" />
+              <rect x="22" y="35" width="10" height="8" fill="#4C8D5F" />
+              <rect x="118" y="57" width="5" height="20" fill="#6B4A32" />
+              <rect x="108" y="43" width="25" height="17" fill="#2F6045" />
+              <rect x="112" y="38" width="18" height="10" fill="#3C7752" />
+              <rect x="116" y="34" width="11" height="8" fill="#4C8D5F" />
+            </g>
+            <g>
+              <rect x="75" y="58" width="11" height="7" fill="#F1C9A5" />
+              <rect x="73" y="53" width="15" height="8" fill="#E3B23C" />
+              <rect x="72" y="56" width="5" height="11" fill="#E3B23C" />
+              <rect x="84" y="56" width="5" height="10" fill="#E3B23C" />
+              <rect x="75" y="61" width="11" height="7" fill="#F1C9A5" />
+              <rect x="78" y="63" width="1" height="2" fill="#151D4D" />
+              <rect x="83" y="63" width="1" height="2" fill="#151D4D" />
+              <rect x="73" y="68" width="15" height="10" fill="#4A6FA5" />
+              <rect x="70" y="69" width="4" height="8" fill="#385587" />
+              <rect x="87" y="69" width="4" height="8" fill="#385587" />
+              <rect x="75" y="78" width="4" height="7" fill="#2F3A5E" />
+              <rect x="82" y="78" width="4" height="7" fill="#2F3A5E" />
+              <rect x="91" y="65" width="2" height="16" fill="#D8DEE9" />
+              <rect x="90" y="63" width="4" height="3" fill="#FFE8A3" />
+            </g>
+            <g fill="#FFE8A3">
+              <rect x="36" y="77" width="2" height="2" />
+              <rect x="102" y="84" width="2" height="2" />
+              <rect x="142" y="64" width="2" height="2" />
+            </g>
+          </svg>
+
+          <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="rounded-md border border-white/20 bg-[#0A102E]/80 px-2 py-1 font-mono text-[9px] text-white/70 backdrop-blur-sm">
+              forest-clearing · 160×90
+            </span>
+            <span className="flex items-center gap-1.5 rounded-md border border-[#FFE8A3]/30 bg-[#0A102E]/80 px-2 py-1 font-mono text-[9px] text-[#FFE8A3] backdrop-blur-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#7FB77E]" /> deterministic
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 px-4 py-3 font-mono text-[10px] text-white/50">
+          <span>16-bit RPG · Storybook palette</span>
+          <span className="hidden sm:inline">layers · cels · rig · constraints</span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const PRESETS = [
   {
@@ -372,7 +555,12 @@ const LandingPage = ({
 
           {/* Desktop Nav Links */}
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
-            <a href="#pixel-studio" onClick={onOpenPixelStudio} className="text-[#687D51] hover:text-[#151D4D] transition-colors font-semibold">Pixel Studio</a>
+            <a
+              href="#pixel-studio"
+              className="text-[#687D51] hover:text-[#151D4D] transition-colors font-semibold"
+            >
+              Pixel Studio
+            </a>
             <a
               href="#features"
               className="text-[#151D4D]/80 hover:text-[#151D4D] transition-colors"
@@ -962,6 +1150,120 @@ const LandingPage = ({
                 contrast, and sleek semi-transparent cards that fit seamlessly around your desktop icons.
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── PIXEL STUDIO SHOWCASE ─── */}
+      <section
+        id="pixel-studio"
+        aria-labelledby="pixel-studio-heading"
+        className="relative scroll-mt-20 overflow-hidden py-20 sm:py-24 bg-[#151D4D] text-[#FFFCF3]"
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 opacity-[0.08] pointer-events-none"
+          style={{
+            backgroundImage:
+              "linear-gradient(#FFE8A3 1px, transparent 1px), linear-gradient(90deg, #FFE8A3 1px, transparent 1px)",
+            backgroundSize: "32px 32px",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-[#FFE8A3]/10 blur-3xl pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-[#4A6FA5]/25 blur-3xl pointer-events-none"
+        />
+
+        <div className="relative max-w-7xl mx-auto px-5 sm:px-8">
+          <div className="text-center max-w-3xl mx-auto space-y-5 mb-14">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#FFE8A3]/25 bg-[#FFE8A3]/10 px-4 py-1.5 font-mono text-[11px] uppercase tracking-widest text-[#FFE8A3] font-bold">
+              <span>▦</span>
+              <span>Pixel Studio 3.0 · included free</span>
+            </div>
+            <h2
+              id="pixel-studio-heading"
+              className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#FFFCF3] leading-[1.15]"
+            >
+              More than a wallpaper maker.
+              <span className="block text-[#FFE8A3]">
+                A complete pixel-art studio.
+              </span>
+            </h2>
+            <p className="text-sm sm:text-base text-[#FFFCF3]/75 leading-relaxed">
+              Draw, generate and animate game-ready sprite art right in your
+              browser. Eleven connected workspaces turn a seed, a palette and a
+              few parameters into assets you can keep editing — no installs, no
+              plugins, no subscriptions.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-[1.02fr_0.98fr] gap-10 lg:gap-14 items-center">
+            <PixelStudioPreview />
+
+            <div className="space-y-4">
+              {PIXEL_STUDIO_FEATURES.map((feature) => (
+                <div
+                  key={feature.title}
+                  className="group flex gap-4 rounded-xl border border-white/10 bg-white/[0.04] p-4 sm:p-5 hover:border-[#FFE8A3]/30 hover:bg-white/[0.07] transition-all"
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FFE8A3] text-lg font-bold text-[#151D4D] shadow-md group-hover:scale-105 transition-transform">
+                    {feature.icon}
+                  </div>
+                  <div>
+                    <h3 className="text-sm sm:text-base font-bold text-[#FFFCF3]">
+                      {feature.title}
+                    </h3>
+                    <p className="mt-1 text-xs sm:text-sm text-[#FFFCF3]/65 leading-relaxed">
+                      {feature.body}
+                    </p>
+                  </div>
+                </div>
+              ))}
+
+              <div className="flex flex-wrap items-center gap-2 pt-2">
+                {PIXEL_STUDIO_WORKSPACES.map((name) => (
+                  <span
+                    key={name}
+                    className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[10px] text-[#FFFCF3]/60"
+                  >
+                    {name}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-3">
+                <button
+                  onClick={onOpenPixelStudio}
+                  className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#FFE8A3] via-[#FCE38A] to-[#E3C565] px-6 py-3.5 text-sm font-bold text-[#151D4D] shadow-lg shadow-black/25 hover:shadow-xl hover:-translate-y-0.5 transition-all cursor-pointer"
+                >
+                  <span>▦</span> Open Pixel Studio
+                  <span aria-hidden="true">→</span>
+                </button>
+                <span className="font-mono text-[11px] text-[#FFFCF3]/50">
+                  No account required to start
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10">
+            {PIXEL_STUDIO_STATS.map((stat) => (
+              <div
+                key={stat.label}
+                className="bg-[#151D4D] px-5 py-6 text-center"
+              >
+                <div className="text-3xl sm:text-4xl font-extrabold text-[#FFE8A3]">
+                  {stat.value}
+                </div>
+                <div className="mt-1 font-mono text-[10px] uppercase tracking-wider text-[#FFFCF3]/55">
+                  {stat.label}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
