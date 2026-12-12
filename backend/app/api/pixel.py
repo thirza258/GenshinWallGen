@@ -76,6 +76,46 @@ def gif_frame(image: Image.Image) -> Image.Image:
     return result
 
 
+class StillExport(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    format: Literal["cmyk-jpg"] = "cmyk-jpg"
+    png: str = Field(min_length=1, max_length=8_000_000)
+    dpi: int = Field(default=0, ge=0, le=1200)
+
+
+@router.post("/still")
+def export_still_image(payload: StillExport):
+    """Convert a single PNG to a print-ready CMYK JPEG. No data is stored."""
+    try:
+        data = base64.b64decode(payload.png, validate=True)
+        if len(data) > MAX_ENCODED_BYTES:
+            raise HTTPException(422, "The image payload is too large.")
+        with Image.open(BytesIO(data)) as source:
+            if source.format != "PNG" or getattr(source, "n_frames", 1) != 1:
+                raise HTTPException(422, "The image must be a single PNG.")
+            width, height = source.size
+            if not 1 <= width <= 4096 or not 1 <= height <= 4096:
+                raise HTTPException(422, "The image must be at most 4096 × 4096 pixels.")
+            if width * height > MAX_OUTPUT_PIXELS:
+                raise HTTPException(422, "The image is too large.")
+            image = source.convert("RGB").convert("CMYK")
+            output = BytesIO()
+            options = {"quality": 95}
+            if payload.dpi:
+                options["dpi"] = (payload.dpi, payload.dpi)
+            image.save(output, format="JPEG", **options)
+    except (binascii.Error, ValueError, OSError, UnidentifiedImageError, Image.DecompressionBombError) as error:
+        raise HTTPException(422, "The image could not be converted.") from error
+    return Response(
+        output.getvalue(),
+        media_type="image/jpeg",
+        headers={
+            "Content-Disposition": 'attachment; filename="pixel-art-cmyk.jpg"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
 @router.post("/export")
 def export_animation(payload: AnimationExport):
     """Encode in a worker thread; no authentication, storage, or user data needed."""

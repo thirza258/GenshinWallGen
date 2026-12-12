@@ -35,7 +35,36 @@ import {
   RigPanel,
   ToolPanel,
 } from "./Panels";
+import GeneratorWorkspace from "./GeneratorWorkspace";
+import AnimationStudio from "./AnimationStudio";
+import TilemapStudio from "./TilemapStudio";
+import NodeGraphStudio from "./NodeGraphStudio";
+import GeneratedLibrary from "./GeneratedLibrary";
+import AssetPackStudio from "./AssetPackStudio";
+import { applyResultToProject } from "./generators/apply.js";
 import "./pixel-studio.css";
+import "./generator-ui.css";
+
+const WORKSPACES = [
+  ["draw", "✎", "Draw"],
+  ["background", "▧", "Background"],
+  ["objects", "▦", "Objects"],
+  ["characters", "♧", "Characters"],
+  ["animation", "▶", "Animation"],
+  ["tilemap", "▩", "Tilemap"],
+  ["nodegraph", "⌘", "Node Graph"],
+  ["effects", "✦", "VFX"],
+  ["ui", "▭", "UI"],
+  ["library", "▤", "Library"],
+  ["assetpack", "▣", "Asset Pack"],
+];
+const WORKSPACE_GENERATOR_KINDS = {
+  background: "background",
+  objects: "object",
+  characters: "character",
+  effects: "effect",
+  ui: "ui",
+};
 
 const initial = () => ({
   past: [],
@@ -99,6 +128,9 @@ export default function PixelStudio({
     [exportError, setExportError] = useState("");
   const [mobilePanel, setMobilePanel] = useState("canvas"),
     [panning, setPanning] = useState(false);
+  const [workspace, setWorkspace] = useState("draw");
+  const [generatorInitial, setGeneratorInitial] = useState(null);
+  const [generatorKey, setGeneratorKey] = useState(0);
   const canvasViewport = useRef(null);
   const [notice, setNotice] = useState(null),
     [cursor, setCursor] = useState(null);
@@ -410,6 +442,7 @@ export default function PixelStudio({
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (workspace !== "draw") return;
       if (e.code === "Space") {
         e.preventDefault();
         setPlaying((p) => !p);
@@ -423,7 +456,7 @@ export default function PixelStudio({
     };
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
-  }, [dialog, undo, redo, saveFile, project.mode, part]);
+  }, [dialog, undo, redo, saveFile, project.mode, part, workspace]);
 
   function reset(next, flushPrevious = true) {
     if (flushPrevious) void cloud.flush();
@@ -432,6 +465,8 @@ export default function PixelStudio({
     setFrameIndex(0);
     setMobilePanel("canvas");
     setPanning(false);
+    setWorkspace("draw");
+    setGeneratorInitial(null);
     setLayerId(next.layers.at(-1).id);
     setEditingPart(null);
     setPartId(
@@ -455,6 +490,52 @@ export default function PixelStudio({
     setDialog(null);
     setBrushOptions((o) => ({ ...o, mirrorX: false, mirrorY: false }));
     setSaveStatus("Unsaved changes");
+  }
+  function switchWorkspace(next) {
+    setPlaying(false);
+    setParallax(false);
+    setGeneratorInitial(null);
+    setGeneratorKey((key) => key + 1);
+    setWorkspace(next);
+  }
+  function openGeneratedProject(next, message) {
+    if (next === project) {
+      setWorkspace("draw");
+      notify(message || "Opened in Draw Studio.");
+      return;
+    }
+    const previous = project;
+    reset(next);
+    setHistory({ past: [previous], present: next, future: [] });
+    setWorkspace("draw");
+    notify(message || "Generated project opened. Undo returns to your previous project.");
+  }
+  function applyGeneratedResult(result) {
+    const next = clone(project);
+    applyResultToProject(next, result, { frame });
+    commit(next);
+    setDraft(null);
+    setParallax(false);
+    setWorkspace("draw");
+    notify("Generated artwork added to the project. Undo is available.");
+  }
+  function editGeneratedAsset(asset) {
+    const target = {
+      background: "background",
+      object: "objects",
+      character: "characters",
+      map: "tilemap",
+      tileset: "tilemap",
+      effect: "effects",
+      ui: "ui",
+    }[asset.kind];
+    if (!target) {
+      notify("This asset type has no editable generator studio. Open it as a project instead.", true);
+      return;
+    }
+    setGeneratorInitial(asset.config);
+    setGeneratorKey((key) => key + 1);
+    setWorkspace(target);
   }
   function useLibraryAsset(asset, openNew) {
     try {
@@ -966,6 +1047,25 @@ export default function PixelStudio({
           )}
         </div>
       </section>
+      <nav
+        className="ps-workspace-tabs"
+        role="tablist"
+        aria-label="Pixel Studio workspaces"
+      >
+        {WORKSPACES.map(([id, icon, label]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={workspace === id}
+            className={workspace === id ? "active" : ""}
+            onClick={() => switchWorkspace(id)}
+          >
+            <span aria-hidden="true">{icon}</span>
+            {label}
+          </button>
+        ))}
+      </nav>
+      {workspace === "draw" ? (
       <div className="ps-workspace">
         <aside
           className="ps-left-panel"
@@ -1463,6 +1563,51 @@ export default function PixelStudio({
           </div>
         </aside>
       </div>
+      ) : workspace === "animation" ? (
+        <AnimationStudio
+          project={project}
+          frame={frame}
+          setFrameIndex={setFrameIndex}
+          update={update}
+          notify={notify}
+          onOpenProject={openGeneratedProject}
+          onExport={() => {
+            setExportError("");
+            setDialog("export");
+          }}
+          onCreateCharacter={() => switchWorkspace("characters")}
+        />
+      ) : workspace === "tilemap" ? (
+        <TilemapStudio
+          key={`tilemap-${generatorKey}`}
+          notify={notify}
+          onOpenProject={openGeneratedProject}
+          onApplyResult={applyGeneratedResult}
+          initialConfig={generatorInitial}
+        />
+      ) : workspace === "nodegraph" ? (
+        <NodeGraphStudio notify={notify} onOpenProject={openGeneratedProject} />
+      ) : workspace === "library" ? (
+        <GeneratedLibrary
+          notify={notify}
+          onOpenProject={openGeneratedProject}
+          onApplyResult={applyGeneratedResult}
+          onEditConfig={editGeneratedAsset}
+        />
+      ) : workspace === "assetpack" ? (
+        <AssetPackStudio notify={notify} onOpenProject={openGeneratedProject} />
+      ) : WORKSPACE_GENERATOR_KINDS[workspace] ? (
+        <GeneratorWorkspace
+          key={`${workspace}-${generatorKey}`}
+          kind={WORKSPACE_GENERATOR_KINDS[workspace]}
+          project={project}
+          notify={notify}
+          onOpenProject={openGeneratedProject}
+          onApplyResult={applyGeneratedResult}
+          initialConfig={generatorInitial}
+        />
+      ) : null}
+      {workspace === "draw" && (
       <nav className="ps-mobile-nav" aria-label="Studio panels">
         {[
           ["canvas", "✎", "Draw"],
@@ -1490,6 +1635,7 @@ export default function PixelStudio({
           <span aria-hidden="true">▧</span>Library
         </button>
       </nav>
+      )}
       <footer className="ps-footer">
         <span>
           <i /> Pixel Studio{" "}

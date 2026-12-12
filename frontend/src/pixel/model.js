@@ -745,6 +745,64 @@ export function boneTransforms(project, pose) {
 
 // Imported projects are untrusted. Bound allocations and reject malformed
 // references before a project reaches drawing, hierarchy traversal, or storage.
+const GENERATOR_KINDS = new Set([
+  "background",
+  "object",
+  "character",
+  "pack",
+  "reference",
+  "tilemap",
+  "tileset",
+  "map",
+  "effect",
+  "ui",
+]);
+const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+export function safeGeneratorJson(value, depth = 0) {
+  if (depth > 8) throw new Error("Generator metadata is nested too deeply.");
+  if (value === null || typeof value === "boolean") return value;
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new Error("Generator metadata contains an invalid number.");
+    return value;
+  }
+  if (typeof value === "string") {
+    if (value.length > 5000) throw new Error("Generator metadata contains a long text value.");
+    return value;
+  }
+  if (Array.isArray(value)) {
+    if (value.length > 4096) throw new Error("Generator metadata contains a long list.");
+    return value.map((entry) => safeGeneratorJson(entry, depth + 1));
+  }
+  if (typeof value === "object") {
+    const result = {};
+    const keys = Object.keys(value);
+    if (keys.length > 512) throw new Error("Generator metadata has too many fields.");
+    for (const key of keys) {
+      if (UNSAFE_KEYS.has(key) || key.length > 200)
+        throw new Error("Generator metadata contains an unsafe field.");
+      result[key] = safeGeneratorJson(value[key], depth + 1);
+    }
+    return result;
+  }
+  throw new Error("Generator metadata contains an unsupported value.");
+}
+
+export function normalizeGeneratorMetadata(metadata) {
+  if (metadata === undefined || metadata === null) return null;
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata))
+    throw new Error("This project has invalid generator metadata.");
+  if (typeof metadata.kind !== "string" || !GENERATOR_KINDS.has(metadata.kind))
+    throw new Error("This project references an unknown generator.");
+  const result = safeGeneratorJson(metadata);
+  if (!result.config || typeof result.config !== "object" || Array.isArray(result.config))
+    result.config = {};
+  if (!result.targets || typeof result.targets !== "object" || Array.isArray(result.targets))
+    result.targets = {};
+  result.kind = metadata.kind;
+  return result;
+}
+
 export function validateProject(p) {
   const fail = () => {
     throw new Error(
@@ -872,6 +930,17 @@ export function validateProject(p) {
       )
     )
       fail();
+    if (f.events !== undefined) {
+      if (!Array.isArray(f.events) || f.events.length > 32) fail();
+      for (const event of f.events)
+        if (
+          !event ||
+          !integer(event.frame, 0, 10000) ||
+          typeof event.event !== "string" ||
+          event.event.length > 60
+        )
+          fail();
+    }
     for (const id of ids) {
       const c = f.cels[id];
       if (
@@ -895,5 +964,8 @@ export function validateProject(p) {
   }
   const result = clone(p);
   result.id = result.id ? result.id.toLowerCase() : uid();
+  if (p.generator !== undefined && p.generator !== null)
+    result.generator = normalizeGeneratorMetadata(p.generator);
+  else delete result.generator;
   return result;
 }

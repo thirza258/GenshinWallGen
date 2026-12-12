@@ -1,0 +1,1338 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import ParameterControls from "./ParameterControls";
+import { Thumbnail } from "./PixelCanvas";
+import ReferenceDialog from "./ReferenceDialog";
+import {
+  GENERATOR_CATALOG,
+  batchLimit,
+  defaultConfig,
+  defaultsFor,
+  generateAsync,
+  randomizeComponentSeed,
+  randomizeConfig,
+  randomizeParameter,
+  regenerateLayer,
+  schemaFor,
+  validateGeneratorConfig,
+} from "./generators/index.js";
+import { CREATURE_TEMPLATES } from "./generators/characters/creature.js";
+import { STYLE_PRESETS } from "./generators/core/styles.js";
+import { PALETTE_NAMES } from "./generators/core/palettes.js";
+import { constraintsForKind } from "./generators/core/constraints.js";
+import { createRandom } from "./generators/core/seed.js";
+import { nextGeneration } from "./generators/core/genetic.js";
+import {
+  GenerationHistory,
+  generationOperationFromResult,
+} from "./generators/core/history.js";
+import { projectFromGeneration } from "./generators/apply.js";
+import { createGenerationClient } from "./workers/generationClient.js";
+import {
+  deletePreset,
+  exportGeneratorConfig,
+  importGeneratorConfig,
+  listPresets,
+  saveGeneratedAsset,
+  savePreset,
+} from "./generatorStore.js";
+import { download } from "./export.js";
+import { renderFrame } from "./render.js";
+
+const WORKSPACE_LABELS = {
+  background: "Background Studio",
+  object: "Object Studio",
+  character: "Character Studio",
+  effect: "VFX Studio",
+  ui: "UI Studio",
+};
+
+const OUTPUT_PRESETS = [
+  { id: "native", label: "Native pixel size", width: 0, height: 0 },
+  { id: "1920x1080", label: "1920 × 1080 · Wallpaper", width: 1920, height: 1080 },
+  { id: "2560x1440", label: "2560 × 1440 · QHD", width: 2560, height: 1440 },
+  { id: "3840x2160", label: "3840 × 2160 · 4K", width: 3840, height: 2160 },
+  { id: "1080x1080", label: "1080 × 1080 · Square", width: 1080, height: 1080 },
+  { id: "1080x1920", label: "1080 × 1920 · Portrait", width: 1080, height: 1920 },
+];
+
+const RESOLUTIONS = [64, 128, 240, 320, 480];
+
+function ResultThumb({ result, scale = 1 }) {
+  const project = useMemo(() => {
+    try {
+      return projectFromGeneration(result, { name: "Preview" });
+    } catch {
+      return null;
+    }
+  }, [result]);
+  if (!project)
+    return <div className="pg-preview-empty">This result cannot be previewed as a project.</div>;
+  return (
+    <div className="pg-thumb-frame">
+      <Thumbnail project={project} scale={scale} />
+    </div>
+  );
+}
+
+function resultThumbnail(result) {
+  const project = projectFromGeneration(result, { name: "Preview" });
+  const frame = renderFrame(project, 0);
+  const target = document.createElement("canvas");
+  const scale = Math.max(1, Math.min(4, Math.floor(192 / Math.max(frame.width, frame.height))));
+  target.width = frame.width * scale;
+  target.height = frame.height * scale;
+  const ctx = target.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(frame, 0, 0, target.width, target.height);
+  return target.toDataURL("image/png");
+}
+
+function VariantCard({ variant, active, onSelect, selected, onToggleSelect }) {
+  return (
+    <div className={`pg-variant ${active ? "active" : ""} ${selected ? "selected" : ""}`}>
+      <button
+        type="button"
+        className="pg-variant-preview"
+        onClick={() => onSelect(variant)}
+        aria-label={`Use variant ${variant.index + 1}`}
+      >
+        <ResultThumb result={variant.result} />
+      </button>
+      <div className="pg-variant-meta">
+        <span>#{String(variant.index + 1).padStart(2, "0")}</span>
+        <label>
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={() => onToggleSelect(variant.index)}
+            aria-label={`Select variant ${variant.index + 1} for breeding`}
+          />
+          pick
+        </label>
+      </div>
+    </div>
+  );
+}
+
+export default function GeneratorWorkspace({
+  kind,
+  project,
+  notify,
+  onOpenProject,
+  onApplyResult,
+  initialConfig = null,
+}) {
+  const catalog = GENERATOR_CATALOG.find((entry) => entry.kind === kind) || GENERATOR_CATALOG[0];
+  const [templateId, setTemplateId] = useState(
+    initialConfig?.template || catalog.templates[0].id,
+  );
+  const [config, setConfig] = useState(() => {
+    if (initialConfig) {
+      try {
+        return validateGeneratorConfig(initialConfig);
+      } catch {
+        // Fall through to defaults.
+      }
+    }
+    return defaultConfig(kind, catalog.templates[0].id, {
+      width: kind === "background" ? 256 : kind === "ui" ? 64 : 64,
+      height: kind === "background" ? 144 : kind === "ui" ? 24 : 64,
+      palette: "Storybook",
+      style: "16-bit-rpg",
+    });
+  });
+  const [tier, setTier] = useState("basic");
+  const [aspectLocked, setAspectLocked] = useState(false);
+  const [aspectRatio, setAspectRatio] = useState(config.width / config.height);
+  const [result, setResult] = useState(null);
+  const [variants, setVariants] = useState([]);
+  const [selectedVariants, setSelectedVariants] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [stage, setStage] = useState("");
+  const [error, setError] = useState("");
+  const [category, setCategory] = useState("all");
+  const [autoPreview, setAutoPreview] = useState(kind !== "background");
+  const [dialog, setDialog] = useState(null);
+  const [presetName, setPresetName] = useState("");
+  const [presets, setPresets] = useState([]);
+  const [assetName, setAssetName] = useState("");
+  const [historyList, setHistoryList] = useState([]);
+  const [constraints, setConstraints] = useState(() =>
+    constraintsForKind(kind === "character" ? "character" : "object"),
+  );
+  const [client] = useState(() => createGenerationClient());
+  const history = useRef(new GenerationHistory(30));
+  const importInput = useRef(null);
+  const requestId = useRef(0);
+  const busyRef = useRef(false);
+
+  const schema = useMemo(
+    () => schemaFor(kind, templateId),
+    [kind, templateId],
+  );
+  const defaults = useMemo(
+    () => defaultsFor(kind, templateId),
+    [kind, templateId],
+  );
+  const templateMeta = useMemo(
+    () =>
+      kind === "character"
+        ? [...catalog.templates, ...CREATURE_TEMPLATES.map((entry) => ({
+            id: entry.id,
+            name: entry.name,
+            description: entry.description,
+          }))]
+        : catalog.templates,
+    [catalog, kind],
+  );
+  const currentTemplate =
+    templateMeta.find((entry) => entry.id === templateId) || templateMeta[0];
+
+  const refreshPresets = useCallback(() => {
+    listPresets(kind)
+      .then(setPresets)
+      .catch(() => setPresets([]));
+  }, [kind]);
+
+  useEffect(() => {
+    refreshPresets();
+    return () => {
+      client.terminate();
+    };
+  }, [client, refreshPresets]);
+
+  function applyTemplate(id) {
+    const next = defaultConfig(kind, id, {
+      width: config.width,
+      height: config.height,
+      palette: config.palette,
+      style: config.style,
+      colorMode: config.colorMode,
+      seed: config.seed,
+      transparent: config.transparent,
+      export: config.export,
+    });
+    setAspectRatio(next.width / next.height);
+    if (kind === "ui") {
+      next.width = config.width;
+      next.height = config.height;
+      next.params.width = config.width;
+      next.params.height = config.height;
+    }
+    setTemplateId(id);
+    setConfig(next);
+    setResult(null);
+    setVariants([]);
+    setError("");
+    setAssetName("");
+  }
+
+  function updateValue(key, value) {
+    setConfig((previous) => ({
+      ...previous,
+      [key]: value,
+      params:
+        kind === "ui" && (key === "width" || key === "height")
+          ? { ...previous.params, [key]: value }
+          : previous.params,
+    }));
+  }
+
+  function changeDimension(key, raw) {
+    const value = Math.max(8, Math.min(512, Math.round(Number(raw) || 8)));
+    setConfig((previous) => {
+      const next = { ...previous, [key]: value };
+      if (aspectLocked) {
+        if (key === "width")
+          next.height = Math.max(8, Math.min(512, Math.round(value / aspectRatio)));
+        else next.width = Math.max(8, Math.min(512, Math.round(value * aspectRatio)));
+      }
+      if (kind === "ui")
+        next.params = { ...previous.params, width: next.width, height: next.height };
+      return next;
+    });
+    if (!aspectLocked)
+      setAspectRatio(
+        key === "width" ? value / config.height : config.width / value,
+      );
+  }
+
+  function updateParam(key, value) {
+    setConfig((previous) => ({
+      ...previous,
+      ...(kind === "ui" && (key === "width" || key === "height")
+        ? { [key]: value }
+        : {}),
+      params: { ...previous.params, [key]: value },
+    }));
+  }
+
+  function toggleLock(key) {
+    setConfig((previous) => ({
+      ...previous,
+      locked: previous.locked.includes(key)
+        ? previous.locked.filter((entry) => entry !== key)
+        : [...previous.locked, key],
+    }));
+  }
+
+  function setVariation(key, range) {
+    setConfig((previous) => ({
+      ...previous,
+      variations: { ...previous.variations, [key]: range },
+    }));
+  }
+
+  function resetParam(key) {
+    setConfig((previous) => ({
+      ...previous,
+      params: { ...previous.params, [key]: defaults[key] },
+    }));
+  }
+
+  function randomizeParam(key) {
+    try {
+      setConfig(randomizeParameter(config, key));
+    } catch (problem) {
+      notify(problem.message, true);
+    }
+  }
+
+  function randomizeAll() {
+    try {
+      setConfig(randomizeConfig(config, { newSeed: true }));
+      setVariants([]);
+    } catch (problem) {
+      notify(problem.message, true);
+    }
+  }
+
+  const executeGeneration = useCallback(
+    async (currentConfig, mode = "single") => {
+      if (busyRef.current) client.cancel();
+      busyRef.current = true;
+      const id = ++requestId.current;
+      setBusy(true);
+      setError("");
+      setProgress(0);
+      setStage("preparing");
+      try {
+        const current = validateGeneratorConfig(currentConfig);
+        if (mode === "batch") {
+          const count = Math.min(
+            batchLimit(kind, current.width, current.height),
+            current.batch || 4,
+          );
+          const generated = await client.run(
+            { type: "batch", config: current, count },
+            {
+              onProgress: (event) => {
+                if (id !== requestId.current) return;
+                setProgress(event.progress || 0);
+                setStage(event.stage || "generating");
+              },
+            },
+          );
+          if (id !== requestId.current) return;
+          setVariants(generated);
+          setSelectedVariants([]);
+          setAutoPreview(false);
+          if (generated[0]) {
+            setResult(generated[0].result);
+            setConfig(generated[0].config);
+          }
+          notify(`${generated.length} variants generated.`);
+        } else {
+          const generated = await client.run(
+            { type: "single", config: current },
+            {
+              onProgress: (event) => {
+                if (id !== requestId.current) return;
+                setProgress(event.progress || 0);
+                setStage(event.stage || "generating");
+              },
+            },
+          );
+          if (id !== requestId.current) return;
+          setResult(generated);
+          const entry = history.current.push({
+            ...generationOperationFromResult(generated, {
+              outputRef: generated.kind,
+            }),
+            parameters: current,
+          });
+          setHistoryList(history.current.list());
+          setAssetName(
+            (previous) =>
+              previous || `${generated.template || current.template} ${entry.seed}`,
+          );
+        }
+      } catch (problem) {
+        if (!problem?.cancelled && id === requestId.current)
+          setError(problem.message || "Generation failed.");
+      } finally {
+        if (id === requestId.current) {
+          busyRef.current = false;
+          setBusy(false);
+          setProgress(0);
+          setStage("");
+        }
+      }
+    },
+    [client, kind, notify],
+  );
+
+  const run = useCallback(
+    (mode = "single") => executeGeneration(config, mode),
+    [config, executeGeneration],
+  );
+
+  useEffect(() => {
+    if (!autoPreview || !config) return;
+    const timer = setTimeout(() => {
+      void executeGeneration(config, "single");
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [autoPreview, config, executeGeneration]);
+
+  async function breedSelected() {
+    if (!selectedVariants.length) {
+      notify("Select at least one variant to breed from.", true);
+      return;
+    }
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setAutoPreview(false);
+    setError("");
+    setProgress(0);
+    setStage("breeding");
+    try {
+      const population = variants.map((variant) => ({
+        ...variant,
+        fitness: selectedVariants.includes(variant.index) ? 1 : 0.1,
+      }));
+      const rng = createRandom(config.seed, "genetic-breeding");
+      const children = nextGeneration(population, schema, {
+        size: Math.min(
+          batchLimit(kind, config.width, config.height),
+          Math.max(2, config.batch || 4),
+        ),
+        crossoverRate: 0.7,
+        mutationRate: 0.3,
+        mutationStrength: config.variationStrength,
+        locked: config.locked,
+        rng,
+      });
+      const bred = [];
+      for (let index = 0; index < children.length; index++) {
+        if (!children[index]?.config) continue;
+        const childConfig = validateGeneratorConfig(children[index].config);
+        setProgress(index / children.length);
+        setStage(`child ${index + 1}/${children.length}`);
+        const generated = await client.run({ type: "single", config: childConfig });
+        bred.push({
+          index,
+          seed: childConfig.seed,
+          config: childConfig,
+          result: generated,
+        });
+      }
+      if (!bred.length) throw new Error("The breeding pass produced no viable children.");
+      setVariants(bred);
+      setSelectedVariants([]);
+      setResult(bred[0].result);
+      setConfig(bred[0].config);
+      notify(`Bred ${bred.length} new variants from your selection.`);
+    } catch (problem) {
+      if (!problem?.cancelled) setError(problem.message || "Breeding failed.");
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+      setProgress(0);
+      setStage("");
+    }
+  }
+
+  function setOutputPreset(id) {
+    const preset = OUTPUT_PRESETS.find((entry) => entry.id === id);
+    if (!preset) return;
+    if (!preset.width) {
+      setConfig((previous) => ({
+        ...previous,
+        export: { ...(previous.export || {}), preset: id },
+      }));
+      return;
+    }
+    const resolution = Math.max(64, Math.min(480, config.width || 256));
+    const width = Math.round((resolution * preset.width) / preset.width);
+    const height = Math.round((resolution * preset.height) / preset.width);
+    setAspectRatio(width / height);
+    setConfig((previous) => ({
+      ...previous,
+      width,
+      height,
+      params:
+        kind === "ui"
+          ? { ...previous.params, width, height }
+          : previous.params,
+      export: {
+        ...(previous.export || {}),
+        preset: id,
+        targetWidth: preset.width,
+        targetHeight: preset.height,
+        scale: Math.max(1, Math.round(preset.width / width)),
+        format: previous.export?.format || "png",
+        dpi: previous.export?.dpi || 0,
+      },
+    }));
+  }
+
+  function setResolution(resolution) {
+    const ratio = (config.height || 9) / (config.width || 16);
+    const width = Math.max(16, Math.min(512, resolution));
+    const height = Math.max(16, Math.min(512, Math.round(width * ratio)));
+    setAspectRatio(width / height);
+    setConfig((previous) => ({
+      ...previous,
+      width,
+      height,
+      params:
+        kind === "ui"
+          ? { ...previous.params, width, height }
+          : previous.params,
+      export: {
+        ...(previous.export || {}),
+        scale: Math.max(1, Math.round((previous.export?.targetWidth || width) / width)),
+      },
+    }));
+  }
+
+  async function regenerateResultLayer(layer) {
+    setBusy(true);
+    setError("");
+    try {
+      if (result.kind === "background") {
+        const layerResult = regenerateLayer(validateGeneratorConfig(config), layer.key);
+        setResult((previous) => ({
+          ...previous,
+          layers: previous.layers.map((entry) =>
+            entry.key === layer.key ? { ...entry, ...layerResult } : entry,
+          ),
+        }));
+        notify(`Regenerated "${layer.name}".`);
+      } else if (result.kind === "object") {
+        const nextConfig = randomizeComponentSeed(
+          validateGeneratorConfig(config),
+          layer.key,
+        );
+        const generated = await generateAsync(nextConfig);
+        setConfig(nextConfig);
+        setResult(generated);
+        notify(`Rerolled "${layer.name}".`);
+      }
+    } catch (problem) {
+      setError(problem.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function openAsProject() {
+    if (!result) return;
+    try {
+      const next = projectFromGeneration(result, {
+        name: assetName || `${result.template} ${result.seed}`,
+      });
+      onOpenProject(next, `${result.kind} opened as an editable project.`);
+    } catch (problem) {
+      notify(problem.message, true);
+    }
+  }
+
+  function applyToCurrent() {
+    if (!result) return;
+    try {
+      onApplyResult(result);
+      notify("Generated artwork added. Undo is available.");
+    } catch (problem) {
+      notify(problem.message, true);
+    }
+  }
+
+  async function saveToLibrary() {
+    if (!result) return;
+    try {
+      const thumbnail = resultThumbnail(result);
+      await saveGeneratedAsset({
+        name:
+          assetName ||
+          `${result.template || kind} ${result.seed}`,
+        kind: result.kind,
+        generator: result.template,
+        generatorVersion: result.engineVersion,
+        seed: result.seed,
+        style: result.style,
+        palette: result.paletteName,
+        config,
+        thumbnail,
+        tags: [kind, result.template, result.style].filter(Boolean),
+      });
+      notify("Saved to your generated asset library.");
+    } catch (problem) {
+      notify(problem.message, true);
+    }
+  }
+
+  async function saveCurrentPreset() {
+    if (!presetName.trim()) {
+      notify("Give this preset a name first.", true);
+      return;
+    }
+    try {
+      await savePreset({
+        name: presetName.trim(),
+        kind,
+        template: templateId,
+        config,
+      });
+      setPresetName("");
+      refreshPresets();
+      notify("Generator preset saved.");
+    } catch (problem) {
+      notify(problem.message, true);
+    }
+  }
+
+  function loadPreset(preset) {
+    try {
+      const next = validateGeneratorConfig(preset.config);
+      setConfig(next);
+      setTemplateId(next.template);
+      setAutoPreview(false);
+      setResult(null);
+      setVariants([]);
+      notify(`Loaded preset "${preset.name}".`);
+    } catch (problem) {
+      notify(problem.message, true);
+    }
+  }
+
+  function importPresetFile(event) {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    file
+      .text()
+      .then((text) => {
+        const { name, config: imported } = importGeneratorConfig(text);
+        const next = validateGeneratorConfig(imported);
+        setConfig(next);
+        setTemplateId(next.template);
+        setPresetName(name);
+        notify("Generator preset imported.");
+      })
+      .catch((problem) => notify(problem.message, true));
+  }
+
+  function exportPreset() {
+    download(
+      new Blob([exportGeneratorConfig(config, presetName || templateId)], {
+        type: "application/json",
+      }),
+      `${templateId}-preset.json`,
+    );
+  }
+
+  function restoreHistory(entry) {
+    if (!entry?.parameters) return;
+    try {
+      const next = validateGeneratorConfig(entry.parameters);
+      setConfig(next);
+      setTemplateId(next.template);
+      notify("Generation parameters restored. Press Generate to rebuild.");
+    } catch (problem) {
+      notify(problem.message, true);
+    }
+  }
+
+  const lockedCount = config.locked?.length || 0;
+  const isCharacter = kind === "character";
+  const constraintList = constraints.length ? constraints : constraintsForKind(kind === "character" ? "character" : "object");
+  const categoryOptions = useMemo(
+    () => [...new Set(catalog.templates.map((entry) => entry.category).filter(Boolean))],
+    [catalog],
+  );
+
+  return (
+    <div className={`pg-studio pg-studio-${kind}`}>
+      <aside className="pg-left">
+        <div className="pg-panel-heading">
+          <div>
+            <span className="pg-eyebrow">GENERATOR / {kind.toUpperCase()}</span>
+            <h2>{WORKSPACE_LABELS[kind] || "Generator Studio"}</h2>
+          </div>
+          <button
+            type="button"
+            className="pg-icon"
+            title="Randomize all unlocked parameters"
+            onClick={randomizeAll}
+          >
+            ⚄
+          </button>
+        </div>
+        <div className="pg-template-browser">
+          {kind === "object" && (
+            <label>
+              Category
+              <select
+                value={category}
+                onChange={(e) => {
+                  setCategory(e.target.value);
+                  const first = templateMeta.find(
+                    (entry) =>
+                      e.target.value === "all" || entry.category === e.target.value,
+                  );
+                  if (first && (e.target.value === "all" || first.category === e.target.value))
+                    applyTemplate(first.id);
+                }}
+              >
+                <option value="all">All categories</option>
+                {categoryOptions.map((entry) => (
+                  <option key={entry} value={entry}>
+                    {entry}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>
+            Template
+            <select
+              value={templateId}
+              onChange={(e) => applyTemplate(e.target.value)}
+            >
+              {(kind === "object"
+                ? [...new Set(templateMeta.map((entry) => entry.category))].map((groupName) => (
+                    <optgroup key={groupName} label={groupName}>
+                      {templateMeta
+                        .filter((entry) => entry.category === groupName)
+                        .map((entry) => (
+                          <option key={entry.id} value={entry.id}>
+                            {entry.name}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ))
+                : templateMeta.map((entry) => (
+                    <option key={entry.id} value={entry.id}>
+                      {entry.name}
+                    </option>
+                  ))
+              )}
+            </select>
+          </label>
+          <p className="pg-template-description">{currentTemplate?.description}</p>
+          {kind === "character" && (
+            <p className="pg-note">
+              Humanoid and creature templates are both available. Creature rigs use
+              the same editable part system.
+            </p>
+          )}
+        </div>
+        <div className="pg-seed-block">
+          <label>
+            Master seed
+            <div className="pg-seed-row">
+              <input
+                type="number"
+                min={0}
+                max={4294967295}
+                value={config.seed}
+                onChange={(e) => updateValue("seed", Number(e.target.value) || 0)}
+              />
+              <button
+                type="button"
+                title="Randomize seed"
+                onClick={() => updateValue("seed", Math.floor(Math.random() * 4294967295))}
+              >
+                ⚄
+              </button>
+            </div>
+          </label>
+          <label>
+            Batch variants
+            <input
+              type="number"
+              min={1}
+              max={batchLimit(kind, config.width, config.height)}
+              value={config.batch}
+              onChange={(e) => updateValue("batch", Math.max(1, Number(e.target.value) || 1))}
+            />
+          </label>
+          <label className="pg-range-label">
+            Variation strength <span>{config.variationStrength}%</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={config.variationStrength}
+              onChange={(e) => updateValue("variationStrength", Number(e.target.value))}
+            />
+          </label>
+          <p className="pg-small">
+            {lockedCount} locked parameter{lockedCount === 1 ? "" : "s"} · batch max{" "}
+            {batchLimit(kind, config.width, config.height)}
+          </p>
+        </div>
+        <div className="pg-tier-tabs" role="tablist" aria-label="Parameter detail">
+          {["basic", "advanced", "expert"].map((entry) => (
+            <button
+              type="button"
+              key={entry}
+              role="tab"
+              aria-selected={tier === entry}
+              className={tier === entry ? "active" : ""}
+              onClick={() => setTier(entry)}
+            >
+              {entry}
+            </button>
+          ))}
+        </div>
+        <ParameterControls
+          schema={schema}
+          values={config.params}
+          locked={config.locked}
+          variations={config.variations}
+          onChange={updateParam}
+          onLock={toggleLock}
+          onRandomize={randomizeParam}
+          onReset={resetParam}
+          onVariation={setVariation}
+          tier={tier}
+        />
+        {tier !== "basic" && (
+          <details className="pg-constraints">
+            <summary>Constraints</summary>
+            {constraintList.map((constraint) => (
+              <label className="pg-check" key={constraint.type}>
+                <input
+                  type="checkbox"
+                  checked={
+                    constraints.find((entry) => entry.type === constraint.type)?.enabled ??
+                    constraint.enabled
+                  }
+                  onChange={(e) => {
+                    const exists = constraints.some(
+                      (entry) => entry.type === constraint.type,
+                    );
+                    const next = exists
+                      ? constraints.map((entry) =>
+                          entry.type === constraint.type
+                            ? { ...entry, enabled: e.target.checked }
+                            : entry,
+                        )
+                      : [
+                          ...constraintList,
+                          { ...constraint, enabled: e.target.checked },
+                        ];
+                    setConstraints(next);
+                    updateValue("constraints", next);
+                  }}
+                />
+                {constraint.type} ({constraint.severity})
+              </label>
+            ))}
+          </details>
+        )}
+      </aside>
+
+      <section className="pg-center">
+        <div className="pg-toolbar">
+          <div className="pg-toolbar-status">
+            <span className={`pg-status-dot ${busy ? "busy" : result ? "ready" : ""}`} />
+            {busy ? `${stage || "Generating"} · ${Math.round(progress * 100)}%` : result ? "Preview ready" : "Ready to generate"}
+          </div>
+          <div className="pg-toolbar-actions">
+            <label className="pg-inline-check">
+              <input
+                type="checkbox"
+                checked={autoPreview}
+                onChange={(e) => setAutoPreview(e.target.checked)}
+              />
+              Live preview
+            </label>
+            <button type="button" onClick={() => void run("single")} disabled={busy}>
+              ⟳ Generate
+            </button>
+            <button
+              type="button"
+              className="pg-primary"
+              onClick={() => void run("batch")}
+              disabled={busy || config.batch <= 1}
+            >
+              ▦ Generate {config.batch} variants
+            </button>
+            {busy && (
+              <button
+                type="button"
+                className="pg-danger"
+                onClick={() => client.cancel()}
+              >
+                × Cancel
+              </button>
+            )}
+          </div>
+        </div>
+        {busy && (
+          <div className="pg-progress" role="progressbar" aria-valuenow={Math.round(progress * 100)}>
+            <span style={{ width: `${Math.max(2, progress * 100)}%` }} />
+          </div>
+        )}
+        {error && <p className="pg-error" role="alert">{error}</p>}
+        <div className="pg-preview-stage">
+          {result ? (
+            <>
+              <ResultThumb result={result} scale={kind === "background" ? 1 : 2} />
+              <div className="pg-preview-meta">
+                <span>
+                  {result.width} × {result.height} px
+                </span>
+                <span>Seed {result.seed}</span>
+                <span>{result.palette?.length || 0} colors</span>
+                <span>{result.style || config.style}</span>
+              </div>
+            </>
+          ) : (
+            <div className="pg-preview-empty">
+              <strong>Nothing generated yet</strong>
+              <p>Choose a template and press Generate. Your canvas stays usable while the worker runs.</p>
+            </div>
+          )}
+        </div>
+        {result && (
+          <div className="pg-result-lists">
+            <details open>
+              <summary>
+                {result.kind === "background"
+                  ? `Layers (${result.layers.length})`
+                  : result.kind === "object"
+                    ? `Components (${result.layers.length})`
+                    : `Rig parts (${result.rig?.length || 0})`}
+              </summary>
+              <div className="pg-layer-list">
+                {result.layers?.map((layer) => (
+                  <div className="pg-layer-row" key={layer.key}>
+                    <span>{layer.name}</span>
+                    <small>
+                      {layer.ratio ? `${layer.ratio}× parallax` : ""}
+                      {layer.bounds && !layer.bounds.empty
+                        ? ` · ${layer.bounds.width}×${layer.bounds.height}`
+                        : ""}
+                    </small>
+                    {result.kind === "background" || result.kind === "object" ? (
+                      <button
+                        type="button"
+                        onClick={() => void regenerateResultLayer(layer)}
+                        disabled={busy}
+                      >
+                        {result.kind === "background" ? "Regenerate layer" : "Reroll part"}
+                      </button>
+                    ) : null}
+                  </div>
+                ))}
+                {result.rig?.map((part) => (
+                  <div className="pg-layer-row" key={part.id}>
+                    <span>{part.name}</span>
+                    <small>
+                      {part.width}×{part.height} · {part.id}
+                    </small>
+                  </div>
+                ))}
+              </div>
+            </details>
+            {(result.warnings?.length > 0 ||
+              result.constraintReport?.issues?.length > 0 ||
+              result.issues?.length > 0) && (
+              <details open>
+                <summary>Validation</summary>
+                <ul className="pg-issues">
+                  {[...(result.warnings || []).map((warning) => ({
+                    level: "warning",
+                    message: `"${warning.a}" and "${warning.b}" overlap.`,
+                  })),
+                  ...(result.constraintReport?.issues || []),
+                  ...(result.issues || []).map((message) => ({
+                    level: "error",
+                    message,
+                  }))].map((issue, index) => (
+                    <li key={`${issue.message}-${index}`} className={issue.severity || issue.level}>
+                      {issue.message}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
+        )}
+        {variants.length > 0 && (
+          <div className="pg-variants">
+            <div className="pg-section-heading">
+              <h3>Variant gallery</h3>
+              <div className="pg-variant-actions">
+                <span>
+                  {selectedVariants.length} selected · click a card to continue with it
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void breedSelected()}
+                  disabled={busy || !selectedVariants.length}
+                >
+                  ⚘ Breed selected
+                </button>
+              </div>
+            </div>
+            <div className="pg-variant-grid">
+              {variants.map((variant) => (
+                <VariantCard
+                  key={`${variant.index}-${variant.seed}`}
+                  variant={variant}
+                  active={result === variant.result}
+                  selected={selectedVariants.includes(variant.index)}
+                  onSelect={(entry) => {
+                    setConfig(entry.config);
+                    setResult(entry.result);
+                  }}
+                  onToggleSelect={(index) =>
+                    setSelectedVariants((previous) =>
+                      previous.includes(index)
+                        ? previous.filter((entry) => entry !== index)
+                        : [...previous, index],
+                    )
+                  }
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <aside className="pg-right">
+        <section className="pg-panel">
+          <div className="pg-panel-heading">
+            <div>
+              <span className="pg-eyebrow">OUTPUT</span>
+              <h3>Canvas & color</h3>
+            </div>
+          </div>
+          <label>
+            Output preset
+            <select
+              value={config.export?.preset || "native"}
+              onChange={(e) => setOutputPreset(e.target.value)}
+            >
+              {OUTPUT_PRESETS.map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {preset.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Native pixel resolution
+            <select
+              value={RESOLUTIONS.includes(config.width) ? config.width : "custom"}
+              onChange={(e) => {
+                if (e.target.value !== "custom")
+                  setResolution(Number(e.target.value));
+              }}
+            >
+              {RESOLUTIONS.map((value) => (
+                <option key={value} value={value}>
+                  {value} px
+                </option>
+              ))}
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+          <div className="pg-form-row">
+            <label>
+              Width
+              <input
+                type="number"
+                min={8}
+                max={512}
+                value={config.width}
+                onChange={(e) => changeDimension("width", e.target.value)}
+              />
+            </label>
+            <label>
+              Height
+              <input
+                type="number"
+                min={8}
+                max={512}
+                value={config.height}
+                onChange={(e) => changeDimension("height", e.target.value)}
+              />
+            </label>
+          </div>
+          <label className="pg-check">
+            <input
+              type="checkbox"
+              checked={aspectLocked}
+              onChange={(e) => {
+                setAspectLocked(e.target.checked);
+                if (e.target.checked)
+                  setAspectRatio(config.width / config.height);
+              }}
+            />
+            Lock aspect ratio
+          </label>
+          <label>
+            Palette
+            <select value={config.palette} onChange={(e) => updateValue("palette", e.target.value)}>
+              {!PALETTE_NAMES.includes(config.palette) && (
+                <option value={config.palette}>Custom reference palette</option>
+              )}
+              {PALETTE_NAMES.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Color mode
+            <select
+              value={config.colorMode}
+              onChange={(e) => updateValue("colorMode", e.target.value)}
+            >
+              <option value="indexed">Indexed palette</option>
+              <option value="rgb">RGB-tuned palette</option>
+              <option value="grayscale">Grayscale</option>
+            </select>
+          </label>
+          <label>
+            Visual style
+            <select value={config.style} onChange={(e) => updateValue("style", e.target.value)}>
+              {STYLE_PRESETS.map((style) => (
+                <option key={style.id} value={style.id}>
+                  {style.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="pg-check">
+            <input
+              type="checkbox"
+              checked={config.transparent}
+              onChange={(e) => updateValue("transparent", e.target.checked)}
+            />
+            Transparent background
+          </label>
+          <label>
+            Background color
+            <input
+              type="color"
+              value={config.background || "#000000"}
+              onChange={(e) => updateValue("background", e.target.value)}
+            />
+          </label>
+          <label className="pg-check">
+            <input
+              type="checkbox"
+              checked={!!config.params.fillBackground}
+              onChange={(e) => updateParam("fillBackground", e.target.checked)}
+            />
+            Fill transparent sky with background color
+          </label>
+          <div className="pg-form-row">
+            <label>
+              Export format
+              <select
+                value={config.export?.format || "png"}
+                onChange={(e) =>
+                  updateValue("export", { ...(config.export || {}), format: e.target.value })
+                }
+              >
+                {["png", "webp", "jpg", "avif"].map((format) => (
+                  <option key={format} value={format}>
+                    {format.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Export scale
+              <select
+                value={config.export?.scale || 1}
+                onChange={(e) =>
+                  updateValue("export", { ...(config.export || {}), scale: Number(e.target.value) })
+                }
+              >
+                {[1, 2, 4, 8].map((value) => (
+                  <option key={value} value={value}>
+                    {value}×
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label>
+            DPI metadata
+            <input
+              type="number"
+              min={0}
+              max={1200}
+              value={config.export?.dpi || 0}
+              onChange={(e) =>
+                updateValue("export", { ...(config.export || {}), dpi: Number(e.target.value) || 0 })
+              }
+            />
+          </label>
+          <p className="pg-small">
+            DPI is printed metadata only. Native resolution determines pixel detail.
+          </p>
+        </section>
+
+        <section className="pg-panel">
+          <div className="pg-panel-heading">
+            <div>
+              <span className="pg-eyebrow">ACTIONS</span>
+              <h3>Use this result</h3>
+            </div>
+          </div>
+          <label>
+            Asset name
+            <input
+              type="text"
+              value={assetName}
+              placeholder={`${templateId} ${config.seed}`}
+              onChange={(e) => setAssetName(e.target.value)}
+            />
+          </label>
+          <div className="pg-action-stack">
+            <button type="button" className="pg-primary" onClick={openAsProject} disabled={!result}>
+              Open as editable project
+            </button>
+            <button type="button" onClick={applyToCurrent} disabled={!result || isCharacter && project?.mode === "background"}>
+              Add to current project
+            </button>
+            <button type="button" onClick={() => void saveToLibrary()} disabled={!result}>
+              ☆ Save to asset library
+            </button>
+            <button type="button" onClick={() => setDialog("reference")}>
+              ⌖ Use a reference image
+            </button>
+          </div>
+        </section>
+
+        <section className="pg-panel">
+          <div className="pg-panel-heading">
+            <div>
+              <span className="pg-eyebrow">PRESETS</span>
+              <h3>Save & share</h3>
+            </div>
+          </div>
+          <div className="pg-inline-row">
+            <input
+              type="text"
+              placeholder="Preset name"
+              value={presetName}
+              onChange={(e) => setPresetName(e.target.value)}
+            />
+            <button type="button" onClick={() => void saveCurrentPreset()}>
+              Save
+            </button>
+          </div>
+          <div className="pg-preset-list">
+            {presets.length ? (
+              presets.slice(0, 8).map((preset) => (
+                <div className="pg-preset-row" key={preset.id}>
+                  <button type="button" onClick={() => loadPreset(preset)}>
+                    {preset.name}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${preset.name}`}
+                    onClick={() =>
+                      deletePreset(preset.id)
+                        .then(refreshPresets)
+                        .catch((problem) => notify(problem.message, true))
+                    }
+                  >
+                    ×
+                  </button>
+                </div>
+              ))
+            ) : (
+              <p className="pg-small">No saved presets for this studio yet.</p>
+            )}
+          </div>
+          <div className="pg-inline-actions">
+            <input
+              type="file"
+              accept=".json"
+              hidden
+              ref={importInput}
+              onChange={importPresetFile}
+            />
+            <button type="button" onClick={() => importInput.current?.click()}>
+              ↑ Import
+            </button>
+            <button type="button" onClick={exportPreset}>
+              ↓ Export
+            </button>
+          </div>
+        </section>
+
+        <section className="pg-panel">
+          <div className="pg-panel-heading">
+            <div>
+              <span className="pg-eyebrow">HISTORY</span>
+              <h3>Generation history</h3>
+            </div>
+          </div>
+          <div className="pg-history">
+            {historyList.slice(-8).reverse().map((entry) => (
+              <button
+                type="button"
+                key={entry.id}
+                className="pg-history-row"
+                onClick={() => restoreHistory(entry)}
+              >
+                <span>{entry.generator}</span>
+                <small>
+                  seed {entry.seed} · {new Date(entry.timestamp).toLocaleTimeString()}
+                </small>
+              </button>
+            ))}
+            {!historyList.length && <p className="pg-small">Generations appear here.</p>}
+          </div>
+        </section>
+      </aside>
+
+      {dialog === "reference" && (
+        <ReferenceDialog
+          onClose={() => setDialog(null)}
+          notify={notify}
+          onUsePalette={(colors) => {
+            setConfig((previous) => ({
+              ...previous,
+              referencePalette: colors,
+              palette: "Custom reference",
+            }));
+            setDialog(null);
+            notify("Reference palette attached to the generator.");
+          }}
+          onOpenProject={(next) => {
+            setDialog(null);
+            onOpenProject(next, "Reference image converted to editable pixel layers.");
+          }}
+        />
+      )}
+    </div>
+  );
+}
