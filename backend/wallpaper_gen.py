@@ -100,9 +100,14 @@ def load_wallpaper_source(w: int, h: int, image_id: str = None) -> Image.Image:
 
     path = random.choice(candidates)
     if image_id and image_id != "random":
-        target = WALLPAPER_SOURCE / image_id
-        if target.exists():
-            path = target
+        # Never allow a crafted image_id to escape the source artwork directory.
+        safe_id = Path(image_id).name
+        target = (WALLPAPER_SOURCE / safe_id).resolve()
+        try:
+            if safe_id == image_id and target.is_relative_to(WALLPAPER_SOURCE.resolve()) and target.exists():
+                path = target
+        except (ValueError, RuntimeError):
+            pass
 
     try:
         img = Image.open(path).convert("RGB")

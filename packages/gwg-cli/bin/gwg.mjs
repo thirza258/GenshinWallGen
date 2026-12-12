@@ -38,6 +38,7 @@ Usage:
   gwg batch <files|dirs...> [options] Render many projects in one pass
   gwg batch generate [options]        Generate character × resolution variants
   gwg ai "<prompt>" [options]         Design a project with OpenRouter or locally
+  gwg mcp serve [--url <url>]        Bridge an MCP stdio client to the HTTP MCP server
   gwg templates                       List built-in templates
   gwg characters [query]              Search the character library
   gwg assets <file.gwg>               Check that all project assets resolve
@@ -115,6 +116,7 @@ function parse(argv, options = {}) {
         "set-wallpaper": { type: "boolean" },
         model: { type: "string" },
         "base-url": { type: "string" },
+        url: { type: "string" },
         local: { type: "boolean" },
         render: { type: "string" },
         characters: { type: "string" },
@@ -527,6 +529,47 @@ async function commandBatchGenerate(args) {
   if (stats.failed > 0 || stats.cancelled > 0) process.exitCode = 1;
 }
 
+async function commandMcpServe(args) {
+  const { values } = parse(args);
+  if (values.help) return console.log(HELP);
+  const url = values.url || process.env.GWG_MCP_URL || "http://127.0.0.1:8009/mcp";
+  const headers = { "Content-Type": "application/json", Accept: "application/json" };
+  const token = process.env.MCP_API_TOKEN?.trim();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  console.error(`GenshinWallGen MCP stdio bridge -> ${url}`);
+  const { createInterface } = await import("node:readline");
+  const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
+  for await (const line of rl) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    let request;
+    try {
+      request = JSON.parse(trimmed);
+    } catch {
+      process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } })}\n`);
+      continue;
+    }
+    const isNotification = !request || typeof request !== "object" || !("id" in request);
+    try {
+      const response = await fetch(url, { method: "POST", headers, body: trimmed });
+      const body = await response.text();
+      if (isNotification) continue;
+      if (body.trim()) process.stdout.write(`${body.trim()}\n`);
+      else {
+        process.stdout.write(
+          `${JSON.stringify({ jsonrpc: "2.0", id: request.id, error: { code: -32603, message: `HTTP ${response.status}` } })}\n`,
+        );
+      }
+    } catch (error) {
+      if (!isNotification) {
+        process.stdout.write(
+          `${JSON.stringify({ jsonrpc: "2.0", id: request.id, error: { code: -32603, message: error instanceof Error ? error.message : String(error) } })}\n`,
+        );
+      }
+    }
+  }
+}
+
 async function commandInspect(args) {
   const { values, positionals } = parse(args);
   if (values.help) return console.log(HELP);
@@ -765,6 +808,9 @@ async function main() {
     await commandRender(args, true);
   } else if (command === "ai") {
     await commandAi(args);
+  } else if (command === "mcp") {
+    if (args[0] === "serve" || args[0] === "start") await commandMcpServe(args.slice(1));
+    else fail("Use `gwg mcp serve` to start the MCP stdio bridge.");
   } else if (command === "batch") {
     if (args[0] === "generate") await commandBatchGenerate(args.slice(1));
     else await commandBatch(args);

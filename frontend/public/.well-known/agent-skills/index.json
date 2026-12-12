@@ -4,14 +4,74 @@
     {
       "name": "generate-wallpaper",
       "type": "skill-md",
-      "description": "Generate a new wallpaper from a character or scene prompt.",
+      "description": "Generate a wallpaper from daily/weekly tasks through MCP.",
       "url": "https://genshinwallpaper.nevatal.id/.well-known/agent-skills/generate-wallpaper/SKILL.md"
     },
     {
-      "name": "browse-gallery",
+      "name": "batch-generate",
       "type": "skill-md",
-      "description": "Browse the public wallpaper gallery.",
-      "url": "https://genshinwallpaper.nevatal.id/.well-known/agent-skills/browse-gallery/SKILL.md"
+      "description": "Queue multiple wallpaper generations in one MCP call.",
+      "url": "https://genshinwallpaper.nevatal.id/.well-known/agent-skills/batch-generate/SKILL.md"
+    },
+    {
+      "name": "create-project",
+      "type": "skill-md",
+      "description": "Create an editable .gwg project with the CLI.",
+      "url": "https://genshinwallpaper.nevatal.id/.well-known/agent-skills/create-project/SKILL.md"
+    },
+    {
+      "name": "render-project",
+      "type": "skill-md",
+      "description": "Render an existing .gwg project locally.",
+      "url": "https://genshinwallpaper.nevatal.id/.well-known/agent-skills/render-project/SKILL.md"
+    },
+    {
+      "name": "apply-template",
+      "type": "skill-md",
+      "description": "Start a project from a built-in or imported template.",
+      "url": "https://genshinwallpaper.nevatal.id/.well-known/agent-skills/apply-template/SKILL.md"
+    },
+    {
+      "name": "smart-layout",
+      "type": "skill-md",
+      "description": "Create a structured design plan and let the layout engine place layers.",
+      "url": "https://genshinwallpaper.nevatal.id/.well-known/agent-skills/smart-layout/SKILL.md"
+    },
+    {
+      "name": "manage-assets",
+      "type": "skill-md",
+      "description": "Inspect and resolve GenshinWallGen assets.",
+      "url": "https://genshinwallpaper.nevatal.id/.well-known/agent-skills/manage-assets/SKILL.md"
+    },
+    {
+      "name": "manage-generation-history",
+      "type": "skill-md",
+      "description": "Inspect, cancel and retrieve generation jobs and the latest wallpaper.",
+      "url": "https://genshinwallpaper.nevatal.id/.well-known/agent-skills/manage-generation-history/SKILL.md"
+    },
+    {
+      "name": "browse-artwork",
+      "type": "skill-md",
+      "description": "Browse source artwork available for wallpapers.",
+      "url": "https://genshinwallpaper.nevatal.id/.well-known/agent-skills/browse-artwork/SKILL.md"
+    },
+    {
+      "name": "inspect-monitors",
+      "type": "skill-md",
+      "description": "Inspect display configuration in the desktop app (desktop-only).",
+      "url": "https://genshinwallpaper.nevatal.id/.well-known/agent-skills/inspect-monitors/SKILL.md"
+    },
+    {
+      "name": "schedule-wallpaper",
+      "type": "skill-md",
+      "description": "Configure wallpaper rotation in the desktop app (desktop-only).",
+      "url": "https://genshinwallpaper.nevatal.id/.well-known/agent-skills/schedule-wallpaper/SKILL.md"
+    },
+    {
+      "name": "edit-project",
+      "type": "skill-md",
+      "description": "Edit an existing project in GenshinWallGen Desktop (desktop-only).",
+      "url": "https://genshinwallpaper.nevatal.id/.well-known/agent-skills/edit-project/SKILL.md"
     }
   ]
 }
