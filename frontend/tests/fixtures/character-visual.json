@@ -1,0 +1,105 @@
+{
+  "note": "Regenerate with npm run fixtures:characters after intentional visual changes.",
+  "fixtures": [
+    {
+      "name": "knight-128",
+      "template": "character-knight",
+      "seed": 204812,
+      "width": 128,
+      "height": 128,
+      "params": {},
+      "hash": "aa6005b7",
+      "opaquePixels": 3995,
+      "colorsUsed": 23,
+      "quality": 100
+    },
+    {
+      "name": "mage-128",
+      "template": "character-female-mage",
+      "seed": 204813,
+      "width": 128,
+      "height": 128,
+      "params": {},
+      "hash": "b1b8c266",
+      "opaquePixels": 3763,
+      "colorsUsed": 18,
+      "quality": 100
+    },
+    {
+      "name": "student-64",
+      "template": "character-student",
+      "seed": 204814,
+      "width": 64,
+      "height": 64,
+      "params": {},
+      "hash": "196153aa",
+      "opaquePixels": 965,
+      "colorsUsed": 18,
+      "quality": 99
+    },
+    {
+      "name": "companion-128",
+      "template": "character-companion",
+      "seed": 204815,
+      "width": 128,
+      "height": 128,
+      "params": {},
+      "hash": "7a33b6d6",
+      "opaquePixels": 3379,
+      "colorsUsed": 18,
+      "quality": 100
+    },
+    {
+      "name": "chibi-64",
+      "template": "character-child-adventurer",
+      "seed": 204816,
+      "width": 64,
+      "height": 64,
+      "params": {},
+      "hash": "05865927",
+      "opaquePixels": 821,
+      "colorsUsed": 15,
+      "quality": 96
+    },
+    {
+      "name": "cyberpunk-128",
+      "template": "character-cyberpunk",
+      "seed": 204817,
+      "width": 128,
+      "height": 128,
+      "params": {},
+      "hash": "04ffc268",
+      "opaquePixels": 3136,
+      "colorsUsed": 21,
+      "quality": 99
+    },
+    {
+      "name": "student-side-128",
+      "template": "character-student",
+      "seed": 204818,
+      "width": 128,
+      "height": 128,
+      "params": {
+        "view": "side"
+      },
+      "hash": "de179d09",
+      "opaquePixels": 3054,
+      "colorsUsed": 20,
+      "quality": 99
+    },
+    {
+      "name": "student-back-128",
+      "template": "character-student",
+      "seed": 204819,
+      "width": 128,
+      "height": 128,
+      "params": {
+        "view": "back"
+      },
+      "hash": "ebb3c40f",
+      "opaquePixels": 3326,
+      "colorsUsed": 19,
+      "quality": 99
+    }
+  ]
+}

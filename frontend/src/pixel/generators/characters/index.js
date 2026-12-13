@@ -6,6 +6,9 @@ import { createRandom } from "../core/seed.js";
 import { styleById } from "../core/styles.js";
 import { constraintsForKind, evaluateConstraints, normalizeConstraints } from "../core/constraints.js";
 import { buildCharacterFrames } from "../animation/keyframes.js";
+import { CHARACTER_ARCHETYPES, archetypeById } from "../../character-engine/archetypes.js";
+import { characterDefinition } from "../../character-engine/definition.js";
+import { evaluateCharacterQuality } from "../../character-engine/quality.js";
 import {
   ANIMATION_SCHEMA,
   ARCHETYPE_DEFAULTS,
@@ -17,20 +20,23 @@ import {
 import { PROPORTION_SCHEMA, bodyLayout } from "./proportions.js";
 import { buildCharacterRig } from "./rig.js";
 
-export const CHARACTER_VERSION = 1;
+export const CHARACTER_VERSION = 2;
 
 export const CHARACTER_TEMPLATES = [
   {
     id: "custom-character",
     name: "Custom character",
     description: "A neutral start for building any humanoid from scratch.",
-    defaults: { archetype: "villager" },
+    defaults: { archetype: "custom" },
   },
-  ...Object.entries(ARCHETYPE_DEFAULTS).map(([archetype, defaults]) => ({
-    id: `character-${archetype}`,
-    name: archetype[0].toUpperCase() + archetype.slice(1),
-    description: `A ${archetype} starting point — every body, face, hair and outfit control stays editable.`,
-    defaults: { ...defaults, archetype },
+  ...CHARACTER_ARCHETYPES.map((archetype) => ({
+    id: `character-${archetype.id}`,
+    name: archetype.name,
+    description: archetype.description,
+    category: archetype.category,
+    tags: archetype.tags,
+    presentation: archetype.presentation,
+    defaults: { ...ARCHETYPE_DEFAULTS[archetype.id], archetype: archetype.id },
   })),
 ];
 
@@ -66,53 +72,133 @@ export function characterDefaults(id) {
   return normalizeValues(characterSchemaFor(id), {});
 }
 
-function applyBodyFrame(values) {
+const clampValue = (value, min, max) => Math.max(min, Math.min(max, value));
+
+function nudge(value, amount, min = 0, max = 100) {
+  return clampValue(Number(value) + amount, min, max);
+}
+
+export function applyBodyFrame(values) {
   const result = { ...values };
-  const frame = values.bodyFrame;
-  if (frame === "stocky") {
-    result.shoulderWidth = Math.min(100, result.shoulderWidth + 6);
-    result.chestWidth = Math.min(100, result.chestWidth + 10);
-    result.waistWidth = Math.min(100, result.waistWidth + 8);
-    result.hipWidth = Math.min(100, result.hipWidth + 8);
-    result.legThickness = Math.min(100, result.legThickness + 10);
-    result.softness = Math.min(100, result.softness + 12);
-  } else if (frame === "slim") {
-    result.shoulderWidth = Math.max(0, result.shoulderWidth - 7);
-    result.chestWidth = Math.max(0, result.chestWidth - 8);
-    result.waistWidth = Math.max(0, result.waistWidth - 7);
-    result.hipWidth = Math.max(0, result.hipWidth - 6);
-    result.legThickness = Math.max(0, result.legThickness - 8);
-  } else if (frame === "athletic") {
-    result.shoulderWidth = Math.min(100, result.shoulderWidth + 8);
-    result.chestWidth = Math.min(100, result.chestWidth + 6);
-    result.waistWidth = Math.max(0, result.waistWidth - 5);
-    result.muscle = Math.min(100, result.muscle + 12);
-    result.legThickness = Math.min(100, result.legThickness + 5);
+  const frame = values.bodyFrame || "average";
+  const custom = frame === "custom";
+  if (!custom) {
+    if (frame === "stocky") {
+      result.shoulderWidth = nudge(result.shoulderWidth, 5);
+      result.chestWidth = nudge(result.chestWidth, 9);
+      result.waistWidth = nudge(result.waistWidth, 8);
+      result.hipWidth = nudge(result.hipWidth, 7);
+      result.legThickness = nudge(result.legThickness, 9);
+      result.armThickness = nudge(result.armThickness, 5);
+      result.softness = nudge(result.softness, 12);
+    } else if (frame === "slim") {
+      result.shoulderWidth = nudge(result.shoulderWidth, -6);
+      result.chestWidth = nudge(result.chestWidth, -7);
+      result.waistWidth = nudge(result.waistWidth, -6);
+      result.hipWidth = nudge(result.hipWidth, -5);
+      result.legThickness = nudge(result.legThickness, -7);
+      result.armThickness = nudge(result.armThickness, -5);
+    } else if (frame === "athletic") {
+      result.shoulderWidth = nudge(result.shoulderWidth, 7);
+      result.chestWidth = nudge(result.chestWidth, 6);
+      result.waistWidth = nudge(result.waistWidth, -5);
+      result.hipWidth = nudge(result.hipWidth, -1);
+      result.muscle = nudge(result.muscle, 13);
+      result.legThickness = nudge(result.legThickness, 5);
+      result.armThickness = nudge(result.armThickness, 5);
+    } else if (frame === "muscular") {
+      result.shoulderWidth = nudge(result.shoulderWidth, 10);
+      result.chestWidth = nudge(result.chestWidth, 9);
+      result.waistWidth = nudge(result.waistWidth, -2);
+      result.hipWidth = nudge(result.hipWidth, 1);
+      result.muscle = nudge(result.muscle, 22);
+      result.armThickness = nudge(result.armThickness, 10);
+      result.legThickness = nudge(result.legThickness, 9);
+    }
+    // Presentation shapes the silhouette gently. It never locks a design into
+    // a stereotype: the values remain ordinary, editable sliders.
+    const strength = Number(values.presentationStrength ?? 55) / 100;
+    const presentation = values.genderPresentation || "neutral";
+    if (presentation === "feminine") {
+      result.shoulderWidth = nudge(result.shoulderWidth, -4 * strength);
+      result.chestWidth = nudge(result.chestWidth, -2 * strength);
+      result.waistWidth = nudge(result.waistWidth, -3 * strength);
+      result.hipWidth = nudge(result.hipWidth, 4 * strength);
+      result.jawWidth = nudge(result.jawWidth, -4 * strength);
+      result.eyeSize = nudge(result.eyeSize, 4 * strength);
+      result.cheeks = nudge(result.cheeks, 3 * strength);
+    } else if (presentation === "masculine") {
+      result.shoulderWidth = nudge(result.shoulderWidth, 5 * strength);
+      result.chestWidth = nudge(result.chestWidth, 3 * strength);
+      result.waistWidth = nudge(result.waistWidth, 1 * strength);
+      result.hipWidth = nudge(result.hipWidth, -3 * strength);
+      result.jawWidth = nudge(result.jawWidth, 5 * strength);
+      result.eyeSize = nudge(result.eyeSize, -2 * strength);
+      result.cheeks = nudge(result.cheeks, -2 * strength);
+    } else if (presentation === "androgynous" || presentation === "nonbinary") {
+      result.shoulderWidth = nudge(result.shoulderWidth, 1.5 * strength);
+      result.hipWidth = nudge(result.hipWidth, 1.5 * strength);
+      result.jawWidth = nudge(result.jawWidth, 0.5 * strength);
+    }
   }
-  if (values.ageCategory === "child") {
-    result.headSize = Math.min(100, result.headSize + 18);
-    result.height = Math.max(0, result.height - 20);
-    result.eyeSize = Math.min(100, result.eyeSize + 12);
+  if (frame !== "custom" && values.ageCategory === "child") {
+    result.headBodyRatio = clampValue(Number(result.headBodyRatio) - 1.8, 2, 8);
+    result.height = nudge(result.height, -18);
+    result.eyeSize = nudge(result.eyeSize, 12);
+    result.headWidth = nudge(result.headWidth, 6);
+  } else if (frame !== "custom" && values.ageCategory === "teen") {
+    result.headBodyRatio = clampValue(Number(result.headBodyRatio) - 0.4, 2, 8);
   } else if (values.ageCategory === "elder") {
-    result.height = Math.max(0, result.height - 6);
-    result.eyeSize = Math.max(0, result.eyeSize - 8);
+    result.height = nudge(result.height, -6);
+    result.eyeSize = nudge(result.eyeSize, -7);
+    result.eyelashLength = nudge(result.eyelashLength, -8);
   }
   if (values.species === "elf" && values.earShape === "round") result.earShape = "pointed";
+  if (values.species === "beastfolk" && values.earShape === "round") result.earShape = "pointed";
   if (values.species === "orc" && values.faceShape === "oval") result.jawWidth = Math.max(65, values.jawWidth);
+  if (["cat-like", "fox-like", "wolf-like", "beastfolk"].includes(values.species) && values.eyeStyle === "anime")
+    result.eyeStyle = "hunter";
+  if (["dragon-like", "demon-like"].includes(values.species)) {
+    result.eyeStyle = values.eyeStyle === "soft" ? "sharp" : result.eyeStyle;
+    if (values.jawWidth < 54) result.jawWidth = 54;
+  }
   if (values.artStyle === "chibi") {
-    result.headSize = Math.min(100, result.headSize + 16);
-    result.eyeSize = Math.min(100, result.eyeSize + 12);
-  } else if (values.artStyle === "anime") {
-    result.eyeSize = Math.min(100, result.eyeSize + 10);
+    result.headBodyRatio = clampValue(Number(result.headBodyRatio) - 1.3, 2, 8);
+    result.headWidth = nudge(result.headWidth, 10);
+    result.headHeight = nudge(result.headHeight, 8);
+    result.eyeSize = nudge(result.eyeSize, 12);
+    result.eyeStyle = "large";
+    result.neckLength = nudge(result.neckLength, -12);
+  } else if (values.artStyle === "anime" || values.artStyle === "modern-anime") {
+    result.eyeSize = nudge(result.eyeSize, values.artStyle === "modern-anime" ? 7 : 4);
     result.eyeShape = "almond";
+    result.headBodyRatio = clampValue(Number(result.headBodyRatio), 2, 8);
+  } else if (values.artStyle === "soft-anime") {
+    result.eyeSize = nudge(result.eyeSize, 5);
+    result.eyeStyle = "soft";
+    result.cheeks = nudge(result.cheeks, 3);
   } else if (values.artStyle === "retro") {
-    result.eyeSize = Math.max(0, result.eyeSize - 8);
+    result.eyeSize = nudge(result.eyeSize, -8);
+    result.eyeStyle = "round";
     result.eyeShape = "round";
+  } else if (values.artStyle === "classic-rpg") {
+    result.eyeSize = nudge(result.eyeSize, -4);
+    result.headBodyRatio = clampValue(Number(result.headBodyRatio) - 0.3, 2, 8);
+  } else if (values.artStyle === "high-detail") {
+    result.detailLevel = nudge(result.detailLevel, 22);
+    result.eyeHighlightCount = clampValue(Number(result.eyeHighlightCount) + 1, 1, 4);
   }
   return result;
 }
 
 export function generateCharacter(config, hooks = {}) {
+  const checkCancelled = () => {
+    if (!hooks.isCancelled?.()) return;
+    const error = new Error("Generation cancelled.");
+    error.cancelled = true;
+    throw error;
+  };
+  checkCancelled();
   const template = characterTemplate(config.template);
   const schema = characterSchemaFor(config.template);
   let values = normalizeValues(schema, config.params);
@@ -125,18 +211,22 @@ export function generateCharacter(config, hooks = {}) {
   });
   const rng = createRandom(config.seed, "character");
   hooks.onStage?.({ stage: "proportions", progress: 0.12 });
+  checkCancelled();
   const layout = bodyLayout(values, config.width, config.height, {
     age: values.ageCategory,
   });
   hooks.onStage?.({ stage: "rig", progress: 0.35 });
+  checkCancelled();
   const rig = buildCharacterRig(layout, values, palette, style, rng.fork("face"));
   if (!rig.length) throw new Error("This character generated an empty rig.");
   hooks.onStage?.({ stage: "face & wardrobe", progress: 0.68 });
+  checkCancelled();
   hooks.onStage?.({ stage: "animation", progress: 0.84 });
   const frames = buildCharacterFrames(rig, {
     ...values,
     seed: config.seed,
   });
+  checkCancelled();
   const issues = [];
   const constraintReport = evaluateConstraints(
     {
@@ -165,9 +255,10 @@ export function generateCharacter(config, hooks = {}) {
       issues.push(`${part.name} references a missing parent.`);
   }
   hooks.onStage?.({ stage: "finalize", progress: 0.96 });
-  return {
+  const result = {
     kind: "character",
     template: template.id,
+    templateName: template.name,
     templateVersion: CHARACTER_VERSION,
     engineVersion: config.engineVersion,
     width: config.width,
@@ -189,7 +280,15 @@ export function generateCharacter(config, hooks = {}) {
     notes: [
       `${rig.length} editable rig parts`,
       `${frames.length} ${frames.length === 1 ? "keyframe" : "keyframes"}`,
-      "Clothing follows body anchors",
+      "Anatomy drives clothing, hair and animation",
     ],
   };
+  result.quality = evaluateCharacterQuality(result);
+  if (!result.quality.passed)
+    for (const error of result.quality.errors)
+      if (!result.issues.includes(error)) result.issues.push(error);
+  result.definition = characterDefinition(result, {
+    name: template.name || archetypeById(values.archetype).name,
+  });
+  return result;
 }

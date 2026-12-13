@@ -9,15 +9,18 @@ import {
   drawFootBody,
   drawHandBody,
   drawLegBody,
+  drawNeckBody,
   drawTorsoBody,
   footDimensions,
   handDimensions,
   legDimensions,
+  neckDimensions,
   torsoDimensions,
 } from "./body.js";
 import {
   drawAccessory,
   drawArmClothing,
+  drawAura,
   drawCape,
   drawHandClothing,
   drawFootClothing,
@@ -30,6 +33,29 @@ import {
 import { drawHead, drawHeadwearBase as drawHeadwear, headGridDimensions } from "./face.js";
 import { buildHair } from "./hair.js";
 import { anchorFor } from "./proportions.js";
+import { memoCharacterComponent, pickValues } from "../../character-engine/memo.js";
+
+const HEAD_VALUE_KEYS = [
+  "faceShape", "jawWidth", "chinLength", "cheeks", "eyeStyle", "eyeShape", "eyeSize",
+  "eyeSpacing", "eyeTilt", "irisSize", "irisColor", "irisShape", "pupilSize",
+  "heterochromia", "heterochromiaColor", "scleraTint", "eyelashLength", "eyelashDensity",
+  "eyeHighlightCount", "eyeHighlightPosition", "eyeHighlightColor", "glowingEyes",
+  "animalPupil", "eyebrowShape", "eyebrowThickness", "eyebrowPosition", "noseStyle",
+  "noseWidth", "noseLength", "noseBridge", "mouthWidth", "mouthPosition", "lipStyle",
+  "lipColor", "mouthStyle", "expression", "earSize", "earShape", "asymmetry", "freckles",
+  "moles", "scars", "makeup", "eyeshadowColor", "blush", "facialMarkings", "markingColor",
+  "skinTone", "hairColor", "artStyle", "outline", "outlineStyle", "outlineThickness",
+  "detailLevel", "lightDirection", "view", "facing", "species", "ageCategory",
+];
+
+const HAIR_VALUE_KEYS = [
+  "hairstyle", "hairLength", "hairVolume", "hairThickness", "hairColor", "hairHighlight",
+  "hairGradient", "hairTipColor", "hairTexture", "hairShine", "bangs", "bangsCoverEyes",
+  "sideHair", "sideLockLength", "backHair", "ahoge", "hairAccessory", "hairAccessoryColor",
+  "facialHair", "accentColor", "outline", "outlineStyle", "outlineThickness", "detailLevel",
+  "lightDirection", "view", "facing", "artStyle", "eyeStyle", "eyeSize", "eyeSpacing",
+  "eyeTilt", "asymmetry", "expression", "ageCategory",
+];
 
 export function buildCharacterRig(layout, values, palette, style, rng = null) {
   const parts = [];
@@ -95,12 +121,29 @@ export function buildCharacterRig(layout, values, palette, style, rng = null) {
   });
 
   const headWorld = { x: layout.centerX, y: layout.torsoTop - layout.neckH };
-  const headDrawn = drawHead(layout, values, palette, style, rng);
+  const neckDims = neckDimensions(layout);
+  const neckGrid = createPartGrid(neckDims);
+  drawNeckBody(neckGrid, layout, neckDims, palette, values, style);
+  addPart({
+    id: "neck",
+    name: "Neck",
+    parent: "torso",
+    world: headWorld,
+    grid: neckGrid,
+    pivotX: neckDims.pivotX,
+    pivotY: neckDims.pivotY,
+    z: 19,
+  });
+  const headDrawn = memoCharacterComponent(
+    "head",
+    [layout, palette.hexes, style?.id || null, rng?.stream ?? null, pickValues(values, HEAD_VALUE_KEYS)],
+    () => drawHead(layout, values, palette, style, rng),
+  );
   const headDims = headGridDimensions(layout);
   addPart({
     id: "head",
     name: "Head",
-    parent: "torso",
+    parent: "neck",
     world: headWorld,
     grid: headDrawn.grid,
     pivotX: headDrawn.pivotX,
@@ -110,7 +153,11 @@ export function buildCharacterRig(layout, values, palette, style, rng = null) {
     z: 30,
   });
 
-  const hair = buildHair(layout, values, palette, style);
+  const hair = memoCharacterComponent(
+    "hair",
+    [layout, palette.hexes, style?.id || null, pickValues(values, HAIR_VALUE_KEYS)],
+    () => buildHair(layout, values, palette, style),
+  );
   if (hair.back)
     addPart({
       id: "hair-back",
@@ -123,6 +170,19 @@ export function buildCharacterRig(layout, values, palette, style, rng = null) {
       width: hair.back.width,
       height: hair.back.height,
       z: 6,
+    });
+  if (hair.tails)
+    addPart({
+      id: "hair-tails",
+      name: "Hair · tails & braids",
+      parent: "head",
+      world: headWorld,
+      grid: hair.tails.grid,
+      pivotX: hair.tails.pivotX,
+      pivotY: hair.tails.pivotY,
+      width: hair.tails.width,
+      height: hair.tails.height,
+      z: 7,
     });
   if (hair.front)
     addPart({
@@ -201,6 +261,28 @@ export function buildCharacterRig(layout, values, palette, style, rng = null) {
     });
   }
 
+
+  const aura = drawAura(
+    layout,
+    values,
+    palette,
+    style,
+    rng ? rng.fork("aura").int(1, 2147483646) : 1,
+  );
+  if (aura) {
+    addPart({
+      id: "aura",
+      name: "Magic aura",
+      parent: "torso",
+      world: { x: layout.centerX, y: layout.torsoTop + layout.torsoH * 0.55 },
+      grid: aura.grid,
+      pivotX: aura.pivotX,
+      pivotY: aura.pivotY,
+      width: aura.width,
+      height: aura.height,
+      z: 36,
+    });
+  }
 
   if (values.tail && values.tail !== "none") {
     const tailLength = Math.max(4, Math.round(layout.targetH * (values.tail === "dragon" ? 0.42 : 0.34)));
@@ -387,7 +469,7 @@ export function buildCharacterRig(layout, values, palette, style, rng = null) {
 
 function trimRigToLimit(parts) {
   while (parts.length > 32) {
-    const optional = ["wings", "accessory", "cape", "headwear"];
+    const optional = ["aura", "wings", "accessory", "cape", "headwear", "hair-tails"];
     const id = optional.find((entry) => parts.some((part) => part.id === entry));
     if (!id) break;
     parts.splice(parts.findIndex((part) => part.id === id), 1);

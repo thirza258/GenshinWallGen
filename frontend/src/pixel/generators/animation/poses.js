@@ -2,7 +2,20 @@
 import { createRandom } from "../core/seed.js";
 
 export const POSE_PRESETS = {
-  standing: {},
+  // A relaxed A-pose. Straight vertical arms make even good anatomy read as a
+  // mannequin, so the default stance opens the silhouette slightly.
+  standing: {
+    torso: 0,
+    head: 0.8,
+    "left-upper-arm": 8,
+    "right-upper-arm": -8,
+    "left-forearm": -5,
+    "right-forearm": 5,
+    "left-thigh": 2.5,
+    "right-thigh": -2.5,
+    "left-shin": -1.5,
+    "right-shin": 1.5,
+  },
   sitting: {
     torso: -3,
     "left-thigh": 88,
@@ -54,6 +67,34 @@ export const POSE_PRESETS = {
     "left-upper-arm": -24,
     head: 2,
   },
+  kneeling: {
+    torso: 6,
+    "left-thigh": 82,
+    "left-shin": -84,
+    "right-thigh": 20,
+    "right-shin": -70,
+    "left-upper-arm": 16,
+    "right-upper-arm": -10,
+    "left-forearm": -12,
+    "right-forearm": 12,
+    head: -2,
+  },
+  casting: {
+    torso: -2,
+    head: -3,
+    "left-upper-arm": 92,
+    "right-upper-arm": -92,
+    "left-forearm": 38,
+    "right-forearm": -38,
+  },
+  victory: {
+    torso: -3,
+    head: -4,
+    "left-upper-arm": 138,
+    "right-upper-arm": -138,
+    "left-forearm": 26,
+    "right-forearm": -26,
+  },
 };
 
 export const ANIMATIONS = [
@@ -69,9 +110,11 @@ export const ANIMATIONS = [
   "cast",
   "block",
   "damage",
+  "hurt",
   "victory",
   "defeat",
   "wave",
+  "emote",
 ];
 
 export const ANIMATION_TAGS = {
@@ -86,10 +129,12 @@ export const ANIMATION_TAGS = {
   dodge: "dodge",
   cast: "cast",
   block: "block",
-  damage: "damage",
+  damage: "hurt",
+  hurt: "hurt",
   victory: "victory",
   defeat: "defeat",
   wave: "wave",
+  emote: "emote",
 };
 
 function poseFor(rig, values) {
@@ -111,6 +156,7 @@ function legSwing(phase, amplitude, bend = 20) {
 }
 
 function secondary(pose, phase, values) {
+  if (values.secondaryMotion === false) return pose;
   const ids = new Set(values.rigIds);
   const torso = pose.torso || 0;
   const head = pose.head || 0;
@@ -119,6 +165,8 @@ function secondary(pose, phase, values) {
     pose["hair-back"] = -head * 0.6 + Math.sin(phase + 0.8) * 4;
   if (ids.has("hair-front"))
     pose["hair-front"] = -head * 0.35 + Math.sin(phase + 0.4) * 1.5;
+  if (ids.has("hair-tails"))
+    pose["hair-tails"] = -head * 0.5 + Math.sin(phase + 0.6) * 7 - torso * 0.35;
   if (ids.has("cape")) pose.cape = -torso * 0.7 + Math.sin(phase + 1.4) * 5 - tilt * 0.12;
   if (ids.has("wings")) pose.wings = Math.sin(phase) * 3;
   if (ids.has("skirt")) pose.skirt = Math.sin(phase + 0.5) * 2;
@@ -144,9 +192,11 @@ export function proceduralAnimation(rig, animation, { frames = null, seed = 1, v
       cast: 8,
       block: 4,
       damage: 3,
+      hurt: 3,
       victory: 7,
       defeat: 5,
       wave: 5,
+      emote: 6,
       none: 1,
     }[animation] ||
     4;
@@ -268,7 +318,7 @@ export function proceduralAnimation(rig, animation, { frames = null, seed = 1, v
         "right-forearm": -80,
         head: -2,
       });
-    } else if (animation === "damage") {
+    } else if (animation === "damage" || animation === "hurt") {
       const keyframes = [
         { torso: 16, head: 12, "left-upper-arm": -30, "right-upper-arm": 30 },
         { torso: -8, head: -6, "left-upper-arm": 10, "right-upper-arm": -10 },
@@ -297,14 +347,63 @@ export function proceduralAnimation(rig, animation, { frames = null, seed = 1, v
         "left-upper-arm": -20 - t * 30,
         "right-upper-arm": 20 + t * 30,
       });
-    } else if (animation === "wave") {
-      pose = poseFor(rig, {
-        torso: 2,
-        head: -2,
-        "right-upper-arm": -150 + Math.sin(phase) * 12,
-        "right-forearm": -25 + Math.cos(phase) * 8,
-        "left-upper-arm": 4,
-      });
+    } else if (animation === "wave" || animation === "emote") {
+      const emote = values?.emoteStyle || (animation === "wave" ? "wave" : "cheer");
+      if (emote === "laugh") {
+        pose = poseFor(rig, {
+          torso: -3 + Math.sin(phase * 2) * 2,
+          head: -5 + Math.sin(phase * 2) * 2,
+          "left-upper-arm": 24 + Math.sin(phase) * 5,
+          "right-upper-arm": -24 - Math.sin(phase) * 5,
+          "left-forearm": 35,
+          "right-forearm": -35,
+        });
+      } else if (emote === "dance") {
+        pose = poseFor(rig, {
+          torso: Math.sin(phase) * 8,
+          head: Math.sin(phase + 0.6) * 5,
+          "left-upper-arm": 45 + Math.sin(phase) * 28,
+          "right-upper-arm": -45 + Math.sin(phase + Math.PI) * 28,
+          "left-forearm": 25 + Math.cos(phase) * 12,
+          "right-forearm": -25 - Math.cos(phase) * 12,
+          "left-thigh": Math.sin(phase + 0.4) * 8,
+          "right-thigh": -Math.sin(phase + 0.4) * 8,
+        });
+      } else if (emote === "salute") {
+        pose = poseFor(rig, {
+          torso: -1,
+          head: -1,
+          "right-upper-arm": -112,
+          "right-forearm": -48,
+          "left-upper-arm": 5,
+        });
+      } else if (emote === "shy") {
+        pose = poseFor(rig, {
+          torso: 4,
+          head: 7,
+          "left-upper-arm": -10,
+          "right-upper-arm": -22,
+          "left-forearm": 48,
+          "right-forearm": 58,
+        });
+      } else if (emote === "cheer") {
+        pose = poseFor(rig, {
+          torso: -2,
+          head: -3,
+          "left-upper-arm": 150 + Math.sin(phase) * 6,
+          "right-upper-arm": -150 - Math.sin(phase) * 6,
+          "left-forearm": 18,
+          "right-forearm": -18,
+        });
+      } else {
+        pose = poseFor(rig, {
+          torso: 2,
+          head: -2,
+          "right-upper-arm": -150 + Math.sin(phase) * 12,
+          "right-forearm": -25 + Math.cos(phase) * 8,
+          "left-upper-arm": 4,
+        });
+      }
     } else {
       pose = presetPose(rig, values?.pose || "standing");
     }
@@ -334,7 +433,8 @@ export function animationEvents(animation, frameCount) {
     ];
   if (animation === "attack") return [{ frame: 2, event: "hit" }];
   if (animation === "cast") return [{ frame: 2, event: "cast" }];
-  if (animation === "damage") return [{ frame: 0, event: "hurt" }];
+  if (animation === "damage" || animation === "hurt") return [{ frame: 0, event: "hurt" }];
   if (animation === "dodge") return [{ frame: 1, event: "dodge" }];
+  if (animation === "emote") return [{ frame: 0, event: "emote" }, { frame: Math.max(0, frameCount - 1), event: "emote-end" }];
   return [];
 }

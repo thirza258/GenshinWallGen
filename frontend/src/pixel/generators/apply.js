@@ -199,7 +199,11 @@ export function projectFromCharacter(result, { name = null } = {}) {
   }));
   project.fps = result.values?.fps && [8, 12, 24].includes(Number(result.values.fps)) ? Number(result.values.fps) : 8;
   project.interpolation = result.values?.interpolation === "smooth" ? "smooth" : "stepped";
-  project.generator = generatorMetadata(result, { rig: true, frames: result.frames.length });
+  project.generator = generatorMetadata(result, { rig: true, frames: result.frames.length }, {
+    characterVersion: result.templateVersion || 2,
+    character: result.definition || null,
+    quality: result.quality || null,
+  });
   return project;
 }
 
@@ -445,7 +449,11 @@ export function applyResultToProject(project, result, { frame = 0 } = {}) {
     });
     project.fps = [8, 12, 24].includes(Number(result.values?.fps)) ? Number(result.values.fps) : project.fps;
     project.interpolation = result.values?.interpolation === "smooth" ? "smooth" : project.interpolation;
-    project.generator = generatorMetadata(result, { rig: true });
+    project.generator = generatorMetadata(result, { rig: true }, {
+      characterVersion: result.templateVersion || 2,
+      character: result.definition || null,
+      quality: result.quality || null,
+    });
     return { rig: project.rig };
   }
   if (result.kind === "map" || result.kind === "tileset") {

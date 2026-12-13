@@ -223,6 +223,7 @@ export async function generateAsync(
     result = generate(config, {
       onStage: ({ stage, progress }) =>
         onProgress({ progress: 0.25 + progress * 0.65, stage }),
+      isCancelled,
     });
     await (scheduler ? scheduler() : new Promise((resolve) => setTimeout(resolve, 0)));
   }

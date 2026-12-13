@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ParameterControls from "./ParameterControls";
+import CharacterDesignPanel from "./CharacterDesignPanel";
+import CharacterLibraryDialog from "./CharacterLibraryDialog";
+import CharacterQualityReport from "./CharacterQualityReport";
 import { Thumbnail } from "./PixelCanvas";
 import ReferenceDialog from "./ReferenceDialog";
+import { randomizeCharacterComponent } from "./character-engine/variation.js";
+import { starterConfig } from "./character-engine/library.js";
+import { applyCharacterTraitsToConfig } from "./character-engine/reference.js";
+import "./character-studio.css";
 import {
   GENERATOR_CATALOG,
   batchLimit,
@@ -16,6 +23,7 @@ import {
   validateGeneratorConfig,
 } from "./generators/index.js";
 import { CREATURE_TEMPLATES } from "./generators/characters/creature.js";
+import { proportionPresetValues } from "./generators/characters/proportions.js";
 import { STYLE_PRESETS } from "./generators/core/styles.js";
 import { PALETTE_NAMES } from "./generators/core/palettes.js";
 import { constraintsForKind } from "./generators/core/constraints.js";
@@ -56,6 +64,7 @@ const OUTPUT_PRESETS = [
 ];
 
 const RESOLUTIONS = [64, 128, 240, 320, 480];
+const CHARACTER_RESOLUTIONS = [16, 32, 48, 64, 96, 128, 256];
 
 function ResultThumb({ result, scale = 1 }) {
   const project = useMemo(() => {
@@ -158,6 +167,9 @@ export default function GeneratorWorkspace({
   const [presets, setPresets] = useState([]);
   const [assetName, setAssetName] = useState("");
   const [historyList, setHistoryList] = useState([]);
+  const [designSection, setDesignSection] = useState("identity");
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
   const [constraints, setConstraints] = useState(() =>
     constraintsForKind(kind === "character" ? "character" : "object"),
   );
@@ -188,6 +200,8 @@ export default function GeneratorWorkspace({
   );
   const currentTemplate =
     templateMeta.find((entry) => entry.id === templateId) || templateMeta[0];
+  const isCreatureTemplate = CREATURE_TEMPLATES.some((entry) => entry.id === templateId);
+  const isHumanCharacter = kind === "character" && !isCreatureTemplate;
 
   const refreshPresets = useCallback(() => {
     listPresets(kind)
@@ -259,6 +273,30 @@ export default function GeneratorWorkspace({
   }
 
   function updateParam(key, value) {
+    if (isHumanCharacter && key === "archetype" && value !== config.params.archetype) {
+      applyTemplate(`character-${value}`);
+      setDesignSection("identity");
+      return;
+    }
+    if (isHumanCharacter && key === "proportionPreset" && value !== "custom") {
+      const preset = proportionPresetValues(value);
+      setConfig((previous) => ({
+        ...previous,
+        params: { ...previous.params, ...(preset || {}), proportionPreset: value },
+      }));
+      return;
+    }
+    if (
+      isHumanCharacter &&
+      ["headBodyRatio", "headWidth", "headHeight", "height", "shoulderWidth", "torsoLength", "armLength", "legLength"].includes(key) &&
+      config.params.proportionPreset !== "custom"
+    ) {
+      setConfig((previous) => ({
+        ...previous,
+        params: { ...previous.params, [key]: value, proportionPreset: "custom" },
+      }));
+      return;
+    }
     setConfig((previous) => ({
       ...previous,
       ...(kind === "ui" && (key === "width" || key === "height")
@@ -306,6 +344,72 @@ export default function GeneratorWorkspace({
     } catch (problem) {
       notify(problem.message, true);
     }
+  }
+
+  function randomizeSection(section) {
+    try {
+      setConfig((previous) =>
+        randomizeCharacterComponent(previous, schema, section, {
+          strength: previous.variationStrength,
+        }),
+      );
+      notify(`${section} regenerated. Locked parameters were preserved.`);
+    } catch (problem) {
+      notify(problem.message, true);
+    }
+  }
+
+  function loadStarter(entry) {
+    try {
+      const next = starterConfig(entry, {
+        width: config.width,
+        height: config.height,
+        palette: entry.palette,
+        style: entry.style,
+      });
+      setTemplateId(next.template);
+      setConfig(next);
+      setAspectRatio(next.width / next.height);
+      setResult(null);
+      setVariants([]);
+      setSelectedVariants([]);
+      setAssetName(entry.name);
+      setLibraryOpen(false);
+      setDesignSection("identity");
+      setError("");
+      notify(`Loaded starter "${entry.name}". Generate to see the editable rig.`);
+    } catch (problem) {
+      notify(problem.message, true);
+    }
+  }
+
+  function applyCharacterReference(extraction) {
+    try {
+      setConfig((previous) => {
+        const next = applyCharacterTraitsToConfig(previous, extraction);
+        return { ...next, palette: "Custom reference" };
+      });
+      setDialog(null);
+      setDesignSection("identity");
+      notify("Reference traits applied. Every extracted value remains editable.");
+    } catch (problem) {
+      notify(problem.message, true);
+    }
+  }
+
+  function applyCharacterView(view) {
+    setConfig((previous) => ({
+      ...previous,
+      params: { ...previous.params, view },
+    }));
+  }
+
+  function exportCharacterDefinition() {
+    if (!result?.definition) return;
+    download(
+      new Blob([JSON.stringify(result.definition, null, 2)], { type: "application/json" }),
+      `${result.definition.name?.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "character"}-definition.json`,
+    );
   }
 
   const executeGeneration = useCallback(
@@ -492,7 +596,9 @@ export default function GeneratorWorkspace({
   function setResolution(resolution) {
     const ratio = (config.height || 9) / (config.width || 16);
     const width = Math.max(16, Math.min(512, resolution));
-    const height = Math.max(16, Math.min(512, Math.round(width * ratio)));
+    const height = isHumanCharacter
+      ? width
+      : Math.max(16, Math.min(512, Math.round(width * ratio)));
     setAspectRatio(width / height);
     setConfig((previous) => ({
       ...previous,
@@ -659,6 +765,18 @@ export default function GeneratorWorkspace({
 
   const lockedCount = config.locked?.length || 0;
   const isCharacter = kind === "character";
+  const compareVariants = useMemo(
+    () => variants.filter((variant) => selectedVariants.includes(variant.index)).slice(0, 2),
+    [variants, selectedVariants],
+  );
+  const compareDifferences = useMemo(() => {
+    if (compareVariants.length !== 2) return [];
+    const left = compareVariants[0].config.params || {};
+    const right = compareVariants[1].config.params || {};
+    return [...new Set([...Object.keys(left), ...Object.keys(right)])].filter(
+      (key) => JSON.stringify(left[key]) !== JSON.stringify(right[key]),
+    );
+  }, [compareVariants]);
   const constraintList = constraints.length ? constraints : constraintsForKind(kind === "character" ? "character" : "object");
   const categoryOptions = useMemo(
     () => [...new Set(catalog.templates.map((entry) => entry.category).filter(Boolean))],
@@ -734,6 +852,15 @@ export default function GeneratorWorkspace({
             </select>
           </label>
           <p className="pg-template-description">{currentTemplate?.description}</p>
+          {isHumanCharacter && (
+            <button
+              type="button"
+              className="pg-starter-library-button"
+              onClick={() => setLibraryOpen(true)}
+            >
+              ▤ Browse 110 starter characters
+            </button>
+          )}
           {kind === "character" && (
             <p className="pg-note">
               Humanoid and creature templates are both available. Creature rigs use
@@ -800,18 +927,36 @@ export default function GeneratorWorkspace({
             </button>
           ))}
         </div>
-        <ParameterControls
-          schema={schema}
-          values={config.params}
-          locked={config.locked}
-          variations={config.variations}
-          onChange={updateParam}
-          onLock={toggleLock}
-          onRandomize={randomizeParam}
-          onReset={resetParam}
-          onVariation={setVariation}
-          tier={tier}
-        />
+        {isHumanCharacter ? (
+          <CharacterDesignPanel
+            schema={schema}
+            config={config}
+            tier={tier}
+            section={designSection}
+            onSectionChange={setDesignSection}
+            onChange={updateParam}
+            onLock={toggleLock}
+            onRandomize={randomizeParam}
+            onReset={resetParam}
+            onVariation={setVariation}
+            onRandomizeSection={randomizeSection}
+            onOpenLibrary={() => setLibraryOpen(true)}
+            onApplyArchetype={(archetype) => applyTemplate(`character-${archetype}`)}
+          />
+        ) : (
+          <ParameterControls
+            schema={schema}
+            values={config.params}
+            locked={config.locked}
+            variations={config.variations}
+            onChange={updateParam}
+            onLock={toggleLock}
+            onRandomize={randomizeParam}
+            onReset={resetParam}
+            onVariation={setVariation}
+            tier={tier}
+          />
+        )}
         {tier !== "basic" && (
           <details className="pg-constraints">
             <summary>Constraints</summary>
@@ -903,6 +1048,21 @@ export default function GeneratorWorkspace({
                 <span>{result.palette?.length || 0} colors</span>
                 <span>{result.style || config.style}</span>
               </div>
+              {isHumanCharacter && (
+                <div className="pg-character-view-switch">
+                  {["front", "side", "back"].map((view) => (
+                    <button
+                      key={view}
+                      type="button"
+                      className={config.params.view === view ? "active" : ""}
+                      onClick={() => applyCharacterView(view)}
+                    >
+                      {view[0].toUpperCase() + view.slice(1)}
+                    </button>
+                  ))}
+                  <span>{config.params.proportionPreset || "anime-rpg"} · {Number(config.params.headBodyRatio || 5.7).toFixed(1)} heads</span>
+                </div>
+              )}
             </>
           ) : (
             <div className="pg-preview-empty">
@@ -911,6 +1071,9 @@ export default function GeneratorWorkspace({
             </div>
           )}
         </div>
+        {isHumanCharacter && result?.quality && (
+          <CharacterQualityReport quality={result.quality} />
+        )}
         {result && (
           <div className="pg-result-lists">
             <details open>
@@ -984,6 +1147,16 @@ export default function GeneratorWorkspace({
                 <span>
                   {selectedVariants.length} selected · click a card to continue with it
                 </span>
+                {isHumanCharacter && (
+                  <button
+                    type="button"
+                    onClick={() => setCompareOpen((value) => !value)}
+                    disabled={selectedVariants.length < 2}
+                    title="Compare two selected variants side by side"
+                  >
+                    ⇆ Compare selected
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => void breedSelected()}
@@ -1014,6 +1187,43 @@ export default function GeneratorWorkspace({
                 />
               ))}
             </div>
+            {compareOpen && compareVariants.length === 2 && (
+              <div className="pg-character-compare">
+                <div className="pg-section-heading">
+                  <h3>Side-by-side comparison</h3>
+                  <span>
+                    {compareDifferences.length} parameter
+                    {compareDifferences.length === 1 ? "" : "s"} differ
+                  </span>
+                </div>
+                <div className="pg-character-compare-grid">
+                  {compareVariants.map((variant) => (
+                    <article key={variant.index}>
+                      <ResultThumb result={variant.result} scale={2} />
+                      <strong>Variant #{variant.index + 1}</strong>
+                      <small>
+                        seed {variant.seed} · {variant.result.quality?.overall ?? "—"}/100
+                      </small>
+                      <p>
+                        {variant.config.params.hairstyle} · {variant.config.params.topStyle} ·{" "}
+                        {variant.config.params.proportionPreset}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+                {compareDifferences.length > 0 && (
+                  <ul className="pg-character-diff-list">
+                    {compareDifferences.slice(0, 12).map((key) => (
+                      <li key={key}>
+                        <strong>{key}</strong>
+                        <span>{String(compareVariants[0].config.params[key])}</span>
+                        <span>{String(compareVariants[1].config.params[key])}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </div>
         )}
       </section>
@@ -1042,13 +1252,13 @@ export default function GeneratorWorkspace({
           <label>
             Native pixel resolution
             <select
-              value={RESOLUTIONS.includes(config.width) ? config.width : "custom"}
+              value={(isHumanCharacter ? CHARACTER_RESOLUTIONS : RESOLUTIONS).includes(config.width) ? config.width : "custom"}
               onChange={(e) => {
                 if (e.target.value !== "custom")
                   setResolution(Number(e.target.value));
               }}
             >
-              {RESOLUTIONS.map((value) => (
+              {(isHumanCharacter ? CHARACTER_RESOLUTIONS : RESOLUTIONS).map((value) => (
                 <option key={value} value={value}>
                   {value} px
                 </option>
@@ -1056,6 +1266,21 @@ export default function GeneratorWorkspace({
               <option value="custom">Custom</option>
             </select>
           </label>
+          {isHumanCharacter && (
+            <div className="pg-character-resolutions" role="group" aria-label="Character resolution presets">
+              {CHARACTER_RESOLUTIONS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={config.width === value ? "active" : ""}
+                  onClick={() => setResolution(value)}
+                  title={value <= 32 ? "Tiny icon sprite" : value <= 64 ? "Detailed RPG sprite" : value <= 128 ? "Portrait / full-body sprite" : "Large pixel illustration"}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="pg-form-row">
             <label>
               Width
@@ -1224,8 +1449,13 @@ export default function GeneratorWorkspace({
               ☆ Save to asset library
             </button>
             <button type="button" onClick={() => setDialog("reference")}>
-              ⌖ Use a reference image
+              ⌖ {isHumanCharacter ? "Use a character reference" : "Use a reference image"}
             </button>
+            {isHumanCharacter && result?.definition && (
+              <button type="button" onClick={exportCharacterDefinition}>
+                ↓ Export character definition
+              </button>
+            )}
           </div>
         </section>
 
@@ -1318,6 +1548,8 @@ export default function GeneratorWorkspace({
         <ReferenceDialog
           onClose={() => setDialog(null)}
           notify={notify}
+          characterMode={isHumanCharacter}
+          onUseCharacterTraits={isHumanCharacter ? applyCharacterReference : null}
           onUsePalette={(colors) => {
             setConfig((previous) => ({
               ...previous,
@@ -1331,6 +1563,12 @@ export default function GeneratorWorkspace({
             setDialog(null);
             onOpenProject(next, "Reference image converted to editable pixel layers.");
           }}
+        />
+      )}
+      {libraryOpen && (
+        <CharacterLibraryDialog
+          onClose={() => setLibraryOpen(false)}
+          onLoad={loadStarter}
         />
       )}
     </div>

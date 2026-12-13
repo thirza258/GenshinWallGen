@@ -201,21 +201,65 @@ export class PaletteContext {
   }
 
   // A dark → light ramp of actual palette indices for signed pixel-art shading.
+  // Shades keep their hue by interpolating in HSL instead of fading to white,
+  // which is important for hair, skin and painted cloth.
   ramp(hex, steps = 4) {
     const key = `${hex}:${steps}`;
     if (this.ramps.has(key)) return this.ramps.get(key);
     const base = hexToRgb(hex);
+    const [hue, saturation, lightness] = rgbToHsl(base);
+    const paletteHsl = this.hexes.map((color) => rgbToHsl(hexToRgb(color)));
+    const nearestShade = (shade) => {
+      const [sh, ss, sl] = rgbToHsl(shade);
+      let best = 0;
+      let bestScore = Infinity;
+      for (let index = 0; index < this.rgb.length; index++) {
+        const [ph, ps, pl] = paletteHsl[index];
+        const deltaHue = Math.min(Math.abs(sh - ph), 1 - Math.abs(sh - ph));
+        const hueWeight = ss > 0.08 && ps > 0.08 ? 2.6 : 0;
+        const deltaSat = ss - ps;
+        const deltaLight = sl - pl;
+        const rgb = this.rgb[index];
+        const rgbDistance =
+          ((shade[0] - rgb[0]) ** 2 +
+            (shade[1] - rgb[1]) ** 2 +
+            (shade[2] - rgb[2]) ** 2) /
+          (255 * 255);
+        const score =
+          (deltaHue * hueWeight) ** 2 +
+          (deltaSat * 0.55) ** 2 +
+          (deltaLight * 1.35) ** 2 +
+          rgbDistance * 0.18;
+        if (score < bestScore) {
+          bestScore = score;
+          best = index;
+        }
+      }
+      return best;
+    };
     const indices = [];
     for (let i = 0; i < steps; i++) {
-      const amount = i / Math.max(1, steps - 1);
-      const shade = base.map((channel) => {
-        if (amount < 0.5) return channel * (0.5 + amount);
-        return channel + (255 - channel) * ((amount - 0.5) * 1.5);
-      });
-      const index = nearestIndex(shade, this.rgb);
+      const t = i / Math.max(1, steps - 1);
+      // 0 … 0.5 darkens toward black, 0.5 … 1 lightens toward white while
+      // retaining a little hue and saturation.
+      const shade = t < 0.5
+        ? [
+            (base[0] / 255) * (0.48 + t * 1.04),
+            (base[1] / 255) * (0.48 + t * 1.04),
+            (base[2] / 255) * (0.48 + t * 1.04),
+          ].map((channel) => Math.round(clamp(channel, 0, 1) * 255))
+        : hslToRgb([
+            hue,
+            clamp(saturation * (0.92 - (t - 0.5) * 0.25), 0, 1),
+            clamp(lightness + (1 - lightness) * ((t - 0.5) * 1.55), 0, 1),
+          ]);
+      const index = nearestShade(shade);
       if (!indices.includes(index)) indices.push(index);
     }
     if (!indices.length) indices.push(this.nearest(hex));
+    // Callers frequently index a fixed ramp slot. Pad with the nearest
+    // available extreme rather than allowing undefined palette indices.
+    while (indices.length < steps) indices.push(indices[indices.length - 1]);
     this.ramps.set(key, indices);
     return indices;
   }

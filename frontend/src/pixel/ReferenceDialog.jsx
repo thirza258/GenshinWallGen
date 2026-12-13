@@ -1,9 +1,41 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Modal } from "./Dialogs";
 import { pixelizeReference } from "./generators/reference.js";
 import { projectFromReference } from "./generators/apply.js";
+import { extractCharacterTraits } from "./character-engine/reference.js";
+import { HAIR_STYLE_DEFINITIONS } from "./generators/characters/hair.js";
 import { pixelCanvas } from "./render.js";
 import { download } from "./export.js";
+
+const CROP_DEFAULT = { x: 0, y: 0, width: 100, height: 100 };
+
+const PRESENTATIONS = ["feminine", "masculine", "androgynous", "neutral", "nonbinary"];
+const PROPORTIONS = ["chibi", "super-deformed", "anime-rpg", "standard-anime", "tall-anime"];
+const OUTFITS = ["shirt", "jacket", "coat", "robe", "dress", "armor", "hoodie", "tunic", "sailor-uniform", "suit", "gothic", "sci-fi", "magical"];
+const BOTTOMS = ["pants", "skirt", "pleated-skirt", "shorts", "leggings", "greaves"];
+
+function cropImageData(imageData, crop) {
+  if (!imageData) return null;
+  const percent = (value, fallback) => {
+    const number = Number(value);
+    return Number.isFinite(number) ? Math.max(0, Math.min(100, number)) : fallback;
+  };
+  const leftPercent = percent(crop.x, 0);
+  const topPercent = percent(crop.y, 0);
+  const widthPercent = percent(crop.width, 100);
+  const heightPercent = percent(crop.height, 100);
+  const x = Math.max(0, Math.min(imageData.width - 1, Math.floor((imageData.width * leftPercent) / 100)));
+  const y = Math.max(0, Math.min(imageData.height - 1, Math.floor((imageData.height * topPercent) / 100)));
+  const width = Math.max(1, Math.min(imageData.width - x, Math.floor((imageData.width * widthPercent) / 100)));
+  const height = Math.max(1, Math.min(imageData.height - y, Math.floor((imageData.height * heightPercent) / 100)));
+  if (x === 0 && y === 0 && width === imageData.width && height === imageData.height) return imageData;
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let row = 0; row < height; row++) {
+    const sourceStart = ((y + row) * imageData.width + x) * 4;
+    data.set(imageData.data.subarray(sourceStart, sourceStart + width * 4), row * width * 4);
+  }
+  return { data, width, height };
+}
 
 const DEFAULTS = {
   outWidth: 64,
@@ -19,13 +51,22 @@ const DEFAULTS = {
   layers: true,
 };
 
-export default function ReferenceDialog({ onClose, onUsePalette, onOpenProject }) {
+export default function ReferenceDialog({
+  onClose,
+  onUsePalette,
+  onOpenProject,
+  characterMode = false,
+  onUseCharacterTraits = null,
+}) {
   const [source, setSource] = useState(null);
   const [sourceUrl, setSourceUrl] = useState("");
   const [imageData, setImageData] = useState(null);
   const [settings, setSettings] = useState(DEFAULTS);
+  const [crop, setCrop] = useState(CROP_DEFAULT);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const [traitEdits, setTraitEdits] = useState({});
+  const [traitError, setTraitError] = useState("");
   const previewRef = useRef(null);
   const fileRef = useRef(null);
 
@@ -33,10 +74,11 @@ export default function ReferenceDialog({ onClose, onUsePalette, onOpenProject }
     if (!imageData) return;
     const timer = setTimeout(() => {
       try {
+        const cropped = cropImageData(imageData, crop);
         const converted = pixelizeReference({
-          rgba: imageData.data,
-          width: imageData.width,
-          height: imageData.height,
+          rgba: cropped.data,
+          width: cropped.width,
+          height: cropped.height,
           ...settings,
         });
         setResult(converted);
@@ -46,7 +88,19 @@ export default function ReferenceDialog({ onClose, onUsePalette, onOpenProject }
       }
     }, 240);
     return () => clearTimeout(timer);
-  }, [imageData, settings]);
+  }, [imageData, settings, crop]);
+
+  const extraction = useMemo(() => {
+    if (!characterMode || !result) return null;
+    try {
+      return extractCharacterTraits(result);
+    } catch (problem) {
+      return { error: problem.message };
+    }
+  }, [characterMode, result]);
+  const traits = extraction?.traits
+    ? { ...extraction.traits, ...traitEdits }
+    : null;
 
   useEffect(() => {
     const canvas = previewRef.current;
@@ -87,6 +141,8 @@ export default function ReferenceDialog({ onClose, onUsePalette, onOpenProject }
       ctx.drawImage(image, 0, 0);
       setImageData(ctx.getImageData(0, 0, image.width, image.height));
       setSource({ width: image.width, height: image.height });
+      setCrop(CROP_DEFAULT);
+      setTraitEdits({});
       if (sourceUrl) URL.revokeObjectURL(sourceUrl);
       setSourceUrl(url);
       setError("");
@@ -122,16 +178,37 @@ export default function ReferenceDialog({ onClose, onUsePalette, onOpenProject }
     }, "image/png");
   }
 
+  function updateTrait(key, value) {
+    setTraitEdits((previous) => ({ ...previous, [key]: value }));
+  }
+
+  function applyCharacterTraits() {
+    if (!extraction?.traits || !onUseCharacterTraits) return;
+    try {
+      onUseCharacterTraits({ ...extraction, traits, palette: result.palette });
+    } catch (problem) {
+      setTraitError(problem.message);
+    }
+  }
+
   return (
     <Modal
-      title="Turn a reference into editable pixel art"
+      title={characterMode ? "Turn a reference into an editable character" : "Turn a reference into editable pixel art"}
       onClose={onClose}
-      className="pg-reference-dialog"
+      className={`pg-reference-dialog${characterMode ? " pg-character-reference-dialog" : ""}`}
     >
       <p className="pg-small">
         The original image stays on your device and is never embedded in the
-        generated project. Conversion is fully local and deterministic.
+        generated project. Conversion, crop, background removal and trait
+        extraction are fully local and deterministic.
       </p>
+      {characterMode && (
+        <p className="pg-small">
+          Traits are broad design cues (proportion, palette, hair length, outfit
+          family). The result is an original character interpretation, not a copy
+          of the reference.
+        </p>
+      )}
       <div className="pg-reference-grid">
         <div className="pg-reference-source">
           <div className="pg-section-heading">
@@ -162,6 +239,64 @@ export default function ReferenceDialog({ onClose, onUsePalette, onOpenProject }
               Source {source.width} × {source.height} · output {settings.outWidth} ×{" "}
               {settings.outHeight}
             </p>
+          )}
+          {imageData && (
+            <div className="pg-reference-crop">
+              <div className="pg-section-heading">
+                <h3>Crop character</h3>
+                <button type="button" onClick={() => setCrop(CROP_DEFAULT)}>
+                  Reset
+                </button>
+              </div>
+              <div className="pg-form-row">
+                <label>
+                  Left %
+                  <input
+                    type="number"
+                    min={0}
+                    max={95}
+                    value={crop.x}
+                    onChange={(e) => setCrop((previous) => ({ ...previous, x: Number(e.target.value) }))}
+                  />
+                </label>
+                <label>
+                  Top %
+                  <input
+                    type="number"
+                    min={0}
+                    max={95}
+                    value={crop.y}
+                    onChange={(e) => setCrop((previous) => ({ ...previous, y: Number(e.target.value) }))}
+                  />
+                </label>
+              </div>
+              <div className="pg-form-row">
+                <label>
+                  Width %
+                  <input
+                    type="number"
+                    min={5}
+                    max={100}
+                    value={crop.width}
+                    onChange={(e) => setCrop((previous) => ({ ...previous, width: Number(e.target.value) }))}
+                  />
+                </label>
+                <label>
+                  Height %
+                  <input
+                    type="number"
+                    min={5}
+                    max={100}
+                    value={crop.height}
+                    onChange={(e) => setCrop((previous) => ({ ...previous, height: Number(e.target.value) }))}
+                  />
+                </label>
+              </div>
+              <p className="pg-small">
+                Transparent PNG alpha is preserved. Crop first, then pixelize and
+                extract traits.
+              </p>
+            </div>
           )}
         </div>
         <div className="pg-reference-settings">
@@ -305,8 +440,121 @@ export default function ReferenceDialog({ onClose, onUsePalette, onOpenProject }
                 {result.regions.length === 1 ? "" : "s"} · {result.layers.length} editable
                 layers · {result.palette.length} colors
               </p>
+              {characterMode && traits && (
+                <div className="pg-reference-traits">
+                  <div className="pg-section-heading">
+                    <h3>Editable character traits</h3>
+                    <span className="pg-badge">local extraction</span>
+                  </div>
+                  <div className="pg-form-row">
+                    <label>
+                      Presentation
+                      <select
+                        value={traits.genderPresentation || traits.presentation}
+                        onChange={(e) => updateTrait("genderPresentation", e.target.value)}
+                      >
+                        {PRESENTATIONS.map((entry) => (
+                          <option key={entry} value={entry}>{entry}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Proportions
+                      <select
+                        value={traits.proportionPreset}
+                        onChange={(e) => updateTrait("proportionPreset", e.target.value)}
+                      >
+                        {PROPORTIONS.map((entry) => (
+                          <option key={entry} value={entry}>{entry}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  <div className="pg-form-row">
+                    <label>
+                      Hairstyle
+                      <select
+                        value={traits.hairstyle}
+                        onChange={(e) => updateTrait("hairstyle", e.target.value)}
+                      >
+                        {Object.keys(HAIR_STYLE_DEFINITIONS).map((entry) => (
+                          <option key={entry} value={entry}>{entry}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Outfit
+                      <select
+                        value={traits.topStyle}
+                        onChange={(e) => updateTrait("topStyle", e.target.value)}
+                      >
+                        {OUTFITS.map((entry) => (
+                          <option key={entry} value={entry}>{entry}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  <div className="pg-form-row">
+                    <label>
+                      Bottoms
+                      <select
+                        value={traits.bottomStyle}
+                        onChange={(e) => updateTrait("bottomStyle", e.target.value)}
+                      >
+                        {BOTTOMS.map((entry) => (
+                          <option key={entry} value={entry}>{entry}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Hair length
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={traits.hairLength}
+                        onChange={(e) => updateTrait("hairLength", Number(e.target.value))}
+                      />
+                    </label>
+                  </div>
+                  <div className="pg-reference-color-row">
+                    {[
+                      ["skinTone", "Skin"],
+                      ["hairColor", "Hair"],
+                      ["irisColor", "Eyes"],
+                      ["topColor", "Outfit"],
+                      ["bottomColor", "Bottoms"],
+                      ["accessoryColor", "Accent"],
+                    ].map(([key, label]) => (
+                      <label key={key}>
+                        <span>{label}</span>
+                        <input
+                          type="color"
+                          value={traits[key]}
+                          onChange={(e) => updateTrait(key, e.target.value)}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <p className="pg-small">
+                    {extraction?.notes?.[0]} Confidence: palette{" "}
+                    {extraction?.confidence?.palette || "unknown"}, hair{" "}
+                    {extraction?.confidence?.hair || "unknown"}, proportions{" "}
+                    {extraction?.confidence?.proportion || "unknown"}.
+                  </p>
+                  {traitError && <p className="pg-error">{traitError}</p>}
+                </div>
+              )}
+              {characterMode && extraction?.error && (
+                <p className="pg-error">{extraction.error}</p>
+              )}
               <div className="pg-action-stack">
-                <button type="button" className="pg-primary" onClick={openProject}>
+                {characterMode && onUseCharacterTraits && traits && (
+                  <button type="button" className="pg-primary" onClick={applyCharacterTraits}>
+                    Apply traits to Character Studio
+                  </button>
+                )}
+                <button type="button" className={characterMode ? "" : "pg-primary"} onClick={openProject}>
                   Open as pixel project
                 </button>
                 <button
