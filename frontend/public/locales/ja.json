@@ -1,0 +1,134 @@
+{
+  "nav": {
+    "pixel_studio": "ピクセルスタジオ",
+    "features": "機能",
+    "wallpapers": "壁紙",
+    "presets": "プレセット",
+    "how_it_works": "仕組み",
+    "faq": "FAQ"
+  },
+  "get_started": "開始",
+  "headline": {
+    "turn_your_daily_routine": "あなたの daily routine を",
+    "aesthetic_4k_wallpapers": "美学的 4K 壁紙"
+  },
+  "subheading": {
+    "overlay_daily_commissions": "毎日の委任、週ボスドロップ、 resin リマインダー、そして farming ノートを公式ハイレゾ Genshin アートの上に重ねて表示。",
+    "stay_organized": "毎日のチェックリストをマスターし、バナーの願いを保存、そしてデスクトップを向上させ。"
+  },
+  "wallpaper_info_tag": "✦ {region}: {title}",
+  "btn": {
+    "launch_generator_free": "ジェネレーターを開始",
+    "explore_wallpapers": "壁紙を探す",
+    "create_pixel_art": "ピクセルアートを作成 →"
+  },
+  "trust": {
+    "100_free_forever": "100% 無料 forever",
+    "50_official_4k_artworks": "50+ 公式 4K アート",
+    "instant_anonymous": "即時 anon モード",
+    "multi_monitor": "マルチモニター対応"
+  },
+  "interactive_live_simulator": "インタラクティブ ライブ シミュレータ",
+  "theme_switcher": "テーマスイッチャー",
+  "play_pause": {
+    "pause": "スライドショー一時停止",
+    "play": "スライドショー再生"
+  },
+  "theme_selector": "テーマセレクタ",
+  "slide_progress": "スライド進捗",
+  "mockup": {
+    "prev_slide": "前のスライド",
+    "next_slide": "次のスライド"
+  },
+  "daily_tasks": {
+    "title": "デイリーコミッション",
+    "talent_books": "才能本: 火曜 & 金曜（ガイド・トゥ・エクイティ）",
+    "banner_pity": "バナー pity: 65/90 (次回 5★ 保証)"
+  },
+  "weekly_bosses": "週ボス（30 レジン）",
+  "notes_callout": {
+    "title": "農業ノートと目標",
+    "subtitle": "✦ 才能本: 火曜 & 金曜（ガイド・トゥ・エクイティ）"
+  },
+  "quick_launch": {
+    "random_background": "ランダム背景",
+    "shuffle": "シャッフル",
+    "edit_studio": "スタジオで編集"
+  },
+  "features": {
+    "section": "プロダクティビティと ティワット",
+    "description": " daily Genshin チェックリストをマスターするためのすべて",
+    "feature1": {
+      "title": "動的タスク & ボスチェックリスト",
+      "desc": "デイリーコミッション、200 resin リマインダー、エキスペディション、および週トロゥンスボスを追加、チェックオフ、または編集。"
+    },
+    "feature2": {
+      "title": "50+ 公式ハイレゾ アートワーク",
+      "desc": "Natlan、Fontaine、Sumeru、Inazuma、Liyue、および Mondstadt をスパニングする見事な splashscreen と launcher アートから選択。"
+    },
+    "feature3": {
+      "title": "ネイティブ 4K & マルチ解像度",
+      "desc": "ブレゼロの 3840×2160 (4K UHD)、2560×1440 (2K QHD)、1920×1080 (FHD)、および laptop スクリーンにシャープな wallpaper をレンダリング。"
+    },
+    "feature4": {
+      "title": "保存された進捗と同期",
+      "desc": "無料アカウントでタスクリストと生成された wallpaper 履歴をデバイス間で保存。"
+    }
+  },
+  "header": {
+    "logo": "GenshinWallCraft",
+    "return_to_landing": "ランディングページに戻る",
+    "logged_in": "ログイン済み",
+    "login_register": "ログイン / 登録",
+    "save": "保存",
+    "generate": "生成"
+  },
+  "auth_modal": {
+    "login": "ログイン",
+    "register": "登録",
+    "username": "ユーザー名",
+    "password": "パスワード",
+    "logged_in_successfully": "ログインに成功しました",
+    "authentication_failed": "認証に失敗",
+    "network_error": "ネットワークエラー",
+    "dont_have_account": "アカウントをお持ちではありませんか？ 登録",
+    "already_have_account": "アカウントをお持ちですか？ ログイン"
+  },
+  "legal": {
+    "privacy_policy": "プライバシーポリシー",
+    "terms_of_service": "利用規約",
+    "legal_trust_center": "法律と信頼センター",
+    "effective_date": "効力発生日: 2026年9月18日 · バージョン 1.2",
+    "overview_commitment": "概要とプレイヤー プライバシーへのコミットメント",
+    "account_safety": "アカウント安全性絶対保証",
+    "self_hosted": "完全にセルフホストされた プラットフォーム",
+    "info_collect": "収集する情報",
+    "how_use_data": "データの使用方法",
+    "no_commercialization": "商用化なし",
+    "storage_cookies_security": "ストレージ、クッキーとセキュリティ",
+    "intellectual_property": "知的財産とファンプロジェクト",
+    "your_rights": "あなたの権利とデータ削除",
+    "privacy_contact": "プライバシー問い合わせ"
+  },
+  "settings": {
+    "settings": "設定",
+    "background": "背景",
+    "resolution": "解像度",
+    "resolution_1920x1080": "1920×1080 FHD",
+    "resolution_2560x1440": "2560×1440 QHD",
+    "resolution_3840x2160": "3840×2160 4K",
+    "resolution_1280x720": "1280×720 HD",
+    "resolution_1366x768": "1366×768 ラップトップ"
+  },
+  "task": {
+    "add_task": "タスクを追加..."
+  },
+  "preview": {
+    "preview": "プレビュー",
+    "click_generate": "Generate をクリックして壁紙を作成"
+  },
+  "notes": {
+    "notes_title": "ノート / 思い出",
+    "placeholder": " reminder またはノートを追加..."
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "nav": {
+    "pixel_studio": "像素工作室",
+    "features": "功能",
+    "wallpapers": "壁纸",
+    "presets": "预设",
+    "how_it_works": "如何工作",
+    "faq": "FAQ"
+  },
+  "get_started": "开始",
+  "headline": {
+    "turn_your_daily_routine": "把你的",
+    "aesthetic_4k_wallpapers": "美学 4K 壁纸"
+  },
+  "subheading": {
+    "overlay_daily_commissions": "将你的日常委员、周 boss 掉落、树脂提醒和农耕笔记直接叠加在官方高分辨率的原神艺术上。",
+    "stay_organized": "保持有条理，保存banner愿望，提升你的桌面布置。"
+  },
+  "wallpaper_info_tag": "✦ {region}: {title}",
+  "btn": {
+    "launch_generator_free": "免费启动生成器",
+    "explore_wallpapers": "浏览壁纸",
+    "create_pixel_art": "创建像素艺术 →"
+  },
+  "trust": {
+    "100_free_forever": "100% 永久免费",
+    "50_official_4k_artworks": "50+ 官方 4K 资产",
+    "instant_anonymous": "即时匿名模式",
+    "multi_monitor": "多显示器支持"
+  },
+  "interactive_live_simulator": "交互式实时模拟",
+  "theme_switcher": "主题切换",
+  "play_pause": {
+    "pause": "暂停幻灯片",
+    "play": "播放幻灯片"
+  },
+  "theme_selector": "主题选择",
+  "slide_progress": "幻灯片进度",
+  "mockup": {
+    "prev_slide": "上一个幻灯片",
+    "next_slide": "下一个幻灯片"
+  },
+  "daily_tasks": {
+    "title": "每日委托",
+    "talent_books": "天赋书: 周二 & 周五（指南·公平）",
+    "banner_pity": "祈愿池: 65/90 (下一个 5★ 保证)"
+  },
+  "weekly_bosses": "周 boss（30 树脂）",
+  "notes_callout": {
+    "title": "农事笔记与目标",
+    "subtitle": "✦ 天赋书: 周二 & 周五（指南·公平）"
+  },
+  "quick_launch": {
+    "random_background": "随机背景",
+    "shuffle": "刷新",
+    "edit_studio": "在工作室编辑"
+  },
+  "features": {
+    "section": "生产力与 泽塔特",
+    "description": "master your daily Genshin checklist",
+    "feature1": {
+      "title": "动态任务与 boss 检视",
+      "desc": "添加、勾选或编辑您的每日委员、200 树脂提醒、探索调度和周域王 boss。"
+    },
+    "feature2": {
+      "title": "50+ 官方高分辨率资产",
+      "desc": "包括 Natlan、Fontaine、Sumeru、Inazuma、Liyue 和 Mondstadt 的精美 splashscreen 和 launcher 艺术。"
+    },
+    "feature3": {
+      "title": "原生 4K & 多分辨率",
+      "desc": "针对 3840×2160 (4K UHD)、2560×1440 (2K QHD)、1920×1080 (FHD) 和 laptop 屏幕渲染锐利的壁纸，零模糊。"
+    },
+    "feature4": {
+      "title": "已保存的进度与同步",
+      "desc": "免费账户下，在您的设备间保存任务列表和生成的壁纸历史记录。"
+    }
+  },
+  "header": {
+    "logo": "GenshinWallCraft",
+    "return_to_landing": "返回首页",
+    "logged_in": "已登录",
+    "login_register": "登录 / 注册",
+    "save": "保存",
+    "generate": "生成"
+  },
+  "auth_modal": {
+    "login": "登录",
+    "register": "注册",
+    "username": "用户名",
+    "password": "密码",
+    "logged_in_successfully": "登录成功",
+    "authentication_failed": "认证失败",
+    "network_error": "网络错误",
+    "dont_have_account": "没有账户吗？ 注册",
+    "already_have_account": "已有账户吗？ 登录"
+  },
+  "legal": {
+    "privacy_policy": "隐私政策",
+    "terms_of_service": "服务条款",
+    "legal_trust_center": "法律与信任中心",
+    "effective_date": "生效日期: 2026年9月18日 · 版本 1.2",
+    "overview_commitment": "概述与玩家隐私承诺",
+    "account_safety": "绝对账号安全保证",
+    "self_hosted": "完全自托管平台",
+    "info_collect": "我们收集的信息",
+    "how_use_data": "我们如何使用您的数据",
+    "no_commercialization": "不商业化",
+    "storage_cookies_security": "存储、cookie与安全",
+    "intellectual_property": "知识产权与粉丝项目",
+    "your_rights": "您的权利与数据删除",
+    "privacy_contact": "隐私联系方式"
+  },
+  "settings": {
+    "settings": "设置",
+    "background": "背景",
+    "resolution": "分辨率",
+    "resolution_1920x1080": "1920×1080 FHD",
+    "resolution_2560x1440": "2560×1440 QHD",
+    "resolution_3840x2160": "3840×2160 4K",
+    "resolution_1280x720": "1280×720 HD",
+    "resolution_1366x768": "1366×768 笔记本"
+  },
+  "task": {
+    "add_task": "添加任务..."
+  },
+  "preview": {
+    "preview": "预览",
+    "click_generate": "点击生成创建你的壁纸"
+  },
+  "notes": {
+    "notes_title": "笔记 / 提醒",
+    "placeholder": "添加提醒或笔记..."
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "nav": {
+    "pixel_studio": "Pixel Studio",
+    "features": "Features",
+    "wallpapers": "Wallpapers",
+    "presets": "Presets",
+    "how_it_works": "How It Works",
+    "faq": "FAQ"
+  },
+  "get_started": "Get Started",
+  "headline": {
+    "turn_your_daily_routine": "Turn Your Daily Routine into",
+    "aesthetic_4k_wallpapers": "Aesthetic 4K Wallpapers"
+  },
+  "subheading": {
+    "overlay_daily_commissions": "Overlay your daily commissions, weekly boss drops, resin reminders, and farming notes directly onto official high-res Genshin artwork.",
+    "stay_organized": "Stay organized, save banner wishes, and elevate your desktop setup."
+  },
+  "wallpaper_info_tag": "✦ {region}: {title}",
+  "btn": {
+    "launch_generator_free": "Launch Generator Free",
+    "explore_wallpapers": "Explore Wallpapers",
+    "create_pixel_art": "Create Pixel Art →"
+  },
+  "trust": {
+    "100_free_forever": "100% Free Forever",
+    "50_official_4k_artworks": "50+ Official 4K Artworks",
+    "instant_anonymous": "Instant Anonymous Mode",
+    "multi_monitor": "Multi-Monitor Ready"
+  },
+  "interactive_live_simulator": "Interactive Live Simulator",
+  "theme_switcher": "Theme Switcher",
+  "play_pause": {
+    "pause": "Pause slideshow",
+    "play": "Play slideshow"
+  },
+  "theme_selector": "Theme Selector",
+  "slide_progress": "Slide Progress",
+  "mockup": {
+    "prev_slide": "Previous Slide",
+    "next_slide": "Next Slide"
+  },
+  "daily_tasks": {
+    "title": "DAILY COMMISSIONS",
+    "talent_books": "Talent Books: Tuesday & Friday (Guide to Equity)",
+    "banner_pity": "Banner Pity: 65/90 (Next 5★ Guaranteed)"
+  },
+  "weekly_bosses": "WEEKLY BOSSES (30 RESIN)",
+  "notes_callout": {
+    "title": "Farming Notes & Goals",
+    "subtitle": "✦ Talent Books: Tuesday & Friday (Guide to Equity)"
+  },
+  "quick_launch": {
+    "random_background": "Random Background",
+    "shuffle": "Shuffle",
+    "edit_studio": "Edit in Studio Generator"
+  },
+  "features": {
+    "section": "Productivity Meets Teyvat",
+    "description": "Everything You Need to Master Your Daily Genshin Checklist",
+    "feature1": {
+      "title": "Dynamic Task & Boss Checklists",
+      "desc": "Add, check off, or edit your daily commissions, 200 resin cap reminders, expedition dispatches, and weekly trounce domain bosses."
+    },
+    "feature2": {
+      "title": "50+ Official High-Res Artworks",
+      "desc": "Choose from stunning splashscreens and launcher art spanning Natlan, Fontaine, Sumeru, Inazuma, Liyue, and Mondstadt."
+    },
+    "feature3": {
+      "title": "Native 4K & Multi-Resolution",
+      "desc": "Renders razor-sharp wallpapers for 3840×2160 (4K UHD), 2560×1440 (2K QHD), 1920×1080 (FHD), and laptop screens with zero blurring."
+    },
+    "feature4": {
+      "title": "Saved Progress & Sync",
+      "desc": "Save your task lists and generated wallpaper history across your devices with a free account."
+    }
+  },
+  "header": {
+    "logo": "GenshinWallCraft",
+    "return_to_landing": "Return to Landing Page",
+    "logged_in": "Logged In",
+    "login_register": "Login / Register",
+    "save": "Save",
+    "generate": "Generate"
+  },
+  "auth_modal": {
+    "login": "Login",
+    "register": "Register",
+    "username": "Username",
+    "password": "Password",
+    "logged_in_successfully": "Logged in successfully",
+    "authentication_failed": "Authentication failed",
+    "network_error": "Network error",
+    "dont_have_account": "Don't have an account? Register",
+    "already_have_account": "Already have an account? Login"
+  },
+  "legal": {
+    "privacy_policy": "Privacy Policy",
+    "terms_of_service": "Terms of Service",
+    "legal_trust_center": "Legal & Trust Center",
+    "effective_date": "Effective Date: September 18, 2026 · Version 1.2",
+    "overview_commitment": "Overview & Commitment to Player Privacy",
+    "account_safety": "Absolute Account Safety Guarantee",
+    "self_hosted": "Fully Self-Hosted Platform",
+    "info_collect": "Information We Collect",
+    "how_use_data": "How We Use Your Data",
+    "no_commercialization": "No Commercialization",
+    "storage_cookies_security": "Storage, Cookies & Security",
+    "intellectual_property": "Intellectual Property & Fan Project Disclaimer",
+    "your_rights": "Your Rights & Data Deletion",
+    "privacy_contact": "Privacy Contact & Inquiries"
+  },
+  "settings": {
+    "settings": "Settings",
+    "background": "Background",
+    "resolution": "Resolution",
+    "resolution_1920x1080": "1920×1080 FHD",
+    "resolution_2560x1440": "2560×1440 QHD",
+    "resolution_3840x2160": "3840×2160 4K",
+    "resolution_1280x720": "1280×720 HD",
+    "resolution_1366x768": "1366×768 Laptop"
+  },
+  "task": {
+    "add_task": "Add task…"
+  },
+  "preview": {
+    "preview": "Preview",
+    "click_generate": "Click Generate to create your wallpaper"
+  },
+  "notes": {
+    "notes_title": "Notes / Reminders",
+    "placeholder": "Add a reminder or note…"
+  }
+}

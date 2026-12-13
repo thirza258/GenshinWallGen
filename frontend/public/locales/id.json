@@ -1,0 +1,134 @@
+{
+  "nav": {
+    "pixel_studio": "Pixel Studio",
+    "features": "Fitur",
+    "wallpapers": "Latar Belakang",
+    "presets": "Preset",
+    "how_it_works": "Cara Kerja",
+    "faq": "FAQ"
+  },
+  "get_started": "Mulai",
+  "headline": {
+    "turn_your_daily_routine": "Balikan Rutinitas Harianmu Menjadi",
+    "aesthetic_4k_wallpapers": "Aesthetic 4K Wallpaper"
+  },
+  "subheading": {
+    "overlay_daily_commissions": "Tumpang sided dengan komisi harian, drop bos Minggu, hering resin, dan catatan farming langsung ke seni resmi Genshin tinggi resolusi.",
+    "stay_organized": "Tetap terorganisir, simpan impian banner, dan tingkatkan setup desktopmu."
+  },
+  "wallpaper_info_tag": "✦ {region}: {title}",
+  "btn": {
+    "launch_generator_free": "Luncurkan Generator Gratis",
+    "explore_wallpapers": "Jelajahi Wallpaper",
+    "create_pixel_art": "Buat Pixel Art →"
+  },
+  "trust": {
+    "100_free_forever": "100% Gratis Selamanya",
+    "50_official_4k_artworks": "50+ Seni Resmi 4K",
+    "instant_anonymous": "Mode Anonimat Instan",
+    "multi_monitor": "Siap Multi-Monitor"
+  },
+  "interactive_live_simulator": "Simulasi Langsung Interaktif",
+  "theme_switcher": "Pengganti Tema",
+  "play_pause": {
+    "pause": "Jeda Slideshow",
+    "play": "Mainkan Slideshow"
+  },
+  "theme_selector": "Pilih Tema",
+  "slide_progress": "Progress Slide",
+  "mockup": {
+    "prev_slide": "Slide Sebelumnya",
+    "next_slide": "Slide Selanjutnya"
+  },
+  "daily_tasks": {
+    "title": "HARIAN HARI",
+    "talent_books": "Buku Bakat: Selasa & Jumat (Guide to Equity)",
+    "banner_pity": "Pity Banner: 65/90 (5★ Depannya)"
+  },
+  "weekly_bosses": "Bos Mingguan (30 Resin)",
+  "notes_callout": {
+    "title": "Catatan Pertanian & Tujuan",
+    "subtitle": "✦ Buku Bakat: Selasa & Jumat (Guide to Equity)"
+  },
+  "quick_launch": {
+    "random_background": "Latar Acak",
+    "shuffle": "Adu",
+    "edit_studio": "Edit di Studio"
+  },
+  "features": {
+    "section": "Produktivitas di Tewat",
+    "description": "Semua yang Anda Butuhkan untuk Men-master Checklist Harian Genshin",
+    "feature1": {
+      "title": "Checklist Dynamis Tugas & Bos",
+      "desc": "Tambahkan, centang, atau edit komisi harian, hering 200 resin, ekspedisi, dan boss domain Trounce mingguan."
+    },
+    "feature2": {
+      "title": "50+ Seni Resmi Tinggi Resolusi",
+      "desc": "Pilih dari menari splashscreen dan launcher art yang megspanning Natlan, Fontaine, Sumeru, Inazuma, Liyue, dan Mondstadt."
+    },
+    "feature3": {
+      "title": "Native 4K & Multi-Resolution",
+      "desc": "Merender wallpaper tajam untuk 3840×2160 (4K UHD), 2560×1440 (2K QHD), 1920×1080 (FHD), dan layar laptop tanpa blur."
+    },
+    "feature4": {
+      "title": "Progres Tersimpan & Sync",
+      "desc": "Simpan daftar tugas dan riwayat wallpaper yang dihasilkan di perangkat dengan akun gratis."
+    }
+  },
+  "header": {
+    "logo": "GenshinWallCraft",
+    "return_to_landing": "Kembali ke Landing",
+    "logged_in": "Sudah Login",
+    "login_register": "Login / Daftar",
+    "save": "Simpan",
+    "generate": "Generate"
+  },
+  "auth_modal": {
+    "login": "Login",
+    "register": "Daftar",
+    "username": "Username",
+    "password": "Kata Sandi",
+    "logged_in_successfully": "Berhasil Login",
+    "authentication_failed": "Gagal Autentikasi",
+    "network_error": "Error Jaringan",
+    "dont_have_account": "Belum punya akun? Daftar",
+    "already_have_account": "Sudah punya akun? Login"
+  },
+  "legal": {
+    "privacy_policy": "Kebijakan Privasi",
+    "terms_of_service": "Syarat dan Ketentuan",
+    "legal_trust_center": "Legal & Center Keypercayaan",
+    "effective_date": "Tanggal Efektif: 18 September 2026 · Versi 1.2",
+    "overview_commitment": "Ringkasan & Komitmen Privasi Pemain",
+    "account_safety": "Jaminan Keamanan Akun Total",
+    "self_hosted": "Platform Total Sendiri",
+    "info_collect": "Informasi yang Kami Kumpulkan",
+    "how_use_data": "Cara Kami Menggunakan Data Anda",
+    "no_commercialization": "Tidak Komersialisasi",
+    "storage_cookies_security": "Penyimpanan, Cookies & Keamanan",
+    "intellectual_property": "Hak Intelektual & Proyek Fan",
+    "your_rights": "Hak Anda & Penghapusan Data",
+    "privacy_contact": "Kontak Privasi & Pertanyaan"
+  },
+  "settings": {
+    "settings": "Setelan",
+    "background": "Latar Belakang",
+    "resolution": "Determinasi",
+    "resolution_1920x1080": "1920×1080 FHD",
+    "resolution_2560x1440": "2560×1440 QHD",
+    "resolution_3840x2160": "3840×2160 4K",
+    "resolution_1280x720": "1280×720 HD",
+    "resolution_1366x768": "1366×768 Laptop"
+  },
+  "task": {
+    "add_task": "Tambah Tugas…"
+  },
+  "preview": {
+    "preview": "Pratinjau",
+    "click_generate": "Klik Generate untuk membuat wallpaper Anda"
+  },
+  "notes": {
+    "notes_title": "Catatan / Ingatan",
+    "placeholder": "Tambah catatan atau ingatan…"
+  }
+}

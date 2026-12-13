@@ -1,0 +1,134 @@
+{
+  "nav": {
+    "pixel_studio": "ПикСтудио",
+    "features": "Функции",
+    "wallpapers": "Фоновые рисунки",
+    "presets": "Пресеты",
+    "how_it_works": "Как это работает",
+    "faq": "FAQ"
+  },
+  "get_started": "Начать",
+  "headline": {
+    "turn_your_daily_routine": "Верните свою повседневность в",
+    "aesthetic_4k_wallpapers": "Эстетические 4K фоны"
+  },
+  "subheading": {
+    "overlay_daily_commissions": "Наложите свои ежедневные комиссии, рейды еженедельных боссов, напоминания о ресине и заметки о ферминге прямо на официальные высокоразрешающие искусства Genshin.",
+    "stay_organized": "Оставайтесь организованными, сохраняйте желания банеров и поднимите оформление рабочего стола."
+  },
+  "wallpaper_info_tag": "✦ {region}: {title}",
+  "btn": {
+    "launch_generator_free": "Запустить Генератор Бесплатно",
+    "explore_wallpapers": "Обзор Фоновых Рисунков",
+    "create_pixel_art": "Создать ПикСтудио →"
+  },
+  "trust": {
+    "100_free_forever": "100% Бесплатно навсегда",
+    "50_official_4k_artworks": "50+ Официальных 4K Артов",
+    "instant_anonymous": "Режим Анонимности instantly",
+    "multi_monitor": "Многомониторная Поддержка"
+  },
+  "interactive_live_simulator": "Интерактивный Живой Симулятор",
+  "theme_switcher": "Переключатель Тем",
+  "play_pause": {
+    "pause": "Пауза слайдшоу",
+    "play": "Воспроизвести слайдшоу"
+  },
+  "theme_selector": "Выбор Темы",
+  "slide_progress": "Прогресс Слайда",
+  "mockup": {
+    "prev_slide": "Предыдущий Слайд",
+    "next_slide": "Следующий Слайд"
+  },
+  "daily_tasks": {
+    "title": "ЕЖЕДНЕВНЫЕ КОМИССИИ",
+    "talent_books": "Книги Танлета: Вторник & Пятница (Гайд к Честности)",
+    "banner_pity": "Шанс Получения 5★: 65/90 (Гарантированный следующий 5★)"
+  },
+  "weekly_bosses": "ЕЖЕНЕДЕЛЬНЫЕ БОССЫ (30 РЕЗИНА)",
+  "notes_callout": {
+    "title": "Заметки о Ферминге и Цели",
+    "subtitle": "✦ Книги Танлета: Вторник & Пятница (Гайд к Честности)"
+  },
+  "quick_launch": {
+    "random_background": "Случайный Фон",
+    "shuffle": "Перемешать",
+    "edit_studio": "Редактировать в Стандартном Студии"
+  },
+  "features": {
+    "section": "Производительность в Тевэт",
+    "description": "Всё, что нужно для Mastering Вашего Ежедневного Проверки Genshin",
+    "feature1": {
+      "title": "Динамические Чеклисты Задач и Боссов",
+      "desc": "Добавляйте, галочкой отметьте или редактируйте свои ежедневные комиссии, напоминания о 200 ресине, экспédition и еженедельные боссы домена Турнья."
+    },
+    "feature2": {
+      "title": "50+ Официальных Высокоресурсных Артов",
+      "desc": "Выбирайте из потрясающих Splashscreen и Launcher артов, охватывающих Natlan, Fontaine, Sumeru, Inazuma, Liyue и Mondstadt."
+    },
+    "feature3": {
+      "title": "Нативные 4K и Многоразрешение",
+      "desc": "Рендерит razor-sharp wallpapers для 3840×2160 (4K UHD), 2560×1440 (2K QHD), 1920×1080 (FHD), и laptop экраны без размытия."
+    },
+    "feature4": {
+      "title": "Сохранённый Прогресс и Синхронизация",
+      "desc": "Сохраняйте свои списки задач и историю сгенерированных фонов на своих устройствах с бесплатным аккаунтом."
+    }
+  },
+  "header": {
+    "logo": "GenshinWallCraft",
+    "return_to_landing": "Возврат на Лендинг",
+    "logged_in": "Вход Входв",
+    "login_register": "Вход / Регистрация",
+    "save": "Сохранить",
+    "generate": "Сгенерировать"
+  },
+  "auth_modal": {
+    "login": "Вход",
+    "register": "Регистрация",
+    "username": "Имя Пользователя",
+    "password": "Пароль",
+    "logged_in_successfully": "Успешный Вход",
+    "authentication_failed": "Ошибка Аутентификации",
+    "network_error": "Ошибка Сети",
+    "dont_have_account": "Ещё нет аккаунта? Регистрация",
+    "already_have_account": "Уже есть аккаунт? Вход"
+  },
+  "legal": {
+    "privacy_policy": "Политика Конфиденциальности",
+    "terms_of_service": "Условия Использования",
+    "legal_trust_center": "Юридический Центр и Доверие",
+    "effective_date": "Дата Вступления в Силу: 18 сентября 2026 · Версия 1.2",
+    "overview_commitment": "Обзор & Преданность Приватности Игрока",
+    "account_safety": "Гарантия Абсолютной Безопасности Аккаунта",
+    "self_hosted": "Полностью Самостоятельная Платформа",
+    "info_collect": "Сбор Информации",
+    "how_use_data": "Как Мы Используем Ваши Данные",
+    "no_commercialization": "Не Коммерциализация",
+    "storage_cookies_security": "Хранилище, Cookies & Безопасность",
+    "intellectual_property": "Интеллектуальная Собственность & Фан-Проект",
+    "your_rights": "Ваши Права & Удаление Данных",
+    "privacy_contact": "Контакт & Запросы по Приватности"
+  },
+  "settings": {
+    "settings": "Настройки",
+    "background": "Фон",
+    "resolution": "Разрешение",
+    "resolution_1920x1080": "1920×1080 FHD",
+    "resolution_2560x1440": "2560×1440 QHD",
+    "resolution_3840x2160": "3840×2160 4K",
+    "resolution_1280x720": "1280×720 HD",
+    "resolution_1366x768": "1366×768 Laptop"
+  },
+  "task": {
+    "add_task": "Добавить задачу…"
+  },
+  "preview": {
+    "preview": "Предварительный просмотр",
+    "click_generate": "Нажмите Generate, чтобы создать ваш фон"
+  },
+  "notes": {
+    "notes_title": "Заметки / Напоминания",
+    "placeholder": "Добавить напоминание или заметку…"
+  }
+}

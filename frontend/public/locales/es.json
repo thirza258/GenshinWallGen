@@ -1,0 +1,134 @@
+{
+  "nav": {
+    "pixel_studio": "Pixel Studio",
+    "features": "Características",
+    "wallpapers": "Wallpapers",
+    "presets": "Preestablecidos",
+    "how_it_works": "Cómo funciona",
+    "faq": "FAQ"
+  },
+  "get_started": "Comenzar",
+  "headline": {
+    "turn_your_daily_routine": "Convierte tu rutina diaria en",
+    "aesthetic_4k_wallpapers": "Wallpapers Estéticos 4K"
+  },
+  "subheading": {
+    "overlay_daily_commissions": "Superpone tus comisiones diarias, los drops de jefes semanales, los recordatorios de resina y las notas de farming directamente sobre arte oficial de Genshin de alta resolución.",
+    "stay_organized": "Mantente organizado, guarda tus deseos de banner y mejora tu configuración de escritorio."
+  },
+  "wallpaper_info_tag": "✦ {region}: {title}",
+  "btn": {
+    "launch_generator_free": "Lanzar Generador Gratis",
+    "explore_wallpapers": "Explorar Wallpapers",
+    "create_pixel_art": "Crear Pixel Art →"
+  },
+  "trust": {
+    "100_free_forever": "100% Gratis para siempre",
+    "50_official_4k_artworks": "50+ Arte oficial 4K",
+    "instant_anonymous": "Modo anónimo instantáneo",
+    "multi_monitor": "Listo para multi-monitor"
+  },
+  "interactive_live_simulator": "Simulador en vivo interactivo",
+  "theme_switcher": "Selector de temas",
+  "play_pause": {
+    "pause": "Pausar diapositivas",
+    "play": "Reproducir diapositivas"
+  },
+  "theme_selector": "Selector de tema",
+  "slide_progress": "Progreso de diapositivas",
+  "mockup": {
+    "prev_slide": "Diapositiva anterior",
+    "next_slide": "Siguiente diapositiva"
+  },
+  "daily_tasks": {
+    "title": "COMISIONES DIARIAS",
+    "talent_books": "Libros de Talento: Martes & Viernes (Guía de Equidad)",
+    "banner_pity": "Pity del banner: 65/90 (5★ siguiente garantizado)"
+  },
+  "weekly_bosses": "JEFES SEMANALES (30 RESINA)",
+  "notes_callout": {
+    "title": "Notas de agricultura y objetivos",
+    "subtitle": "✦ Libros de Talento: Martes & Viernes (Guía de Equidad)"
+  },
+  "quick_launch": {
+    "random_background": "Fondo aleatorio",
+    "shuffle": "Aleatoriar",
+    "edit_studio": "Editar en el Generador"
+  },
+  "features": {
+    "section": "Productividad en Teyvat",
+    "description": "Todo lo que necesitas para dominar tu checklist diaria de Genshin",
+    "feature1": {
+      "title": "Checklists dinámicos de tareas y bosses",
+      "desc": "Añade, marca o edita tus comisiones diarias, recordatorios de 200 resina, expediciones y bosses de dominio semanal Trounce."
+    },
+    "feature2": {
+      "title": "50+ Arte oficial de alta resolución",
+      "desc": "Elige entre impresionantes splashscreens y arte de launcher que abarcan Natlan, Fontaine, Sumeru, Inazuma, Liyue y Mondstadt."
+    },
+    "feature3": {
+      "title": "Nativo 4K y Multi-resolución",
+      "desc": "Rendera wallpapers nítidos para 3840×2160 (4K UHD), 2560×1440 (2K QHD), 1920×1080 (FHD) y pantallas de portátil sin desenfoque."
+    },
+    "feature4": {
+      "title": "Progreso guardado y sincronización",
+      "desc": "Guarda tus listas de tareas y historial de wallpapers generados en tus dispositivos con una cuenta gratuita."
+    }
+  },
+  "header": {
+    "logo": "GenshinWallCraft",
+    "return_to_landing": "Volver a la página de inicio",
+    "logged_in": "Iniciado sesión",
+    "login_register": "Iniciar sesión / Registro",
+    "save": "Guardar",
+    "generate": "Generar"
+  },
+  "auth_modal": {
+    "login": "Iniciar sesión",
+    "register": "Registrarse",
+    "username": "Usuario",
+    "password": "Contraseña",
+    "logged_in_successfully": "Has iniciado sesión correctamente",
+    "authentication_failed": "Falló la autenticación",
+    "network_error": "Error de red",
+    "dont_have_account": "¿No tienes cuenta? Regístrate",
+    "already_have_account": "¿Ya tienes cuenta? Iniciar sesión"
+  },
+  "legal": {
+    "privacy_policy": "Política de privacidad",
+    "terms_of_service": "Términos y condiciones",
+    "legal_trust_center": "Centro legal y de confianza",
+    "effective_date": "Fecha efectiva: 18 de septiembre de 2026 · Versión 1.2",
+    "overview_commitment": "Resumen y compromiso con la privacidad del jugador",
+    "account_safety": "Garantía absoluta de seguridad de la cuenta",
+    "self_hosted": "Plataforma totalmente autoalojada",
+    "info_collect": "Información que recopilamos",
+    "how_use_data": "Cómo utilizamos tus datos",
+    "no_commercialization": "No comercialización",
+    "storage_cookies_security": "Almacenamiento, cookies y seguridad",
+    "intellectual_property": "Propiedad intelectual y proyecto fan",
+    "your_rights": "Tus derechos y eliminación de datos",
+    "privacy_contact": "Contacto de privacidad"
+  },
+  "settings": {
+    "settings": "Configuración",
+    "background": "Fondo",
+    "resolution": "Resolución",
+    "resolution_1920x1080": "1920×1080 FHD",
+    "resolution_2560x1440": "2560×1440 QHD",
+    "resolution_3840x2160": "3840×2160 4K",
+    "resolution_1280x720": "1280×720 HD",
+    "resolution_1366x768": "1366×768 Portátil"
+  },
+  "task": {
+    "add_task": "Añadir tarea…"
+  },
+  "preview": {
+    "preview": "Vista previa",
+    "click_generate": "Haz clic en Generar para crear tu wallpaper"
+  },
+  "notes": {
+    "notes_title": "Notas / Recordatorios",
+    "placeholder": "Añade una nota o recordatorio…"
+  }
+}
