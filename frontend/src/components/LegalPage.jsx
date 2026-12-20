@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useI18n } from "../i18n/index.js";
+import LanguageSwitcher from "./LanguageSwitcher.jsx";
 
 const LegalPage = ({
   initialTab = "privacy",
@@ -6,6 +8,7 @@ const LegalPage = ({
   onOpenGenerator,
   onOpenPixelStudio,
 }) => {
+  const { t, pagePath } = useI18n();
   const [activeTab, setActiveTab] = useState(initialTab);
 
   useEffect(() => {
@@ -14,8 +17,11 @@ const LegalPage = ({
 
   const switchTab = (tab) => {
     setActiveTab(tab);
-    window.location.hash = tab;
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (typeof window !== "undefined") {
+      window.history.pushState(null, "", pagePath(tab));
+      window.dispatchEvent(new PopStateEvent("popstate"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   return (
@@ -26,8 +32,8 @@ const LegalPage = ({
           <button
             onClick={onNavigateHome}
             id="legal-back-home-btn"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#151D4D]/10 hover:bg-[#151D4D] text-[#151D4D] hover:text-[#FFFCF3] text-xs font-semibold transition-all"
-            title="Return to Home"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#151D4D]/10 hover:bg-[#151D4D] text-[#151D4D] hover:text-[#FFFCF3] text-xs font-semibold transition-all cursor-pointer"
+            title={t("legal.return_home")}
           >
             <svg
               width="14"
@@ -42,7 +48,7 @@ const LegalPage = ({
               <path d="M19 12H5" />
               <path d="m12 19-7-7 7-7" />
             </svg>
-            <span>Home</span>
+            <span>{t("legal.home")}</span>
           </button>
           <div
             className="font-body text-base sm:text-xl font-bold tracking-tight cursor-pointer hover:opacity-80 transition-opacity"
@@ -53,17 +59,18 @@ const LegalPage = ({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <LanguageSwitcher compact />
           <button
             onClick={onOpenPixelStudio}
-            className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg border border-[#151D4D]/20 text-[#151D4D] text-xs font-semibold hover:bg-[#151D4D]/10 transition-all"
+            className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg border border-[#151D4D]/20 text-[#151D4D] text-xs font-semibold hover:bg-[#151D4D]/10 transition-all cursor-pointer"
           >
-            ▦ Pixel Studio
+            {t("legal.pixel_studio")}
           </button>
           <button
             onClick={onOpenGenerator}
-            className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-[#151D4D] text-[#FFFCF3] text-xs font-semibold hover:bg-[#0A102E] transition-all shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-[#151D4D] text-[#FFFCF3] text-xs font-semibold hover:bg-[#0A102E] transition-all shadow-sm cursor-pointer"
           >
-            <span>Launch Generator</span>
+            <span>{t("legal.launch_generator")}</span>
             <span>→</span>
           </button>
         </div>
@@ -74,38 +81,40 @@ const LegalPage = ({
         <div className="max-w-4xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#151D4D]/5 border border-black/10 text-xs font-mono font-semibold text-[#C58B35]">
             <span>✦</span>
-            <span>Legal & Trust Center</span>
+            <span>{t("legal.legal_trust_center")}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#151D4D]">
-            {activeTab === "privacy" ? "Privacy Policy" : "Terms of Service"}
+            {activeTab === "privacy"
+              ? t("legal.privacy_policy")
+              : t("legal.terms_of_service")}
           </h1>
           <p className="text-sm sm:text-base text-[#151D4D]/70 max-w-2xl">
             {activeTab === "privacy"
-              ? "Learn how GenshinWallCraft protects your information. We prioritize your privacy: no HoYoverse passwords, no UID requirements, and full offline-first capability."
-              : "The rules and fair-use guidelines governing your use of GenshinWallCraft and its creative productivity tools."}
+              ? t("legal.privacy_subtitle")
+              : t("legal.terms_subtitle")}
           </p>
 
           {/* Navigation Switcher Tabs */}
           <div className="pt-4 flex gap-3 border-t border-black/10">
             <button
               onClick={() => switchTab("privacy")}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                 activeTab === "privacy"
                   ? "bg-[#151D4D] text-[#FFFCF3] shadow-sm"
                   : "bg-black/5 text-[#151D4D]/80 hover:bg-black/10"
               }`}
             >
-              Privacy Policy
+              {t("legal.privacy_policy")}
             </button>
             <button
               onClick={() => switchTab("terms")}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                 activeTab === "terms"
                   ? "bg-[#151D4D] text-[#FFFCF3] shadow-sm"
                   : "bg-black/5 text-[#151D4D]/80 hover:bg-black/10"
               }`}
             >
-              Terms of Service
+              {t("legal.terms_of_service")}
             </button>
           </div>
         </div>
@@ -115,7 +124,7 @@ const LegalPage = ({
       <main className="flex-1 max-w-4xl mx-auto px-5 sm:px-8 py-12 w-full">
         <div className="bg-[#FFFCF3] border border-black/15 rounded-2xl p-6 sm:p-10 shadow-sm space-y-8 leading-relaxed">
           <div className="text-xs text-[#151D4D]/50 font-mono pb-4 border-b border-black/10">
-            Effective Date: September 18, 2026 · Version 1.2
+            {t("legal.effective_date")}
           </div>
 
           {activeTab === "privacy" ? (
@@ -414,32 +423,32 @@ const LegalPage = ({
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
             <div className="flex items-center gap-2 font-body text-white font-bold">
               <span className="text-[#C58B35]">✦</span>
-              <span>GenshinWallCraft Legal Center</span>
+              <span>{t("legal.footer_title")}</span>
             </div>
             <div className="flex items-center gap-4 text-xs text-white/80">
               <button
                 onClick={() => switchTab("privacy")}
-                className={`hover:text-white transition-colors ${
+                className={`hover:text-white transition-colors cursor-pointer ${
                   activeTab === "privacy" ? "text-white font-semibold underline" : ""
                 }`}
               >
-                Privacy Policy
+                {t("legal.privacy_policy")}
               </button>
               <span>·</span>
               <button
                 onClick={() => switchTab("terms")}
-                className={`hover:text-white transition-colors ${
+                className={`hover:text-white transition-colors cursor-pointer ${
                   activeTab === "terms" ? "text-white font-semibold underline" : ""
                 }`}
               >
-                Terms of Service
+                {t("legal.terms_of_service")}
               </button>
               <span>·</span>
               <button
                 onClick={onNavigateHome}
-                className="hover:text-white transition-colors"
+                className="hover:text-white transition-colors cursor-pointer"
               >
-                Back to Home
+                {t("legal.back_home")}
               </button>
             </div>
           </div>

@@ -1,134 +1,556 @@
 {
-  "nav": {
-    "pixel_studio": "ピクセルスタジオ",
-    "features": "機能",
-    "wallpapers": "壁紙",
-    "presets": "プレセット",
-    "how_it_works": "仕組み",
-    "faq": "FAQ"
+  "seo": {
+    "title": "GenshinWallCraft - 4K 原神デイリータスク壁紙ジェネレーター & Pixel Studio 3.0",
+    "description": "デイリー依頼、週ボス、樹脂リマインダー、育成メモを公式 4K 原神イラストに重ねたデスクトップ壁紙を作成。さらに Pixel Studio 3.0 でプロシージャルドット絵、110体以上のアニメキャラ、ボーンアニメーション、タイルマップも制作可能！登録不要・完全無料。",
+    "keywords": "原神 壁紙ジェネレーター, 原神 デイリー 壁紙, 原神 週ボス チェックリスト, ドット絵 スタジオ, プロシージャル キャラクター作成, スプライトシート アニメーション, オートタイル マップエディタ, 原神 4K 壁紙",
+    "og_title": "GenshinWallCraft - 4K タスク壁紙ジェネレーター & Pixel Studio 3.0",
+    "og_description": "原神のデイリー依頼や週ボス目標を 4K 壁紙に。さらに Pixel Studio 3.0 でレイヤー付きドット絵、リグ付きアニメキャラ、タイルマップを制作できます。",
+    "og_locale": "ja_JP",
+    "og_image_alt": "GenshinWallCraft 4K 壁紙ジェネレーター & Pixel Studio プレビュー",
+    "pixel_title": "Pixel Studio 3.0 - 無料ブラウザ ドット絵・キャラクター・スプライトアニメスタジオ | GenshinWallCraft",
+    "pixel_description": "11のワークスペースを備えた無料プロシージャルドット絵エディタ。Character Design Studio 2.0（44アーキタイプ・110スターター）、2ボーンIKリギング、オートタイルマップ、ノードグラフ、GIF/APNG/WebP/Godot/Unity出力対応。",
+    "generator_title": "4K 原神デイリータスク壁紙ジェネレーター | GenshinWallCraft",
+    "generator_description": "50枚以上の公式 4K 原神アートにデイリー依頼・週ボス・メモを自由に配置して即座にダウンロード。",
+    "privacy_title": "プライバシーポリシー | GenshinWallCraft",
+    "privacy_description": "HoYoverse ログインや UID 不要のローカルゲストモードと、オプションのセルフホスト同期によるプライバシー保護方針をご案内します。",
+    "terms_title": "利用規約 | GenshinWallCraft",
+    "terms_description": "GenshinWallCraft 壁紙ジェネレーターおよび Pixel Studio の利用ガイドラインとファンプロジェクト免責事項。",
+    "webapp_desc": "原神の 4K タスク壁紙ジェネレーターと、プロシージャルドット絵・キャラクターリギング・アニメーション・タイルマップ制作スタジオ Pixel Studio 3.0 を統合した無料 Web アプリ。",
+    "website_desc": "原神デイリータスク壁紙ジェネレーター & Pixel Studio 3.0"
   },
-  "get_started": "開始",
+  "brand": {
+    "subtitle": "壁紙 & ピクセルスタジオ"
+  },
+  "nav": {
+    "pixel_studio": "Pixel Studio",
+    "features": "機能",
+    "wallpapers": "壁紙一覧",
+    "presets": "テンプレート",
+    "how_it_works": "使い方",
+    "faq": "FAQ",
+    "language": "言語"
+  },
+  "get_started": "はじめる",
+  "auth": {
+    "sign_in": "ログイン",
+    "logged_in": "✓ ログイン済み",
+    "logout": "ログアウト"
+  },
+  "hero": {
+    "badge": "2-in-1 クリエイティブスイート · 4K 壁紙ジェネレーター + Pixel Studio 3.0"
+  },
   "headline": {
-    "turn_your_daily_routine": "あなたの daily routine を",
-    "aesthetic_4k_wallpapers": "美学的 4K 壁紙"
+    "turn_your_daily_routine": "4K タスク壁紙 &",
+    "aesthetic_4k_wallpapers": "プロシージャル Pixel Studio"
   },
   "subheading": {
-    "overlay_daily_commissions": "毎日の委任、週ボスドロップ、 resin リマインダー、そして farming ノートを公式ハイレゾ Genshin アートの上に重ねて表示。",
-    "stay_organized": "毎日のチェックリストをマスターし、バナーの願いを保存、そしてデスクトップを向上させ。"
+    "overlay_daily_commissions": "デイリー依頼、週ボス、樹脂リマインダー、育成メモを 50枚以上の公式 4K 原神アートに合成。さらに Pixel Studio 3.0 でレイヤー付きドット絵、110体以上のアニメキャラ、ボーンアニメーション、オートタイルマップまで制作できます。",
+    "stay_organized": "完全無料・ゲストモードで即利用可能。HoYoverse アカウントのログインは不要です。"
   },
   "wallpaper_info_tag": "✦ {region}: {title}",
   "btn": {
-    "launch_generator_free": "ジェネレーターを開始",
-    "explore_wallpapers": "壁紙を探す",
-    "create_pixel_art": "ピクセルアートを作成 →"
+    "launch_generator_free": "壁紙ジェネレーターを開く",
+    "explore_wallpapers": "壁紙を見る",
+    "create_pixel_art": "Pixel Studio 3.0 を開く →"
   },
   "trust": {
-    "100_free_forever": "100% 無料 forever",
+    "100_free_forever": "永久 100% 無料",
     "50_official_4k_artworks": "50+ 公式 4K アート",
-    "instant_anonymous": "即時 anon モード",
+    "pixel_workspaces": "11 ドット絵ワークスペース",
+    "instant_anonymous": "登録不要ゲストモード",
     "multi_monitor": "マルチモニター対応"
   },
-  "interactive_live_simulator": "インタラクティブ ライブ シミュレータ",
-  "theme_switcher": "テーマスイッチャー",
+  "interactive_live_simulator": "インタラクティブ ライブシミュレーター",
+  "theme_switcher": "テーマ切替",
   "play_pause": {
-    "pause": "スライドショー一時停止",
-    "play": "スライドショー再生"
+    "pause": "一時停止",
+    "play": "再生",
+    "pause_title": "スライドショーを一時停止",
+    "play_title": "スライドショーを再生"
   },
-  "theme_selector": "テーマセレクタ",
-  "slide_progress": "スライド進捗",
+  "theme_selector": "テーマ選択",
+  "slide_progress": "スライド進行状況",
   "mockup": {
     "prev_slide": "前のスライド",
     "next_slide": "次のスライド"
   },
   "daily_tasks": {
-    "title": "デイリーコミッション",
-    "talent_books": "才能本: 火曜 & 金曜（ガイド・トゥ・エクイティ）",
-    "banner_pity": "バナー pity: 65/90 (次回 5★ 保証)"
+    "title": "デイリー依頼",
+    "talent_books": "天賦本：火曜・金曜（公平の導き）",
+    "banner_pity": "ガチャ天井カウント：65/90（次回 ★5 確定）",
+    "items": [
+      "デイリー依頼 4件 + キャサリン報告 (+20 原石)",
+      "聖遺物秘境で濃縮樹脂 160 を消費",
+      "探索派遣 5件 & 塵歌壺の洞天宝銭を回収",
+      "鍛造で仕上げ用魔鉱 30個 & デイリー紀行"
+    ]
   },
-  "weekly_bosses": "週ボス（30 レジン）",
+  "weekly_bosses": "週ボス（消費樹脂 30）",
+  "weekly_items": [
+    "週ボス：「召使い」アルレッキーノ",
+    "週ボス：呑星の鯨",
+    "都市評判：討伐懸賞 3件 & 住民リクエスト 3件"
+  ],
   "notes_callout": {
-    "title": "農業ノートと目標",
-    "subtitle": "✦ 才能本: 火曜 & 金曜（ガイド・トゥ・エクイティ）"
+    "title": "育成メモ & 目標",
+    "subtitle": "✦ 天賦本：火曜・金曜（公平の導き）",
+    "pity": "✦ ガチャ天井カウント：65/90（次回 ★5 確定）"
   },
   "quick_launch": {
-    "random_background": "ランダム背景",
+    "random_background": "背景をランダム切替",
     "shuffle": "シャッフル",
-    "edit_studio": "スタジオで編集"
+    "edit_studio": "壁紙スタジオで編集"
   },
   "features": {
-    "section": "プロダクティビティと ティワット",
-    "description": " daily Genshin チェックリストをマスターするためのすべて",
+    "section": "2つのスタジオが 1つのプラットフォームに",
+    "description": "4K 原神タスク管理とプロシージャルドット絵制作が融合",
+    "subtitle": "カスタム 4K 壁紙でテイワットの毎日を管理したり、Pixel Studio 3.0 に切り替えてスプライト・キャラクター・アニメーション・ドット絵壁紙を制作できます。",
     "feature1": {
-      "title": "動的タスク & ボスチェックリスト",
-      "desc": "デイリーコミッション、200 resin リマインダー、エキスペディション、および週トロゥンスボスを追加、チェックオフ、または編集。"
+      "title": "動的タスク & 週ボスチェックリスト",
+      "desc": "デイリー依頼、天然樹脂 200 上限リマインダー、探索派遣、征討領域ボスを自由に追加・チェック・編集。"
     },
     "feature2": {
-      "title": "50+ 公式ハイレゾ アートワーク",
-      "desc": "Natlan、Fontaine、Sumeru、Inazuma、Liyue、および Mondstadt をスパニングする見事な splashscreen と launcher アートから選択。"
+      "title": "50+ 公式 4K アート & 原神フォント",
+      "desc": "ナタからモンドまでの公式ビジュアルに原神テイストの書体を組み合わせ、720p〜ネイティブ 4K UHD まで鮮明に描画。"
     },
     "feature3": {
-      "title": "ネイティブ 4K & マルチ解像度",
-      "desc": "ブレゼロの 3840×2160 (4K UHD)、2560×1440 (2K QHD)、1920×1080 (FHD)、および laptop スクリーンにシャープな wallpaper をレンダリング。"
+      "title": "ゲスト即利用 & クラウド同期",
+      "desc": "ログインなしですぐに壁紙を作成・ダウンロード。無料アカウントを作ればタスクや Pixel Studio 作品も PC 間で同期できます。"
     },
     "feature4": {
-      "title": "保存された進捗と同期",
-      "desc": "無料アカウントでタスクリストと生成された wallpaper 履歴をデバイス間で保存。"
+      "title": "11のプロシージャルドット絵ワークスペース",
+      "desc": "描画・背景・オブジェクト・キャラクター・アニメーション・タイルマップ・ノードグラフ・VFX・UI・ライブラリ・アセットパックをシード再現対応で統合。"
+    },
+    "feature5": {
+      "title": "Character Design Studio 2.0",
+      "desc": "44種のアニメアーキタイプ、110体のスターター、1:2〜1:8 頭身比、正面・横・背面ビュー、遺伝的交配、ローカル参照画像抽出に対応。"
+    },
+    "feature6": {
+      "title": "ボーンアニメーション & エンジン出力",
+      "desc": "2ボーン IK/FK ポージング、15種モーションプリセット、GIF/APNG/WebP、ガター付きオートタイル、Godot/Unity JSON、4K 壁紙出力に対応。"
     }
+  },
+  "pixel_studio": {
+    "badge": "Pixel Studio 3.0 & Character Engine 2.0 · 無料搭載",
+    "title": "壁紙ジェネレーターだけではありません。",
+    "title_highlight": "ブラウザ完結の本格プロシージャル・ドット絵スタジオ。",
+    "subtitle": "11の連携ワークスペースで手描きもシード生成も自由自在。生成された背景・小道具・キャラクターリグ・タイルマップ・VFX はすべて編集可能なレイヤー・セル・インデックスパレットとして保持され、ゲーム開発にも 4K 壁紙制作にもそのまま使えます。",
+    "preview_title": "Pixel Studio 3.0",
+    "preview_seed": "シード 7421",
+    "preview_footer_right": "レイヤー · セル · リグ · 制約",
+    "tabs": [
+      {
+        "id": "characters",
+        "label": "Character Studio 2.0",
+        "icon": "♧",
+        "badge": "44 アーキタイプ · 110 スターター",
+        "title": "プロシージャル・アニメキャラクターデザインスタジオ",
+        "desc": "決定論的 7段階パイプラインでオリジナルアニメ＆RPGキャラを生成：アイデンティティ、体型（1:2 ちびキャラ〜1:8 高身長）、輪郭優先の顔と12表情、レイヤー髪型、衣装、アクセサリー。任意パラメータのロック、部位別ロール、交配バリエーション、品質チェック、ローカル画像からの特徴抽出が可能です。",
+        "chips": ["44 アーキタイプ", "110 スターター", "1:2 – 1:8 頭身", "正面 / 側面 / 背面", "遺伝的交配", "ローカル参照抽出"],
+        "preview_caption": "char-engine-2.0 · 64×64 · リグ対応",
+        "preview_tag": "16/32/48/64/96/128/256 px"
+      },
+      {
+        "id": "environments",
+        "label": "背景 & 小道具",
+        "icon": "▧",
+        "badge": "18 バイオーム · 53 小道具",
+        "title": "マルチレイヤー視差ワールド & モジュラーオブジェクト",
+        "desc": "18種類のバイオームと16種類の3層パララックス背景（城、魔法の森、浮遊島、カフェ、桜並木、サイバーパンク街など）をスクロール倍率付きで生成。53種類のモジュラー小道具を組み合わせ、1920×1080、QHD、4K 壁紙解像度へ直接出力できます。",
+        "chips": ["18 バイオーム", "16 パララックス背景", "53 小道具", "3層スクロール", "4K 壁紙プリセット"],
+        "preview_caption": "forest-clearing · 3層パララックス",
+        "preview_tag": "決定論的シード"
+      },
+      {
+        "id": "animation",
+        "label": "リグ & アニメーション",
+        "icon": "▶",
+        "badge": "2ボーン IK · 15 プリセット",
+        "title": "モジュラーボーンリグ & スプライトシートタイムライン",
+        "desc": "最大32本の親子ボーンチェーンを 2ボーン IK/FK とピクセルスナップでポージングし、ぼやけのない逆サンプリング描画を実現。ステップ補間（8/12/24 FPS）や滑らかな 24 FPS 補間、マントや髪・翼の揺れ物モーション、待機・歩行・走行・攻撃・詠唱・エモートなど15プリセットを搭載。",
+        "chips": ["最大 32 ボーン", "2ボーン IK / FK", "15 モーションプリセット", "オニオンスキン", "揺れ物セカンダリ"],
+        "preview_caption": "walk-cycle · 8 フレーム · 12 FPS",
+        "preview_tag": "くっきりピクセルスナップ"
+      },
+      {
+        "id": "tilemaps",
+        "label": "タイルマップ & ノード",
+        "icon": "▩",
+        "badge": "オートタイル · WFC · ノードグラフ",
+        "title": "スマートオートタイル、自動マップ生成 & 型付きノードパイプライン",
+        "desc": "12種類の地形テーマに対し、16方向・47ブロブ・16 Wang エッジルールで自動接続ペイント。Wrap X/Y シームレス描画と 9スライス繋ぎ目確認に対応。WFC（波動関数崩壊）・セルオートマトン・BSP でダンジョンを生成し、型付きノードグラフで独自ジェネレーターも組めます。",
+        "chips": ["16 / 47 / Wang ルール", "WFC · BSP · セル", "Wrap X/Y + 9スライス", "コリジョングリッド", "型付きノードグラフ"],
+        "preview_caption": "dungeon-bsp · 47ブロブ自動タイル",
+        "preview_tag": "1–8 px ガター押し出し"
+      },
+      {
+        "id": "exports",
+        "label": "レイヤー & 出力",
+        "icon": "▣",
+        "badge": "インデックスパレット · エンジン JSON",
+        "title": "16レイヤー・アセットパック & ゲームエンジン対応マルチ書き出し",
+        "desc": "最大16レイヤー、5種ブレンドモード、クリッピングマスク、256色インデックスパレット（Storybook 32 / PICO-8 / GameBoy / NES 54、.hex/.gpl/.pal 読込対応）を搭載。統一感ある Asset Pack を組み、1×〜8× の PNG、パック/ストリップ スプライトシート、GIF、APNG、ロスレス WebP、エクストルード済アトラス、パララックスZIP、.pixel.json、Godot/Unity JSON に出力可能。",
+        "chips": ["16 レイヤー · 5 合成", "GIF / APNG / WebP", "パック スプライトシート", "押し出しアトラス", "Godot & Unity JSON"],
+        "preview_caption": "asset-pack · atlas + metadata.zip",
+        "preview_tag": "IndexedDB + クラウド同期"
+      }
+    ],
+    "features": [
+      {
+        "icon": "✦",
+        "title": "シード再現可能なプロシージャル生成",
+        "body": "18種の背景バイオーム、53種の小道具、44種のキャラアーキタイプ、VFX、UI 要素を生成。同じシードなら何度でも 100% 同一の結果を再現できます。"
+      },
+      {
+        "icon": "✎",
+        "title": "本物のレイヤー・セル・パレット",
+        "body": "生成された素材は最大16レイヤー・64フレーム・インデックスパレット（.hex/.gpl/.pal）・リグ付きの編集可能プロジェクトとして開けます。"
+      },
+      {
+        "icon": "▶",
+        "title": "リグ・アニメ・スプライトシート",
+        "body": "2ボーン IK でポーズを取り、揺れ物付きキーフレームアニメを作成して、GIF・APNG・WebP・エンジン用 JSON 付きシートへ書き出せます。"
+      },
+      {
+        "icon": "▩",
+        "title": "タイルマップ・ノードグラフ・4K 壁紙",
+        "body": "16/47/Wang オートタイルや WFC/BSP マップを生成し、ノードグラフでカスタム構成、さらに 1080p・QHD・4K 壁紙としても出力できます。"
+      }
+    ],
+    "workspaces_title": "1つのスタジオに 11の連携ワークスペース",
+    "workspaces_subtitle": "ドット絵の手描き、プロシージャル生成、リギング、タイルマップ、パック化を 1つのプロジェクト内でシームレスに行き来できます。",
+    "workspaces": [
+      { "name": "Draw", "icon": "✎", "desc": "最大 512×512 の16レイヤーキャンバス、ディザ/パターンブラシ、対称・Wrap X/Y。" },
+      { "name": "Background", "icon": "▧", "desc": "18種のバイオームと 3層パララックス風景生成、4K 壁紙プリセット対応。" },
+      { "name": "Objects", "icon": "▦", "desc": "シルエット・材質・制約を制御できる 53種のモジュラー小道具。" },
+      { "name": "Characters", "icon": "♧", "desc": "Character Engine 2.0：44アーキタイプ、110スターター、正面/横/背面ビュー。" },
+      { "name": "Animation", "icon": "▶", "desc": "最大32ボーン階層、2ボーン IK、オニオンスキン、15モーションプリセット。" },
+      { "name": "Tilemap", "icon": "▩", "desc": "12テーマ、16/47/Wang オートタイル、WFC/BSP/セルマップ & 衝突判定。" },
+      { "name": "Node Graph", "icon": "⌘", "desc": "決定論的ノードキャッシュを備えた型付きビジュアルパイプライン。" },
+      { "name": "VFX", "icon": "✦", "desc": "パーティクル・斬撃・魔法陣・ヒットエフェクトのプロシージャル生成。" },
+      { "name": "UI", "icon": "▭", "desc": "9スライス枠、HPバー、ボタンなどの RPG HUD UI コンポーネント。" },
+      { "name": "Library", "icon": "▤", "desc": "検索可能な 60点以上の内蔵キャラ・背景・小道具をアンドゥ対応で配置。" },
+      { "name": "Asset Pack", "icon": "▣", "desc": "パレット・解像度・スタイルを統一したゲーム用アセットパックを一括生成。" }
+    ],
+    "exports_title": "内蔵エクスポート形式 & 保存機能",
+    "exports_list": [
+      "PNG (1×–8× 整数倍)",
+      "パックド スプライトシート + JSON",
+      "横長ストリップ + JSON",
+      "アニメーション GIF",
+      "アニメーション APNG",
+      "ロスレス WebP",
+      "押し出し済みオートタイルアトラス",
+      "パララックスレイヤー ZIP",
+      "ポータブル .pixel.json",
+      "Godot & Unity メタデータ",
+      "4K / QHD / FHD 壁紙"
+    ],
+    "stats": [
+      { "value": "11", "label": "ワークスペース" },
+      { "value": "44", "label": "キャラアーキタイプ" },
+      { "value": "110", "label": "スターターキャラ" },
+      { "value": "18", "label": "環境バイオーム" },
+      { "value": "53", "label": "モジュラー小道具" },
+      { "value": "10+", "label": "出力フォーマット" }
+    ],
+    "open_btn": "Pixel Studio を開く",
+    "open_character_btn": "Character Studio 2.0 を試す",
+    "no_account_note": "アカウント不要 · IndexedDB 自動保存 + オプションのクラウド同期"
+  },
+  "showcase": {
+    "eyebrow": "公式アートギャラリー",
+    "title": "50点以上の象徴的な原神スプラッシュアートから選択",
+    "subtitle": "お気に入りのアートをクリックすると壁紙ジェネレーターが開き、すぐにカスタムタスク壁紙を作成できます。",
+    "uhd_badge": "4K UHD",
+    "use_artwork_btn": "このアートを使う →",
+    "cards": [
+      {
+        "name": "ナタ：栄華と炎日の途",
+        "region": "ナタ (5.0+)",
+        "desc": "炎の国ナタの鮮やかな火山風景と勇敢な竜の仲間たち。"
+      },
+      {
+        "name": "フォンテーヌ：罪人の円舞曲",
+        "region": "フォンテーヌ (4.2)",
+        "desc": "エピクレシス歌劇場の荘厳な舞台とフリーナ、フォンテーヌの審判。"
+      },
+      {
+        "name": "稲妻：薄桜初綻の時",
+        "region": "稲妻 (2.5)",
+        "desc": "神櫻の花びら、鳴神大社、そして永遠の雷光。"
+      },
+      {
+        "name": "璃月：華やぐ紫苑の庭",
+        "region": "璃月 (2.4)",
+        "desc": "海灯祭の無数の霄灯と花火に彩られた璃月港の夜。"
+      },
+      {
+        "name": "スメール：虚空の鼓動、熾盛の劫火",
+        "region": "スメール (3.2)",
+        "desc": "スラサタンナ聖処とクラクサナリデビの輝く叡智。"
+      },
+      {
+        "name": "モンド：テイワットへようこそ",
+        "region": "モンド (1.0)",
+        "desc": "星拾いの崖、風立ちの地の巨木、そして旅の始まり。"
+      }
+    ]
+  },
+  "presets": {
+    "eyebrow": "ワンクリック テンプレート",
+    "title": "プレイスタイル別のルーティンから始める",
+    "subtitle": "迷ったらまずはプリセットを選択。プレイスタイルに合わせたタスク構成をワンクリックで読み込めます。",
+    "sample_daily": "デイリータスク例：",
+    "weekly_bosses": "週ボス：",
+    "use_template_btn": "このテンプレートを使う →",
+    "items": [
+      {
+        "title": "🎯 ガチ勢デイリー周回プラン",
+        "desc": "毎日の天然樹脂、聖遺物経験値、依頼を無駄なく消化したい旅人向け",
+        "daily": [
+          "デイリー依頼 4件 + キャサリン報酬受取",
+          "聖遺物秘境で濃縮樹脂 160–200 を消費",
+          "探索派遣 5件 & 洞天宝銭を回収",
+          "鍛造で仕上げ用魔鉱 30個を作成"
+        ],
+        "weekly": [
+          "半減週ボス 3回（アルレッキーノ / 呑星の鯨）",
+          "都市評判：討伐懸賞 3件 & リクエスト 3件",
+          "深境螺旋 9〜12層 スター達成チェック"
+        ],
+        "notes": "天賦本の日：火/金（公平の導き）。濃縮樹脂上限：5/5。"
+      },
+      {
+        "title": "⚔️ 週ボス & 天賦素材ハンター",
+        "desc": "天賦レベルアップ、征討領域素材、武器突破素材に集中",
+        "daily": [
+          "デイリー依頼 60 原石",
+          "秘境周回：メインアタッカー用天賦本",
+          "地域の特産品採集（168個目標）"
+        ],
+        "weekly": [
+          "週ボス：「召使い」アルレッキーノ",
+          "週ボス：呑星の鯨",
+          "週ボス：アペプのオアシス守護者",
+          "塵歌壺で毎週刹那樹脂を購入"
+        ],
+        "notes": "目標天賦：9/9/9。水曜・土曜は武器突破秘境を周回。"
+      },
+      {
+        "title": "💎 無課金 原石・ガチャ貯蓄管理",
+        "desc": "天井カウント、毎日の原石収支、イベント、ガチャ貯蓄を見える化",
+        "daily": [
+          "空月祝福の 90 原石を受取",
+          "デイリー依頼 4件完了（60 原石）",
+          "HoYoLAB デイリーログインボーナス",
+          "期間限定イベントタスクを確認"
+        ],
+        "weekly": [
+          "ウィークリー紀行ミッション消化",
+          "参量物質変化器のリセット",
+          "幻想シアター & 深境螺旋のリセット確認"
+        ],
+        "notes": "限定キャラ天井：68/90（確定枠）。貯蓄：14,400 原石（90連分）。"
+      }
+    ]
+  },
+  "how_it_works": {
+    "eyebrow": "2つのスピーディなワークフロー",
+    "title": "両スタジオの 3ステップ使い方",
+    "subtitle": "30秒以内に 4K タスク壁紙を生成、またはブラウザ上でそのままゲーム用ドット絵を制作できます。",
+    "wallpaper_title": "壁紙ジェネレーターの流れ",
+    "pixel_title": "Pixel Studio 3.0 の流れ",
+    "wallpaper_steps": [
+      {
+        "title": "タスクと目標を入力",
+        "desc": "サイドバーにデイリー依頼、週ボス、聖遺物周回予定、樹脂目標を入力します。"
+      },
+      {
+        "title": "背景アートと解像度を選択",
+        "desc": "お気に入りの公式イラストとモニター解像度（1080p〜4K）を選びます。"
+      },
+      {
+        "title": "生成してデスクトップに設定",
+        "desc": "生成ボタンで高解像度 PNG を書き出し、ダウンロードして壁紙に設定します。"
+      }
+    ],
+    "pixel_steps": [
+      {
+        "title": "ワークスペースかシードを選択",
+        "desc": "白紙キャンバス、110体のキャラスターター、60点のライブラリ素材、または11のシード生成器から開始。"
+      },
+      {
+        "title": "編集・リギング・アニメーション",
+        "desc": "レイヤーやパレットを編集し、キャラ体型・衣装や 2ボーン IK ポーズ、47ブロブ自動タイルを調整。"
+      },
+      {
+        "title": "ゲームや壁紙としてエクスポート",
+        "desc": "鮮明な PNG、スプライトシート、GIF/APNG/WebP 動画、Godot/Unity JSON、4K ドット絵壁紙として出力。"
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "よくある質問",
+    "title": "知りたいことをすべて解決",
+    "subtitle": "4K 原神タスク壁紙ジェネレーターと Pixel Studio 3.0 に関するご質問への回答です。",
+    "items": [
+      {
+        "question": "GenshinWallCraft は本当に無料ですか？",
+        "answer": "はい。壁紙ジェネレーターも Pixel Studio 3.0 も 100% 無料・オープンソースで、サブスクリプションや課金制限は一切ありません。"
+      },
+      {
+        "question": "アカウント登録や原神の UID 入力は必要ですか？",
+        "answer": "いいえ！原神の UID や HoYoverse のパスワードを求めることは一切ありません。ゲストモードですぐに壁紙やドット絵を作成でき、任意の無料アカウントはタスクや作品のクラウド同期のみに使用されます。"
+      },
+      {
+        "question": "Pixel Studio 3.0 と Character Design Studio 2.0 とは？",
+        "answer": "Pixel Studio 3.0 は 11のワークスペース（描画・背景・小道具・キャラクター・アニメ・タイルマップ・ノードグラフ・VFX・UI・ライブラリ・アセットパック）を内蔵したプロシージャルドット絵エディタです。Character Design Studio 2.0 では 44アーキタイプ、110スターター、1:2〜1:8 頭身比、正面/側面/背面ビュー、遺伝的交配、ローカル参照画像抽出が利用できます。"
+      },
+      {
+        "question": "Pixel Studio はどのエクスポート形式に対応していますか？",
+        "answer": "1×〜8× の PNG、JSON 付きパック/ストリップスプライトシート、GIF・APNG・ロスレス WebP アニメーション、ガター付きオートタイルアトラス、パララックスレイヤー ZIP、.pixel.json、Godot/Unity メタデータ、さらに 1080p/QHD/4K 壁紙サイズに対応しています。"
+      },
+      {
+        "question": "タスク壁紙はどの解像度に対応していますか？",
+        "answer": "3840×2160 (4K UHD)、2560×1440 (2K QHD)、1920×1080 (Full HD)、1366×768 (ノートPC)、1280×720 (HD) に対応し、高精細なフォントスケーリングで描画されます。"
+      },
+      {
+        "question": "ダウンロードした画像を壁紙に設定する方法は？",
+        "answer": "Windows：PNG を右クリックし「デスクトップの背景として設定」を選択。macOS：右クリックして「デスクトップピクチャを設定」を選択。Linux：ファイルマネージャまたはデスクトップ設定から適用できます。"
+      },
+      {
+        "question": "タスクや週ボス、メモの内容は自由にカスタマイズできますか？",
+        "answer": "もちろんです。デイリー依頼、週ボス、聖遺物周回予定、天賦本やガチャ天井カウンターなどの自由メモを自在に追加・編集・完了チェック・削除できます。"
+      },
+      {
+        "question": "Pixel Studio はオフライン動作や自動保存に対応していますか？",
+        "answer": "はい。編集の 400 ms 後にブラウザの IndexedDB へローカル自動保存されます。ログイン中はリビジョン競合保護付きの暗号化クラウド同期も自動で行われます。"
+      }
+    ]
+  },
+  "cta": {
+    "badge": "無料 · 高速 · デュアルクリエイティブスイート",
+    "title": "デスクトップの整理とドット絵制作を今すぐ始めよう",
+    "subtitle": "自分だけの 4K 原神タスク壁紙を作成するか、Pixel Studio 3.0 を開いてドット絵キャラやアニメーションを制作しましょう。",
+    "primary_btn": "壁紙ジェネレーターを開く →",
+    "secondary_btn": "Pixel Studio 3.0 を開く →"
+  },
+  "footer": {
+    "desc": "旅人とクリエイターのための無料 4K 原神デイリータスク壁紙メーカー & プロシージャル Pixel Studio 3.0。",
+    "copyright": "© {year} GenshinWallCraft. オープンソースのファンメイド生産性＆クリエイティブスイート。",
+    "quick_nav": "クイックナビゲーション",
+    "creative_studios": "クリエイティブスタジオ",
+    "languages_title": "言語",
+    "legal_policies": "規約・ポリシー",
+    "open_generator": "✦ 壁紙ジェネレーターを開く",
+    "open_pixel": "✦ Pixel Studio 3.0 を開く",
+    "sign_in_register": "✦ ログイン / 新規登録",
+    "resolutions_note": "解像度：4K, 2K, 1080p · 出力：PNG, GIF, APNG, WebP",
+    "privacy": "プライバシーポリシー",
+    "terms": "利用規約",
+    "free_open_source": "100% 無料 & オープンソース",
+    "no_hoyoverse_login": "HoYoverse パスワード・UID 不要",
+    "disclaimer_prefix": "免責事項：GenshinWallGen は非公式のファンメイドプロジェクトであり、Cognosphere / miHoYo とは一切関係ありません。すべての原神アセットおよび商標は各権利者に帰属します。本プロジェクトは教育目的で",
+    "disclaimer_suffix": "の下で公開されています。"
   },
   "header": {
     "logo": "GenshinWallCraft",
-    "return_to_landing": "ランディングページに戻る",
-    "logged_in": "ログイン済み",
+    "home": "ホーム",
+    "pixel_studio": "▦ Pixel Studio",
+    "return_to_landing": "トップページへ戻る",
+    "logged_in": "✓ ログイン済み",
+    "logout": "ログアウト",
     "login_register": "ログイン / 登録",
     "save": "保存",
     "generate": "生成"
   },
+  "sidebar": {
+    "daily_tasks": "デイリータスク",
+    "weekly_tasks": "ウィークリータスク",
+    "download_wallpaper": "壁紙をダウンロード"
+  },
   "auth_modal": {
+    "dialog_label": "アカウントログイン",
+    "close_label": "アカウントダイアログを閉じる",
     "login": "ログイン",
-    "register": "登録",
+    "register": "新規登録",
     "username": "ユーザー名",
     "password": "パスワード",
-    "logged_in_successfully": "ログインに成功しました",
-    "authentication_failed": "認証に失敗",
+    "processing": "処理中...",
+    "logged_in_successfully": "ログインしました",
+    "registered_successfully": "登録が完了しました",
+    "authentication_failed": "認証に失敗しました",
     "network_error": "ネットワークエラー",
-    "dont_have_account": "アカウントをお持ちではありませんか？ 登録",
-    "already_have_account": "アカウントをお持ちですか？ ログイン"
+    "dont_have_account": "アカウントをお持ちでないですか？ 新規登録",
+    "already_have_account": "すでにアカウントをお持ちですか？ ログイン"
   },
   "legal": {
+    "home": "ホーム",
+    "return_home": "ホームへ戻る",
+    "pixel_studio": "▦ Pixel Studio",
+    "launch_generator": "ジェネレーターを開く",
     "privacy_policy": "プライバシーポリシー",
     "terms_of_service": "利用規約",
-    "legal_trust_center": "法律と信頼センター",
-    "effective_date": "効力発生日: 2026年9月18日 · バージョン 1.2",
-    "overview_commitment": "概要とプレイヤー プライバシーへのコミットメント",
-    "account_safety": "アカウント安全性絶対保証",
-    "self_hosted": "完全にセルフホストされた プラットフォーム",
-    "info_collect": "収集する情報",
-    "how_use_data": "データの使用方法",
-    "no_commercialization": "商用化なし",
-    "storage_cookies_security": "ストレージ、クッキーとセキュリティ",
-    "intellectual_property": "知的財産とファンプロジェクト",
-    "your_rights": "あなたの権利とデータ削除",
-    "privacy_contact": "プライバシー問い合わせ"
+    "legal_trust_center": "リーガル & トラストセンター",
+    "privacy_subtitle": "HoYoverse パスワード不要・UID 不要・ローカル優先設計によるプライバシー保護の方針をご確認ください。",
+    "terms_subtitle": "GenshinWallCraft および関連クリエイティブツールの利用規約とフェアユース指針です。",
+    "effective_date": "発効日：2026年9月18日 · バージョン 1.2",
+    "overview_commitment": "1. 概要とプレイヤープライバシーへの取り組み",
+    "account_safety": "アカウント安全性の絶対保証：",
+    "self_hosted": "完全セルフホストプラットフォーム：",
+    "info_collect": "2. 収集する情報",
+    "how_use_data": "3. データの利用目的",
+    "no_commercialization": "非商用方針：",
+    "storage_cookies_security": "4. ストレージ・Cookie・セキュリティ",
+    "intellectual_property": "5. 知的財産権とファンプロジェクトに関する免責",
+    "your_rights": "6. お客様の権利とデータ削除",
+    "privacy_contact": "7. プライバシーに関するお問い合わせ",
+    "footer_title": "GenshinWallCraft リーガルセンター",
+    "back_home": "ホームへ戻る"
   },
   "settings": {
     "settings": "設定",
-    "background": "背景",
+    "background": "背景アート",
+    "random_option": "🎲 ランダム",
     "resolution": "解像度",
     "resolution_1920x1080": "1920×1080 FHD",
     "resolution_2560x1440": "2560×1440 QHD",
     "resolution_3840x2160": "3840×2160 4K",
     "resolution_1280x720": "1280×720 HD",
-    "resolution_1366x768": "1366×768 ラップトップ"
+    "resolution_1366x768": "1366×768 ノートPC"
   },
   "task": {
-    "add_task": "タスクを追加..."
+    "add_task": "タスクを追加…"
   },
   "preview": {
     "preview": "プレビュー",
-    "click_generate": "Generate をクリックして壁紙を作成"
+    "alt": "生成された壁紙",
+    "click_prefix": "",
+    "click_action": "生成",
+    "click_suffix": "をクリックして壁紙を作成してください",
+    "click_generate": "「生成」をクリックして壁紙を作成してください"
   },
   "notes": {
-    "notes_title": "ノート / 思い出",
-    "placeholder": " reminder またはノートを追加..."
+    "notes_title": "メモ / リマインダー",
+    "placeholder": "リマインダーやメモを追加…"
+  },
+  "status": {
+    "ready": "準備完了",
+    "generating": "壁紙を生成中…",
+    "generated_at": "最終生成：{time}",
+    "generated_in": "{elapsed} 秒で壁紙を生成しました",
+    "generation_error": "生成エラー",
+    "saved": "保存しました ✓",
+    "save_failed": "保存に失敗しました",
+    "cannot_generate_save_failed": "生成できません：保存に失敗しました",
+    "network_error_saving": "保存中にネットワークエラーが発生しました",
+    "network_error": "ネットワークエラー：{message}",
+    "logged_in": "ログインしました",
+    "logged_out": "ログアウトしました",
+    "download_started": "ダウンロードを開始しました",
+    "download_failed": "ダウンロード失敗：{message}",
+    "applied_template": "テンプレート「{title}」を適用しました！",
+    "opening_pixel_studio": "Pixel Studio を開いています…"
   }
 }

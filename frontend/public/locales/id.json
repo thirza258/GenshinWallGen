@@ -1,119 +1,519 @@
 {
+  "seo": {
+    "title": "GenshinWallCraft - Generator Wallpaper Tugas Genshin 4K & Pixel Studio 3.0",
+    "description": "Buat wallpaper desktop Genshin Impact 4K kustom dengan komisi harian, bos mingguan, pengingat resin, dan catatan — serta buat pixel art prosedural, 110+ karakter anime, animasi rig, dan tilemap di Pixel Studio 3.0. Gratis tanpa login!",
+    "keywords": "generator wallpaper genshin impact, wallpaper tugas harian genshin, pelacak bos mingguan genshin, pixel art studio, pembuat karakter anime prosedural, animator sprite sheet, editor autotile tilemap, wallpaper genshin 4k",
+    "og_title": "GenshinWallCraft - Generator Wallpaper 4K & Pixel Studio 3.0",
+    "og_description": "Ubah komisi harian dan target bos Genshin Impact menjadi wallpaper 4K, atau buat sprite prosedural, karakter anime ber-rig, dan tilemap di Pixel Studio 3.0.",
+    "og_locale": "id_ID",
+    "og_image_alt": "Pratinjau Generator Wallpaper 4K & Pixel Studio GenshinWallCraft",
+    "pixel_title": "Pixel Studio 3.0 - Editor Pixel Art, Karakter & Animasi Sprite Gratis | GenshinWallCraft",
+    "pixel_description": "Editor pixel art prosedural gratis dengan 11 workspace, Character Design Studio 2.0 (44 arketipe, 110 starter), rig IK 2-tulang, peta autotile, node graph, dan ekspor GIF/APNG/WebP/Godot/Unity.",
+    "generator_title": "Generator Wallpaper Tugas Genshin 4K | GenshinWallCraft",
+    "generator_description": "Sesuaikan komisi harian, bos trounce mingguan, dan catatan Anda di atas 50+ karya seni resmi Genshin Impact 4K lalu unduh seketika.",
+    "privacy_title": "Kebijakan Privasi | GenshinWallCraft",
+    "privacy_description": "Pelajari cara GenshinWallCraft melindungi privasi Anda dengan mode tamu offline-first, tanpa login HoYoverse atau UID, dan sinkronisasi opsional.",
+    "terms_title": "Syarat dan Ketentuan | GenshinWallCraft",
+    "terms_description": "Aturan penggunaan wajar dan disclaimer proyek penggemar untuk GenshinWallCraft Wallpaper Generator dan Pixel Studio.",
+    "webapp_desc": "Aplikasi web gratis yang menggabungkan generator wallpaper desktop 4K Genshin Impact dengan Pixel Studio 3.0, studio pixel art prosedural, rigging karakter, animasi, dan tilemap.",
+    "website_desc": "Generator Wallpaper Tugas Harian Genshin Impact & Pixel Studio 3.0"
+  },
+  "brand": {
+    "subtitle": "Wallpaper & Pixel Studio"
+  },
   "nav": {
     "pixel_studio": "Pixel Studio",
     "features": "Fitur",
-    "wallpapers": "Latar Belakang",
+    "wallpapers": "Wallpaper",
     "presets": "Preset",
     "how_it_works": "Cara Kerja",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "language": "Bahasa"
   },
   "get_started": "Mulai",
+  "auth": {
+    "sign_in": "Masuk",
+    "logged_in": "✓ Sudah Masuk",
+    "logout": "Keluar"
+  },
+  "hero": {
+    "badge": "Paket Kreatif 2-in-1 · Generator Wallpaper 4K + Pixel Studio 3.0"
+  },
   "headline": {
-    "turn_your_daily_routine": "Balikan Rutinitas Harianmu Menjadi",
-    "aesthetic_4k_wallpapers": "Aesthetic 4K Wallpaper"
+    "turn_your_daily_routine": "Wallpaper Tugas 4K &",
+    "aesthetic_4k_wallpapers": "Pixel Studio Prosedural"
   },
   "subheading": {
-    "overlay_daily_commissions": "Tumpang sided dengan komisi harian, drop bos Minggu, hering resin, dan catatan farming langsung ke seni resmi Genshin tinggi resolusi.",
-    "stay_organized": "Tetap terorganisir, simpan impian banner, dan tingkatkan setup desktopmu."
+    "overlay_daily_commissions": "Tempelkan komisi harian, drop bos mingguan, pengingat resin, dan catatan farming ke 50+ karya seni resmi Genshin 4K — atau buat sprite berlapis, 110+ karakter anime, animasi rig, dan peta autotile di Pixel Studio 3.0.",
+    "stay_organized": "Gratis, mode tamu instan, dan tidak perlu login akun HoYoverse."
   },
   "wallpaper_info_tag": "✦ {region}: {title}",
   "btn": {
-    "launch_generator_free": "Luncurkan Generator Gratis",
+    "launch_generator_free": "Buka Generator Wallpaper",
     "explore_wallpapers": "Jelajahi Wallpaper",
-    "create_pixel_art": "Buat Pixel Art →"
+    "create_pixel_art": "Buka Pixel Studio 3.0 →"
   },
   "trust": {
     "100_free_forever": "100% Gratis Selamanya",
-    "50_official_4k_artworks": "50+ Seni Resmi 4K",
-    "instant_anonymous": "Mode Anonimat Instan",
+    "50_official_4k_artworks": "50+ Karya Resmi 4K",
+    "pixel_workspaces": "11 Workspace Pixel Art",
+    "instant_anonymous": "Mode Tamu Instan",
     "multi_monitor": "Siap Multi-Monitor"
   },
-  "interactive_live_simulator": "Simulasi Langsung Interaktif",
+  "interactive_live_simulator": "Simulator Langsung Interaktif",
   "theme_switcher": "Pengganti Tema",
   "play_pause": {
-    "pause": "Jeda Slideshow",
-    "play": "Mainkan Slideshow"
+    "pause": "Jeda",
+    "play": "Putar",
+    "pause_title": "Jeda slideshow",
+    "play_title": "Putar slideshow"
   },
-  "theme_selector": "Pilih Tema",
-  "slide_progress": "Progress Slide",
+  "theme_selector": "Pemilih Tema",
+  "slide_progress": "Progres Slide",
   "mockup": {
     "prev_slide": "Slide Sebelumnya",
-    "next_slide": "Slide Selanjutnya"
+    "next_slide": "Slide Berikutnya"
   },
   "daily_tasks": {
-    "title": "HARIAN HARI",
-    "talent_books": "Buku Bakat: Selasa & Jumat (Guide to Equity)",
-    "banner_pity": "Pity Banner: 65/90 (5★ Depannya)"
+    "title": "KOMISI HARIAN",
+    "talent_books": "Buku Talenta: Selasa & Jumat (Guide to Equity)",
+    "banner_pity": "Pity Banner: 65/90 (5★ Berikutnya Dijamin)",
+    "items": [
+      "4 Komisi Harian + Katheryne (+20 Primogem)",
+      "Habiskan 160 Condensed Resin di Domain Artefak",
+      "Klaim 5 Ekspedisi & Mata Uang Teapot",
+      "Tempa 30 Mystic Enhancement Ore & BP Harian"
+    ]
   },
-  "weekly_bosses": "Bos Mingguan (30 Resin)",
+  "weekly_bosses": "BOS MINGGUAN (30 RESIN)",
+  "weekly_items": [
+    "Bos Mingguan: The Knave (Arlecchino)",
+    "Bos Mingguan: All-Devouring Narwhal",
+    "Reputasi: 3 Bounty & 3 Request"
+  ],
   "notes_callout": {
-    "title": "Catatan Pertanian & Tujuan",
-    "subtitle": "✦ Buku Bakat: Selasa & Jumat (Guide to Equity)"
+    "title": "Catatan Farming & Target",
+    "subtitle": "✦ Buku Talenta: Selasa & Jumat (Guide to Equity)",
+    "pity": "✦ Pity Banner: 65/90 (5★ Berikutnya Dijamin)"
   },
   "quick_launch": {
     "random_background": "Latar Acak",
-    "shuffle": "Adu",
-    "edit_studio": "Edit di Studio"
+    "shuffle": "Acak",
+    "edit_studio": "Edit di Studio Wallpaper"
   },
   "features": {
-    "section": "Produktivitas di Tewat",
-    "description": "Semua yang Anda Butuhkan untuk Men-master Checklist Harian Genshin",
+    "section": "Dua Studio Kreatif, Satu Platform",
+    "description": "Produktivitas Genshin 4K Bertemu Pixel Art Prosedural",
+    "subtitle": "Pantau rutinitas harian Teyvat Anda di wallpaper 4K kustom, atau beralih ke Pixel Studio 3.0 untuk merancang sprite, karakter, animasi, hingga wallpaper pixel art.",
     "feature1": {
-      "title": "Checklist Dynamis Tugas & Bos",
-      "desc": "Tambahkan, centang, atau edit komisi harian, hering 200 resin, ekspedisi, dan boss domain Trounce mingguan."
+      "title": "Checklist Tugas & Bos Dinamis",
+      "desc": "Tambah, centang, atau ubah komisi harian, pengingat batas 200 resin, ekspedisi, dan bos domain trounce mingguan."
     },
     "feature2": {
-      "title": "50+ Seni Resmi Tinggi Resolusi",
-      "desc": "Pilih dari menari splashscreen dan launcher art yang megspanning Natlan, Fontaine, Sumeru, Inazuma, Liyue, dan Mondstadt."
+      "title": "50+ Karya Resmi 4K & Font Asli",
+      "desc": "Pilih splashscreen dari Natlan hingga Mondstadt dengan tipografi asli Genshin pada resolusi 720p, 1080p, 2K QHD, hingga 4K UHD."
     },
     "feature3": {
-      "title": "Native 4K & Multi-Resolution",
-      "desc": "Merender wallpaper tajam untuk 3840×2160 (4K UHD), 2560×1440 (2K QHD), 1920×1080 (FHD), dan layar laptop tanpa blur."
+      "title": "Mode Tamu Instan & Sinkronisasi Cloud",
+      "desc": "Buat dan unduh wallpaper langsung tanpa masuk, atau gunakan akun gratis opsional untuk menyinkronkan tugas dan proyek Pixel Studio."
     },
     "feature4": {
-      "title": "Progres Tersimpan & Sync",
-      "desc": "Simpan daftar tugas dan riwayat wallpaper yang dihasilkan di perangkat dengan akun gratis."
+      "title": "11 Workspace Pixel Prosedural",
+      "desc": "Draw, Background, Objects, Characters, Animation, Tilemap, Node Graph, VFX, UI, Library, dan Asset Pack — semuanya deterministik dari seed."
+    },
+    "feature5": {
+      "title": "Character Design Studio 2.0",
+      "desc": "44 arketipe anime, 110 desain starter, rasio anatomi 1:2–1:8, tampilan depan/samping/belakang, pembiakan genetik, dan ekstraksi referensi lokal."
+    },
+    "feature6": {
+      "title": "Animasi Rig & Ekspor Game Engine",
+      "desc": "Pose IK/FK 2-tulang, 15 preset gerakan, GIF/APNG/WebP, autotile extruded, metadata JSON Godot/Unity, dan preset wallpaper 4K."
     }
+  },
+  "pixel_studio": {
+    "badge": "Pixel Studio 3.0 & Character Engine 2.0 · Gratis Termasuk",
+    "title": "Bukan sekadar pembuat wallpaper.",
+    "title_highlight": "Studio pixel art & animasi prosedural lengkap.",
+    "subtitle": "Gambar manual atau mulai dari seed deterministik di 11 workspace yang terhubung. Setiap latar, properti, rig karakter, tilemap, dan lembar VFX hadir sebagai layer, cel frame, dan palet terindeks yang bisa diedit.",
+    "preview_title": "Pixel Studio 3.0",
+    "preview_seed": "seed 7421",
+    "preview_footer_right": "layer · cel · rig · batasan",
+    "tabs": [
+      {
+        "id": "characters",
+        "label": "Character Studio 2.0",
+        "icon": "♧",
+        "badge": "44 Arketipe · 110 Starter",
+        "title": "Studio Desain Karakter Anime Prosedural",
+        "desc": "Bangun karakter anime & RPG orisinal lewat pipeline 7 tahap deterministik: identitas, anatomi (1:2 chibi hingga 1:8 tinggi), wajah & 12 ekspresi, rambut berlapis, pakaian, dan aksesori. Kunci parameter mana saja, acak per bagian, gabungkan varian genetik, periksa laporan kualitas, atau ekstrak ciri lokal dari gambar referensi.",
+        "chips": ["44 Arketipe", "110 Starter", "Rasio 1:2 – 1:8", "Depan / Samping / Belakang", "Pembiakan Genetik", "Ekstraksi Referensi Lokal"],
+        "preview_caption": "char-engine-2.0 · 64×64 · rig siap",
+        "preview_tag": "16/32/48/64/96/128/256 px"
+      },
+      {
+        "id": "environments",
+        "label": "Adegan & Properti",
+        "icon": "▧",
+        "badge": "18 Bioma · 53 Properti",
+        "title": "Dunia Paralaks Multi-Layer & Objek Modular",
+        "desc": "Hasilkan 18 tipe bioma dan 16 adegan paralaks tiga lapis — kastel, hutan sihir, pulau melayang, kafe nyaman, jalan sakura, dan kota cyberpunk — lengkap dengan rasio gulir masing-masing. Lengkapi dengan 53 properti modular dan ekspor langsung ke ukuran wallpaper 1920×1080, QHD, atau 4K.",
+        "chips": ["18 Bioma", "16 Adegan Paralaks", "53 Properti Modular", "3 Layer Gulir", "Preset Wallpaper 4K"],
+        "preview_caption": "forest-clearing · 3 layer paralaks",
+        "preview_tag": "seed deterministik"
+      },
+      {
+        "id": "animation",
+        "label": "Rig & Animasi",
+        "icon": "▶",
+        "badge": "IK 2-Tulang · 15 Preset Gerak",
+        "title": "Rigging Bone Modular & Timeline Sprite Sheet",
+        "desc": "Atur pose rantai tulang induk/anak (hingga 32 tulang) dengan IK 2-tulang dan FK, pixel snap, serta rasterisasi tajam tanpa tepi buram. Pilih interpolasi bertahap (8/12/24 FPS) atau halus 24 FPS, tambah gerak sekunder untuk jubah, rambut, dan sayap, atau terapkan 15 preset seperti idle, walk, run, attack, cast, dan emote.",
+        "chips": ["Hingga 32 Tulang", "IK / FK 2-Tulang", "15 Preset & Emote", "Onion Skinning", "Gerak Sekunder"],
+        "preview_caption": "walk-cycle · 8 frame · 12 FPS",
+        "preview_tag": "pixel snap presisi"
+      },
+      {
+        "id": "tilemaps",
+        "label": "Tilemap & Node Graph",
+        "icon": "▩",
+        "badge": "Autotile · WFC · Node Graph",
+        "title": "Autotiling Cerdas, Peta Prosedural & Pipeline Node",
+        "desc": "Lukis di 12 tema medan dengan aturan autotile 16 kardinal, 47 blob, atau 16 Wang beserta Wrap X/Y dan inspeksi sambungan 9-slice. Bangun dungeon terhubung dengan Wave Function Collapse (WFC), Cellular Automata, atau BSP — atau rangkai generator kustom di workspace Node Graph bertipe.",
+        "chips": ["Aturan 16 / 47 / Wang", "WFC · BSP · Cellular", "Wrap X/Y + 9-Slice", "Grid Kolisi", "Node Graph Bertipe"],
+        "preview_caption": "dungeon-bsp · autotile 47-blob",
+        "preview_tag": "ekstrusi gutter 1–8 px"
+      },
+      {
+        "id": "exports",
+        "label": "Layer & Ekspor",
+        "icon": "▣",
+        "badge": "Palet Terindeks · JSON Engine",
+        "title": "16 Layer, Asset Pack & Ekspor Multi-Format Siap Game",
+        "desc": "Bekerja dengan hingga 16 layer, 5 mode blend, alpha clipping, dan palet terindeks 256 warna (Storybook 32, PICO-8, GameBoy, NES 54, impor .hex/.gpl/.pal). Buat Asset Pack seragam dan ekspor 1×–8× ke PNG, sprite sheet packed/strip, GIF, APNG, WebP lossless, atlas tile extruded, tumpukan paralaks, .pixel.json, dan JSON Godot/Unity.",
+        "chips": ["16 Layer · 5 Blend", "GIF / APNG / WebP", "Sprite Sheet Packed", "Atlas Extruded", "JSON Godot & Unity"],
+        "preview_caption": "asset-pack · atlas + metadata.zip",
+        "preview_tag": "IndexedDB + Sinkronisasi Cloud"
+      }
+    ],
+    "features": [
+      {
+        "icon": "✦",
+        "title": "Generator prosedural berbasis seed",
+        "body": "Buat 18 bioma lingkungan, 53 properti modular, 44 arketipe karakter, VFX, dan elemen UI. Setiap hasil 100% dapat direproduksi dari seed."
+      },
+      {
+        "icon": "✎",
+        "title": "Layer, cel, dan palet asli",
+        "body": "Karya yang dihasilkan hadir sebagai proyek yang dapat diedit hingga 16 layer, 64 frame, palet terindeks (.hex/.gpl/.pal), rig, dan batasan — bukan gambar datar."
+      },
+      {
+        "icon": "▶",
+        "title": "Rig, animasi, dan sprite sheet",
+        "body": "Atur pose dengan IK 2-tulang, buat animasi keyframe dengan gerak sekunder, lalu ekspor ke GIF, APNG, WebP, atau sprite sheet bermetadata."
+      },
+      {
+        "icon": "▩",
+        "title": "Tilemap, node graph & wallpaper 4K",
+        "body": "Hasilkan autotile 16/47/Wang dan peta WFC/BSP, rangkai Node Graph, atau ekspor adegan langsung ke ukuran wallpaper 1080p, QHD, dan 4K."
+      }
+    ],
+    "workspaces_title": "11 Workspace Terhubung dalam Satu Studio",
+    "workspaces_subtitle": "Berpindah bebas antara menggambar piksel manual, generasi prosedural, rigging, tilemap, dan penyusunan paket aset dalam satu proyek.",
+    "workspaces": [
+      { "name": "Draw", "icon": "✎", "desc": "Kanvas 16 layer hingga 512×512, kuas dither/pola, cermin & Wrap X/Y." },
+      { "name": "Background", "icon": "▧", "desc": "18 bioma & lanskap paralaks 3 layer dengan preset wallpaper 4K." },
+      { "name": "Objects", "icon": "▦", "desc": "53 properti modular dengan kontrol siluet, material & batasan." },
+      { "name": "Characters", "icon": "♧", "desc": "Character Engine 2.0: 44 arketipe, 110 starter, tampak depan/samping/belakang." },
+      { "name": "Animation", "icon": "▶", "desc": "Hierarki 32 tulang, IK 2-tulang, onion skinning & 15 preset gerakan." },
+      { "name": "Tilemap", "icon": "▩", "desc": "12 tema medan, autotile 16/47/Wang, peta WFC/BSP/cellular & kolisi." },
+      { "name": "Node Graph", "icon": "⌘", "desc": "Editor pipeline visual bertipe dengan cache node deterministik." },
+      { "name": "VFX", "icon": "✦", "desc": "Animasi sprite partikel, tebasan, aura sihir, dan efek benturan prosedural." },
+      { "name": "UI", "icon": "▭", "desc": "Panel game 9-slice, bar HP, tombol, dan komponen HUD RPG." },
+      { "name": "Library", "icon": "▤", "desc": "60+ karakter, adegan & properti bawaan yang dapat dicari dan ditempel." },
+      { "name": "Asset Pack", "icon": "▣", "desc": "Buat paket multi-aset seragam dengan palet, skala, dan gaya yang sama." }
+    ],
+    "exports_title": "Ekspor Bawaan & Penyimpanan",
+    "exports_list": [
+      "PNG (1×–8×)",
+      "Packed Sprite Sheet + JSON",
+      "Strip Horizontal + JSON",
+      "GIF Animasi",
+      "APNG Animasi",
+      "WebP Lossless",
+      "Atlas Autotile Extruded",
+      "ZIP Tumpukan Paralaks",
+      "File .pixel.json Portabel",
+      "Metadata Godot & Unity",
+      "Wallpaper 4K / QHD / FHD"
+    ],
+    "stats": [
+      { "value": "11", "label": "workspace" },
+      { "value": "44", "label": "arketipe karakter" },
+      { "value": "110", "label": "karakter starter" },
+      { "value": "18", "label": "bioma lingkungan" },
+      { "value": "53", "label": "properti modular" },
+      { "value": "10+", "label": "format ekspor" }
+    ],
+    "open_btn": "Buka Pixel Studio",
+    "open_character_btn": "Coba Character Studio 2.0",
+    "no_account_note": "Tanpa akun · Simpan otomatis IndexedDB lokal + sinkronisasi cloud opsional"
+  },
+  "showcase": {
+    "eyebrow": "Galeri Karya Resmi",
+    "title": "Pilih dari 50+ Splashscreen Ikonik Genshin",
+    "subtitle": "Klik karya mana saja di bawah ini untuk langsung membukanya di Generator Wallpaper dan membuat wallpaper tugas kustom Anda.",
+    "uhd_badge": "4K UHD",
+    "use_artwork_btn": "Gunakan Karya Ini →",
+    "cards": [
+      {
+        "name": "Natlan: Saurian Champions",
+        "region": "Natlan (5.0+)",
+        "desc": "Lanskap vulkanik yang membara dan rekan Saurian pemberani dari Bangsa Pyro."
+      },
+      {
+        "name": "Fontaine: Masquerade of the Guilty",
+        "region": "Fontaine (4.2)",
+        "desc": "Kemegahan Opera Epiclese menampilkan Furina dan pengadilan Fontaine."
+      },
+      {
+        "name": "Inazuma: When the Sakura Bloom",
+        "region": "Inazuma (2.5)",
+        "desc": "Bunga Sakura Suci, Kuil Narukami, dan petir abadi."
+      },
+      {
+        "name": "Liyue: Fleeting Colors in Flight",
+        "region": "Liyue (2.4)",
+        "desc": "Pelabuhan Liyue yang diterangi ribuan lentera Lantern Rite dan kembang api."
+      },
+      {
+        "name": "Sumeru: Akasha Pulses & Kalpa Flame",
+        "region": "Sumeru (3.2)",
+        "desc": "Sanctuary of Surasthana dan kebijaksanaan bercahaya Lord Kusanali."
+      },
+      {
+        "name": "Mondstadt: Welcome to Teyvat",
+        "region": "Mondstadt (1.0)",
+        "desc": "Tebing ikonik Starsnatch, pohon Windrise, dan awal perjalanan Anda."
+      }
+    ]
+  },
+  "presets": {
+    "eyebrow": "Template 1-Klik",
+    "title": "Pilih Template Rutinitas untuk Memulai",
+    "subtitle": "Bingung mulai dari mana? Pilih salah satu susunan tugas siap pakai yang dirancang untuk berbagai gaya bermain Traveler.",
+    "sample_daily": "Contoh Tugas Harian:",
+    "weekly_bosses": "Bos Mingguan:",
+    "use_template_btn": "Gunakan Template Ini →",
+    "items": [
+      {
+        "title": "🎯 Petani Harian Hardcore",
+        "desc": "Untuk Traveler yang memaksimalkan resin harian, exp artefak, dan komisi",
+        "daily": [
+          "4 Komisi Harian + Hadiah Katheryne",
+          "Habiskan 160-200 Condensed Resin untuk Artefak",
+          "Klaim 5 Ekspedisi & Mata Uang Teapot",
+          "Tempa 30 Mystic Enhancement Ore di Pandai Besi"
+        ],
+        "weekly": [
+          "3 Bos Mingguan Diskon (Arlecchino / Narwhal)",
+          "Reputasi: 3 Bounty & 3 Request",
+          "Cek Bintang Spiral Abyss Lantai 9-12"
+        ],
+        "notes": "Hari Buku Talenta: Sel/Jum (Guide to Equity). Kapasitas Condensed Resin: 5/5."
+      },
+      {
+        "title": "⚔️ Pemburu Bos Mingguan & Talenta",
+        "desc": "Fokus pada kenaikan talenta, domain trounce mingguan, dan material senjata",
+        "daily": [
+          "Komisi Harian 60 Primogem",
+          "Domain: Buku Talenta untuk DPS utama",
+          "Kumpulkan Spesialisasi Lokal (168 material)"
+        ],
+        "weekly": [
+          "Bos Trounce: The Knave (Arlecchino)",
+          "Bos Trounce: All-Devouring Narwhal",
+          "Bos Trounce: Guardian of Apep's Oasis",
+          "Beli Transient Resin Mingguan di Teapot"
+        ],
+        "notes": "Target Talenta: 9/9/9. Farm domain senjata setiap Rabu & Sabtu."
+      },
+      {
+        "title": "💎 Penabung Primogem & Banner F2P",
+        "desc": "Pantau hitungan pity, primogem harian, event, dan tabungan banner",
+        "daily": [
+          "Klaim 90 Primogem Welkin Moon",
+          "Selesaikan 4 Komisi Harian (60 Primo)",
+          "Check-In Harian Web HoYoLAB",
+          "Cek Tugas Event Versi Terbatas"
+        ],
+        "weekly": [
+          "Selesaikan Misi Battle Pass Mingguan",
+          "Reset Parametric Transformer",
+          "Reset Imaginarium Theater & Spiral Abyss"
+        ],
+        "notes": "Pity Banner Karakter: 68/90 (Dijamin). Tabungan: 14.400 Primo (90 Fate)."
+      }
+    ]
+  },
+  "how_it_works": {
+    "eyebrow": "Dua Alur Kerja Cepat",
+    "title": "Cara Kerja Kedua Studio dalam 3 Langkah",
+    "subtitle": "Buat wallpaper tugas 4K dalam kurang dari 30 detik, atau rancang pixel art siap game langsung di browser Anda.",
+    "wallpaper_title": "Alur Generator Wallpaper",
+    "pixel_title": "Alur Pixel Studio 3.0",
+    "wallpaper_steps": [
+      {
+        "title": "Masukkan Tugas & Target",
+        "desc": "Tambahkan komisi harian, bos trounce mingguan, jadwal farming artefak, dan target resin Anda di sidebar."
+      },
+      {
+        "title": "Pilih Karya & Ukuran",
+        "desc": "Pilih splashscreen karakter atau karya peluncur favorit Anda lalu atur resolusi monitor (1080p hingga 4K)."
+      },
+      {
+        "title": "Buat & Pasang Wallpaper",
+        "desc": "Klik Generate untuk menghasilkan file PNG beresolusi tinggi, unduh, dan jadikan latar belakang desktop Anda."
+      }
+    ],
+    "pixel_steps": [
+      {
+        "title": "Pilih Workspace atau Seed",
+        "desc": "Mulai dari kanvas kosong, 110 starter karakter, 60 aset pustaka, atau generator berbasis seed di 11 workspace."
+      },
+      {
+        "title": "Sesuaikan, Rig & Animasikan",
+        "desc": "Edit tiap layer dan palet terindeks, atur anatomi/pakaian karakter, pose rig IK 2-tulang, atau lukis autotile 47-blob."
+      },
+      {
+        "title": "Ekspor untuk Game atau Desktop",
+        "desc": "Unduh PNG tajam, sprite sheet packed, GIF/APNG/WebP animasi, JSON Godot/Unity, atau wallpaper pixel art 4K."
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "Pertanyaan Umum",
+    "title": "Semua yang Perlu Anda Ketahui",
+    "subtitle": "Jawaban seputar Generator Wallpaper Tugas Genshin 4K dan Pixel Studio 3.0.",
+    "items": [
+      {
+        "question": "Apakah GenshinWallCraft gratis digunakan?",
+        "answer": "Ya, GenshinWallCraft (baik Generator Wallpaper maupun Pixel Studio 3.0) 100% gratis dan open-source. Anda dapat membuat wallpaper resolusi tinggi dan aset piksel tanpa batas tanpa langganan."
+      },
+      {
+        "question": "Apakah saya perlu membuat akun atau memasukkan UID Genshin?",
+        "answer": "Tidak! Kami tidak pernah meminta UID Genshin, kata sandi HoYoverse, atau kredensial apa pun. Mode tamu memungkinkan Anda membuat wallpaper dan pixel art secara instan. Akun gratis opsional hanya digunakan untuk menyinkronkan daftar tugas dan proyek Pixel Studio antar perangkat."
+      },
+      {
+        "question": "Apa itu Pixel Studio 3.0 & Character Design Studio 2.0?",
+        "answer": "Pixel Studio 3.0 adalah editor pixel art prosedural lengkap di dalam GenshinWallCraft dengan 11 workspace (Draw, Background, Objects, Characters, Animation, Tilemap, Node Graph, VFX, UI, Library, Asset Pack). Character Design Studio 2.0 menghadirkan 44 arketipe anime, 110 karakter starter, rasio anatomi 1:2–1:8, tampak depan/samping/belakang, pembiakan genetik, dan ekstraksi referensi lokal."
+      },
+      {
+        "question": "Format ekspor apa saja yang didukung Pixel Studio?",
+        "answer": "Pixel Studio mengekspor PNG skala 1×–8×, sprite sheet packed dan horizontal dengan metadata JSON, GIF, APNG, dan WebP lossless animasi, atlas autotile extruded (gutter 1–8 px), tumpukan layer paralaks, file .pixel.json portabel, metadata Godot/Unity, serta ukuran wallpaper 1080p/QHD/4K."
+      },
+      {
+        "question": "Resolusi layar apa saja yang didukung untuk wallpaper tugas?",
+        "answer": "Kami mendukung 3840×2160 (4K UHD), 2560×1440 (2K QHD), 1920×1080 (Full HD), 1366×768 (Laptop), dan 1280×720 (HD). Setiap wallpaper dirender dengan skala font yang tajam."
+      },
+      {
+        "question": "Bagaimana cara memasang gambar yang diunduh sebagai wallpaper desktop?",
+        "answer": "Di Windows: Klik kanan file PNG yang diunduh lalu pilih 'Set as desktop background'. Di macOS: Klik kanan gambar dan pilih 'Set Desktop Picture'. Di Linux: Klik kanan wallpaper di pengelola file atau atur lewat pengaturan desktop Anda."
+      },
+      {
+        "question": "Bisakah saya menyesuaikan tugas, bos mingguan, dan catatan?",
+        "answer": "Tentu saja. Anda dapat menambah, mengedit, mencentang, atau menghapus komisi harian, bos trounce mingguan, jadwal farming artefak, dan catatan bebas seperti hari buku talenta atau hitungan pity."
+      },
+      {
+        "question": "Apakah Pixel Studio bekerja offline dan menyimpan otomatis?",
+        "answer": "Ya. Penyimpanan otomatis lokal menyimpan proyek Pixel Studio di IndexedDB browser Anda 400 md setelah setiap edit. Jika Anda masuk, snapshot cloud terenkripsi juga tersinkronisasi otomatis dengan perlindungan konflik revisi."
+      }
+    ]
+  },
+  "cta": {
+    "badge": "Gratis · Cepat · Paket Kreatif Ganda",
+    "title": "Siap Tingkatkan Desktop & Buat Pixel Art Anda?",
+    "subtitle": "Buat wallpaper tugas Genshin 4K kustom Anda atau buka Pixel Studio 3.0 untuk merancang sprite animasi, karakter anime, dan tilemap.",
+    "primary_btn": "Buka Generator Wallpaper →",
+    "secondary_btn": "Buka Pixel Studio 3.0 →"
+  },
+  "footer": {
+    "desc": "Pengatur wallpaper tugas harian Genshin Impact 4K gratis dan Pixel Studio 3.0 prosedural untuk kreator dan Traveler.",
+    "copyright": "© {year} GenshinWallCraft. Paket produktivitas & kreatif open-source buatan penggemar.",
+    "quick_nav": "Navigasi Cepat",
+    "creative_studios": "Studio Kreatif",
+    "languages_title": "Bahasa",
+    "legal_policies": "Hukum & Kebijakan",
+    "open_generator": "✦ Buka Generator Wallpaper",
+    "open_pixel": "✦ Buka Pixel Studio 3.0",
+    "sign_in_register": "✦ Masuk / Daftar",
+    "resolutions_note": "Resolusi: 4K, 2K, 1080p · Ekspor: PNG, GIF, APNG, WebP",
+    "privacy": "Kebijakan Privasi",
+    "terms": "Syarat dan Ketentuan",
+    "free_open_source": "100% Gratis & Open-Source",
+    "no_hoyoverse_login": "Tanpa Kata Sandi HoYoverse atau UID",
+    "disclaimer_prefix": "Disclaimer: GenshinWallGen adalah proyek buatan penggemar tidak resmi dan tidak berafiliasi dengan atau didukung oleh Cognosphere / miHoYo. Semua aset dan merek dagang Genshin Impact adalah milik masing-masing pemiliknya. Proyek ini berada di bawah",
+    "disclaimer_suffix": "untuk tujuan edukasi."
   },
   "header": {
     "logo": "GenshinWallCraft",
-    "return_to_landing": "Kembali ke Landing",
-    "logged_in": "Sudah Login",
-    "login_register": "Login / Daftar",
+    "home": "Beranda",
+    "pixel_studio": "▦ Pixel Studio",
+    "return_to_landing": "Kembali ke Beranda",
+    "logged_in": "✓ Sudah Masuk",
+    "logout": "Keluar",
+    "login_register": "Masuk / Daftar",
     "save": "Simpan",
-    "generate": "Generate"
+    "generate": "Buat Wallpaper"
+  },
+  "sidebar": {
+    "daily_tasks": "Tugas Harian",
+    "weekly_tasks": "Tugas Mingguan",
+    "download_wallpaper": "Unduh Wallpaper"
   },
   "auth_modal": {
-    "login": "Login",
+    "dialog_label": "Masuk akun",
+    "close_label": "Tutup dialog akun",
+    "login": "Masuk",
     "register": "Daftar",
-    "username": "Username",
+    "username": "Nama Pengguna",
     "password": "Kata Sandi",
-    "logged_in_successfully": "Berhasil Login",
-    "authentication_failed": "Gagal Autentikasi",
-    "network_error": "Error Jaringan",
+    "processing": "Memproses...",
+    "logged_in_successfully": "Berhasil masuk",
+    "registered_successfully": "Berhasil mendaftar",
+    "authentication_failed": "Autentikasi gagal",
+    "network_error": "Kesalahan jaringan",
     "dont_have_account": "Belum punya akun? Daftar",
-    "already_have_account": "Sudah punya akun? Login"
+    "already_have_account": "Sudah punya akun? Masuk"
   },
   "legal": {
+    "home": "Beranda",
+    "return_home": "Kembali ke Beranda",
+    "pixel_studio": "▦ Pixel Studio",
+    "launch_generator": "Buka Generator",
     "privacy_policy": "Kebijakan Privasi",
     "terms_of_service": "Syarat dan Ketentuan",
-    "legal_trust_center": "Legal & Center Keypercayaan",
+    "legal_trust_center": "Pusat Hukum & Kepercayaan",
+    "privacy_subtitle": "Pelajari cara GenshinWallCraft melindungi informasi Anda. Kami mengutamakan privasi Anda: tanpa kata sandi HoYoverse, tanpa UID, dan mendukung mode offline-first.",
+    "terms_subtitle": "Aturan dan pedoman penggunaan wajar untuk layanan GenshinWallCraft dan alat produktivitas kreatifnya.",
     "effective_date": "Tanggal Efektif: 18 September 2026 · Versi 1.2",
-    "overview_commitment": "Ringkasan & Komitmen Privasi Pemain",
-    "account_safety": "Jaminan Keamanan Akun Total",
-    "self_hosted": "Platform Total Sendiri",
-    "info_collect": "Informasi yang Kami Kumpulkan",
-    "how_use_data": "Cara Kami Menggunakan Data Anda",
-    "no_commercialization": "Tidak Komersialisasi",
-    "storage_cookies_security": "Penyimpanan, Cookies & Keamanan",
-    "intellectual_property": "Hak Intelektual & Proyek Fan",
-    "your_rights": "Hak Anda & Penghapusan Data",
-    "privacy_contact": "Kontak Privasi & Pertanyaan"
+    "overview_commitment": "1. Ringkasan & Komitmen Privasi Pemain",
+    "account_safety": "Jaminan Keamanan Akun Mutlak:",
+    "self_hosted": "Platform Sepenuhnya Self-Hosted:",
+    "info_collect": "2. Informasi yang Kami Kumpulkan",
+    "how_use_data": "3. Cara Kami Menggunakan Data Anda",
+    "no_commercialization": "Tanpa Komersialisasi:",
+    "storage_cookies_security": "4. Penyimpanan, Cookie & Keamanan",
+    "intellectual_property": "5. Hak Kekayaan Intelektual & Proyek Penggemar",
+    "your_rights": "6. Hak Anda & Penghapusan Data",
+    "privacy_contact": "7. Kontak & Pertanyaan Privasi",
+    "footer_title": "Pusat Hukum GenshinWallCraft",
+    "back_home": "Kembali ke Beranda"
   },
   "settings": {
-    "settings": "Setelan",
+    "settings": "Pengaturan",
     "background": "Latar Belakang",
-    "resolution": "Determinasi",
+    "random_option": "🎲 Acak",
+    "resolution": "Resolusi",
     "resolution_1920x1080": "1920×1080 FHD",
     "resolution_2560x1440": "2560×1440 QHD",
     "resolution_3840x2160": "3840×2160 4K",
@@ -121,14 +521,36 @@
     "resolution_1366x768": "1366×768 Laptop"
   },
   "task": {
-    "add_task": "Tambah Tugas…"
+    "add_task": "Tambah tugas…"
   },
   "preview": {
     "preview": "Pratinjau",
-    "click_generate": "Klik Generate untuk membuat wallpaper Anda"
+    "alt": "Wallpaper yang dihasilkan",
+    "click_prefix": "Klik",
+    "click_action": "Buat Wallpaper",
+    "click_suffix": "untuk membuat wallpaper Anda",
+    "click_generate": "Klik Buat Wallpaper untuk membuat wallpaper Anda"
   },
   "notes": {
-    "notes_title": "Catatan / Ingatan",
-    "placeholder": "Tambah catatan atau ingatan…"
+    "notes_title": "Catatan / Pengingat",
+    "placeholder": "Tambahkan pengingat atau catatan…"
+  },
+  "status": {
+    "ready": "Siap",
+    "generating": "Membuat wallpaper…",
+    "generated_at": "Terakhir dibuat: {time}",
+    "generated_in": "Wallpaper dibuat dalam {elapsed} detik",
+    "generation_error": "Kesalahan pembuatan",
+    "saved": "Tersimpan ✓",
+    "save_failed": "Gagal menyimpan",
+    "cannot_generate_save_failed": "Tidak dapat membuat: gagal menyimpan",
+    "network_error_saving": "Kesalahan jaringan saat menyimpan",
+    "network_error": "Kesalahan jaringan: {message}",
+    "logged_in": "Berhasil masuk",
+    "logged_out": "Telah keluar",
+    "download_started": "Unduhan dimulai",
+    "download_failed": "Gagal mengunduh: {message}",
+    "applied_template": "Template \"{title}\" diterapkan!",
+    "opening_pixel_studio": "Membuka Pixel Studio…"
   }
 }

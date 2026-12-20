@@ -7,34 +7,27 @@ import ToastContainer from "./components/ToastContainer";
 import AuthModal from "./components/AuthModal";
 import LandingPage from "./components/LandingPage";
 import LegalPage from "./components/LegalPage";
+import {
+  I18nProvider,
+  parseLocation,
+  buildPagePath,
+  normalizeLang,
+  translate,
+} from "./i18n/index.js";
 
 const PixelStudio = lazy(() => import("./pixel/PixelStudio"));
-const pageFromHash = () => {
-  const hash = window.location.hash;
-  const path = window.location.pathname.replace(/\/$/, "");
-  if (hash.startsWith("#pixel-studio") || path === "/pixel-studio") return "pixel";
-  if (hash.startsWith("#generator") || path === "/generator") return "generator";
-  if (hash.startsWith("#privacy") || path === "/privacy") return "privacy";
-  if (hash.startsWith("#terms") || path === "/terms") return "terms";
-  return "landing";
-};
 
 const generateId = () =>
   Date.now().toString(36) + Math.random().toString(36).substring(2);
 
 const GENERATION_TIMEOUT = 10 * 60 * 1000; // 10 minutes
 
-/**
- * Wraps fetch() with an AbortController that aborts after `timeout` ms.
- * Pass `timeout` in the options; it is stripped before the real fetch.
- */
 const fetchWithTimeout = (url, options = {}) => {
   const { timeout, ...fetchOptions } = options;
   if (!timeout) return fetch(url, fetchOptions);
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
-  // Merge the abort signal with any caller-supplied signal
   const existingSignal = fetchOptions.signal;
   if (existingSignal) {
     existingSignal.addEventListener("abort", () => controller.abort());
@@ -46,12 +39,29 @@ const fetchWithTimeout = (url, options = {}) => {
   }).finally(() => clearTimeout(timer));
 };
 
-const App = () => {
-  const BACKEND_URL =
-    import.meta.env.VITE_BACKEND_URL || `${window.location.protocol}//${window.location.hostname}:8009/api`;
+const App = ({ initialLang, initialPage } = {}) => {
+  const isBrowser = typeof window !== "undefined";
+  const initialLoc = isBrowser
+    ? parseLocation(window.location.pathname, window.location.hash)
+    : { lang: normalizeLang(initialLang), page: initialPage || "landing" };
 
-  // Hash routing keeps both creative workspaces directly addressable.
-  const [currentPage, setCurrentPage] = useState(pageFromHash);
+  const BACKEND_URL =
+    import.meta.env.VITE_BACKEND_URL ||
+    (isBrowser
+      ? `${window.location.protocol}//${window.location.hostname}:8009/api`
+      : "http://localhost:8009/api");
+
+  const [currentLang, setCurrentLang] = useState(
+    initialLang ? normalizeLang(initialLang) : initialLoc.lang,
+  );
+  const [currentPage, setCurrentPage] = useState(
+    initialPage || initialLoc.page,
+  );
+
+  const t = useCallback(
+    (key, vars) => translate(currentLang, key, vars),
+    [currentLang],
+  );
 
   // App State
   const [dailyTasks, setDailyTasks] = useState([]);
@@ -63,19 +73,30 @@ const App = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [downloadEnabled, setDownloadEnabled] = useState(false);
-  const [statusMsg, setStatusMsg] = useState("Ready");
+  const [statusMsg, setStatusMsg] = useState(() =>
+    translate(
+      initialLang ? normalizeLang(initialLang) : initialLoc.lang,
+      "status.ready",
+    ),
+  );
   const [toasts, setToasts] = useState([]);
-  const [isLoadingInitial, setIsLoadingInitial] = useState(true);
-  const [token, setToken] = useState(localStorage.getItem("token"));
+  const [isLoadingInitial, setIsLoadingInitial] = useState(isBrowser);
+  const [token, setToken] = useState(() =>
+    isBrowser ? localStorage.getItem("token") : null,
+  );
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [blobUrl, setBlobUrl] = useState(null);
 
   const isAuthenticated = !!token;
 
-  // Listen to hash and popstate changes for browser back/forward and deep linking
   useEffect(() => {
     const handleLocationChange = () => {
-      setCurrentPage(pageFromHash());
+      const next = parseLocation(
+        window.location.pathname,
+        window.location.hash,
+      );
+      setCurrentLang(next.lang);
+      setCurrentPage(next.page);
     };
     window.addEventListener("hashchange", handleLocationChange);
     window.addEventListener("popstate", handleLocationChange);
@@ -85,9 +106,8 @@ const App = () => {
     };
   }, []);
 
-  // Save guest tasks to localStorage when not authenticated
   useEffect(() => {
-    if (!isAuthenticated && !isLoadingInitial) {
+    if (!isAuthenticated && !isLoadingInitial && isBrowser) {
       localStorage.setItem(
         "guestTasks",
         JSON.stringify({
@@ -99,13 +119,22 @@ const App = () => {
         }),
       );
     }
-  }, [dailyTasks, weeklyTasks, notes, resolution, selectedImage, isAuthenticated, isLoadingInitial]);
+  }, [
+    dailyTasks,
+    weeklyTasks,
+    notes,
+    resolution,
+    selectedImage,
+    isAuthenticated,
+    isLoadingInitial,
+    isBrowser,
+  ]);
 
   const addToast = useCallback((message, type = "info") => {
     const id = generateId();
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
+      setToasts((prev) => prev.filter((toast) => toast.id !== id));
     }, 3500);
   }, []);
 
@@ -114,29 +143,28 @@ const App = () => {
     setShowAuthModal(false);
     setImageUrl(null);
     setDownloadEnabled(false);
-    addToast("Logged in", "success");
+    addToast(t("status.logged_in"), "success");
   };
 
   const handleLogout = useCallback(() => {
-    localStorage.removeItem("token");
+    if (isBrowser) localStorage.removeItem("token");
     setToken(null);
     setImageUrl(null);
     setDownloadEnabled(false);
-    addToast("Logged out", "info");
-    // Reset tasks to empty (guest data will be loaded from localStorage on next render)
+    addToast(t("status.logged_out"), "info");
     setDailyTasks([]);
     setWeeklyTasks([]);
     setNotes("");
     setResolution("1920x1080");
     setSelectedImage("random");
-  }, [addToast]);
+  }, [addToast, isBrowser, t]);
 
   const authFetch = useCallback(
     async (url, options = {}) => {
-      let token = localStorage.getItem("token"); // Ensure we have the latest token
+      const latestToken = isBrowser ? localStorage.getItem("token") : null;
       const headers = {
         "Content-Type": "application/json",
-        ...(token && { Authorization: `Bearer ${token}` }),
+        ...(latestToken && { Authorization: `Bearer ${latestToken}` }),
         ...options.headers,
       };
       const response = await fetchWithTimeout(`${BACKEND_URL}${url}`, {
@@ -145,15 +173,17 @@ const App = () => {
       });
       if (response.status === 401) {
         handleLogout();
-        if (pageFromHash() !== "pixel") setShowAuthModal(true);
+        const loc = isBrowser
+          ? parseLocation(window.location.pathname, window.location.hash)
+          : { page: "landing" };
+        if (loc.page !== "pixel") setShowAuthModal(true);
         throw new Error("Unauthorized");
       }
       return response;
     },
-    [BACKEND_URL, handleLogout],
+    [BACKEND_URL, handleLogout, isBrowser],
   );
 
-  // Save tasks to backend (authenticated only)
   const saveStateToBackend = useCallback(async () => {
     if (!isAuthenticated) return false;
     setIsSaving(true);
@@ -170,15 +200,15 @@ const App = () => {
         body: JSON.stringify(payload),
       });
       if (response.ok) {
-        addToast("Saved ✓", "success");
+        addToast(t("status.saved"), "success");
         return true;
       } else {
-        addToast("Save failed", "error");
+        addToast(t("status.save_failed"), "error");
         return false;
       }
     } catch (err) {
       console.warn("Save error:", err);
-      addToast("Network error while saving", "error");
+      addToast(t("status.network_error_saving"), "error");
       return false;
     } finally {
       setIsSaving(false);
@@ -192,14 +222,14 @@ const App = () => {
     isAuthenticated,
     authFetch,
     addToast,
+    t,
   ]);
 
-  // Generate wallpaper
   const generateWallpaper = useCallback(async () => {
     if (isAuthenticated) {
       const saveSuccess = await saveStateToBackend();
       if (!saveSuccess) {
-        addToast("Cannot generate: save failed", "error");
+        addToast(t("status.cannot_generate_save_failed"), "error");
         return;
       }
     }
@@ -207,7 +237,7 @@ const App = () => {
     setIsGenerating(true);
     setImageUrl(null);
     setDownloadEnabled(false);
-    setStatusMsg("Generating wallpaper…");
+    setStatusMsg(t("status.generating"));
 
     try {
       let response;
@@ -222,13 +252,11 @@ const App = () => {
         if (!response.ok)
           throw new Error(generationResult.detail || "Generation failed");
 
-        // Fetch the latest image blob (authenticated)
         const imageResponse = await authFetch("/wallpaper/latest", {
           timeout: GENERATION_TIMEOUT,
         });
         if (!imageResponse.ok) throw new Error("Failed to fetch wallpaper");
 
-        // Revoke the old blob URL if it exists (prevents memory leaks)
         if (blobUrl) {
           URL.revokeObjectURL(blobUrl);
         }
@@ -238,7 +266,6 @@ const App = () => {
         setBlobUrl(objectUrl);
         setImageUrl(objectUrl);
       } else {
-        // --- Anonymous flow: generate the image first ---
         const payload = {
           daily: dailyTasks,
           weekly: weeklyTasks,
@@ -259,7 +286,6 @@ const App = () => {
         if (!generateResponse.ok)
           throw new Error(generateData.detail || "Generation failed");
 
-        // Fetch newly generated image as Blob
         const imageResponse = await fetchWithTimeout(
           `${BACKEND_URL}/anonymous/download?t=${Date.now()}`,
           { timeout: GENERATION_TIMEOUT },
@@ -278,15 +304,18 @@ const App = () => {
       }
 
       setDownloadEnabled(true);
-      addToast(`Wallpaper generated in ${generationResult.elapsed}s`, "success");
+      addToast(
+        t("status.generated_in", { elapsed: generationResult.elapsed }),
+        "success",
+      );
       setStatusMsg(
-        `Last generated: ${new Date(
-          generationResult.generated_at,
-        ).toLocaleTimeString()}`,
+        t("status.generated_at", {
+          time: new Date(generationResult.generated_at).toLocaleTimeString(),
+        }),
       );
     } catch (err) {
-      addToast(`Network error: ${err.message}`, "error");
-      setStatusMsg("Generation error");
+      addToast(t("status.network_error", { message: err.message }), "error");
+      setStatusMsg(t("status.generation_error"));
     } finally {
       setIsGenerating(false);
     }
@@ -302,9 +331,9 @@ const App = () => {
     addToast,
     BACKEND_URL,
     blobUrl,
+    t,
   ]);
 
-  // Download wallpaper
   const downloadWallpaper = useCallback(async () => {
     try {
       let response;
@@ -323,13 +352,12 @@ const App = () => {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      addToast("Download started", "success");
+      addToast(t("status.download_started"), "success");
     } catch (err) {
-      addToast(`Download failed: ${err.message}`, "error");
+      addToast(t("status.download_failed", { message: err.message }), "error");
     }
-  }, [isAuthenticated, authFetch, addToast, BACKEND_URL]);
+  }, [isAuthenticated, authFetch, addToast, BACKEND_URL, t]);
 
-  // Task handlers
   const handleAddTask = (type, text) => {
     const newTask = { id: generateId(), text, done: false };
     if (type === "daily") setDailyTasks((prev) => [...prev, newTask]);
@@ -370,8 +398,8 @@ const App = () => {
   };
   const handleImageChange = (e) => setSelectedImage(e.target.value);
 
-  // Load initial data (tasks from backend or localStorage)
   useEffect(() => {
+    if (!isBrowser) return;
     const initialize = async () => {
       setIsLoadingInitial(true);
       if (isAuthenticated) {
@@ -400,9 +428,41 @@ const App = () => {
       setIsLoadingInitial(false);
     };
     initialize();
-  }, [isAuthenticated, authFetch]);
+  }, [isAuthenticated, authFetch, isBrowser]);
 
-  // Navigation handlers
+  const navigateTo = useCallback(
+    (targetPage, { scrollTop = true, smooth = true, hash = "" } = {}) => {
+      setCurrentPage(targetPage);
+      if (isBrowser) {
+        const targetPath = buildPagePath(currentLang, targetPage) + hash;
+        window.history.pushState(null, "", targetPath);
+        if (scrollTop) {
+          window.scrollTo({
+            top: 0,
+            behavior: smooth ? "smooth" : "auto",
+          });
+        }
+      }
+    },
+    [currentLang, isBrowser],
+  );
+
+  const handleChangeLang = useCallback(
+    (nextLang) => {
+      const safe = normalizeLang(nextLang);
+      setCurrentLang(safe);
+      if (isBrowser) {
+        const currentHash =
+          currentPage === "landing" && window.location.hash
+            ? window.location.hash
+            : "";
+        const nextUrl = buildPagePath(safe, currentPage) + currentHash;
+        window.history.pushState(null, "", nextUrl);
+      }
+    },
+    [currentPage, isBrowser],
+  );
+
   const handleGetStarted = (options = {}) => {
     if (options.image_id) setSelectedImage(options.image_id);
     if (options.daily) setDailyTasks(options.daily);
@@ -410,9 +470,7 @@ const App = () => {
     if (options.notes !== undefined) setNotes(options.notes);
     if (options.resolution) setResolution(options.resolution);
 
-    setCurrentPage("generator");
-    window.location.hash = "generator";
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    navigateTo("generator");
   };
 
   const handleApplyPreset = (preset) => {
@@ -421,126 +479,142 @@ const App = () => {
     if (preset.notes !== undefined) setNotes(preset.notes);
     if (preset.image) setSelectedImage(preset.image);
 
-    setCurrentPage("generator");
-    window.location.hash = "generator";
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    addToast(`Applied "${preset.title}" template!`, "info");
+    navigateTo("generator");
+    addToast(t("status.applied_template", { title: preset.title }), "info");
   };
 
   const handleNavigateHome = () => {
-    setCurrentPage("landing");
-    if (window.location.pathname !== "/" && window.location.pathname !== "") {
-      window.history.pushState(null, "", "/");
-    } else {
-      window.location.hash = "";
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    navigateTo("landing");
   };
 
   const handleOpenPixelStudio = () => {
-    setCurrentPage("pixel");
-    window.location.hash = "pixel-studio";
-    window.scrollTo({ top: 0 });
+    navigateTo("pixel", { smooth: false });
   };
 
   const handleNavigateLegal = (type) => {
-    setCurrentPage(type);
-    window.location.hash = type;
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    navigateTo(type);
   };
 
-  if (isLoadingInitial && currentPage !== "pixel" && currentPage !== "privacy" && currentPage !== "terms") {
+  if (
+    isLoadingInitial &&
+    currentPage === "generator" &&
+    isAuthenticated
+  ) {
     return (
-      <div className="min-h-screen bg-[#FDE7CE] flex items-center justify-center">
-        <div className="w-10 h-10 border-[3px] border-[#151D4D]/20 border-t-[#151D4D] rounded-full animate-spin"></div>
-      </div>
+      <I18nProvider
+        lang={currentLang}
+        page={currentPage}
+        onChangeLang={handleChangeLang}
+      >
+        <div className="min-h-screen bg-[#FDE7CE] flex items-center justify-center">
+          <div className="w-10 h-10 border-[3px] border-[#151D4D]/20 border-t-[#151D4D] rounded-full animate-spin" />
+        </div>
+      </I18nProvider>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FDE7CE] text-[#151D4D] font-body flex flex-col selection:bg-[#151D4D] selection:text-[#FFFCF3]">
-      {currentPage === "landing" ? (
-        /* ─── PAGE 1: LANDING PAGE ─── */
-        <LandingPage
-          backendUrl={BACKEND_URL}
-          onGetStarted={handleGetStarted}
-          onApplyPreset={handleApplyPreset}
-          isAuthenticated={isAuthenticated}
-          onLoginClick={() => setShowAuthModal(true)}
-          onLogout={handleLogout}
-          onOpenPixelStudio={handleOpenPixelStudio}
-          onNavigateLegal={handleNavigateLegal}
-        />
-      ) : currentPage === "privacy" || currentPage === "terms" ? (
-        /* ─── PAGE: PRIVACY & TERMS ─── */
-        <LegalPage
-          key={currentPage}
-          initialTab={currentPage}
-          onNavigateHome={handleNavigateHome}
-          onOpenGenerator={() => handleGetStarted()}
-          onOpenPixelStudio={handleOpenPixelStudio}
-        />
-      ) : currentPage === "pixel" ? (
-        <Suspense fallback={<div className="min-h-screen flex items-center justify-center" role="status">Opening Pixel Studio…</div>}>
-          <PixelStudio backendUrl={BACKEND_URL} token={token} onLogin={() => setShowAuthModal(true)} onLogout={handleLogout} onHome={handleNavigateHome} onWallpaper={() => handleGetStarted()} />
-        </Suspense>
-      ) : (
-        /* ─── PAGE 2: STUDIO GENERATOR ─── */
-        <div className="flex flex-col flex-1 min-h-screen">
-          <Header
-            onSave={saveStateToBackend}
-            isSaving={isSaving}
-            onGenerate={generateWallpaper}
-            isGenerating={isGenerating}
+    <I18nProvider
+      lang={currentLang}
+      page={currentPage}
+      onChangeLang={handleChangeLang}
+    >
+      <div className="min-h-screen bg-[#FDE7CE] text-[#151D4D] font-body flex flex-col selection:bg-[#151D4D] selection:text-[#FFFCF3]">
+        {currentPage === "landing" ? (
+          <LandingPage
+            backendUrl={BACKEND_URL}
+            onGetStarted={handleGetStarted}
+            onApplyPreset={handleApplyPreset}
             isAuthenticated={isAuthenticated}
             onLoginClick={() => setShowAuthModal(true)}
             onLogout={handleLogout}
+            onOpenPixelStudio={handleOpenPixelStudio}
+            onNavigateLegal={handleNavigateLegal}
+          />
+        ) : currentPage === "privacy" || currentPage === "terms" ? (
+          <LegalPage
+            key={currentPage}
+            initialTab={currentPage}
             onNavigateHome={handleNavigateHome}
+            onOpenGenerator={() => handleGetStarted()}
             onOpenPixelStudio={handleOpenPixelStudio}
           />
-
-          <div className="flex flex-col lg:grid lg:grid-cols-[400px_1fr] flex-1 min-h-0">
-            <Sidebar
-              dailyTasks={dailyTasks}
-              weeklyTasks={weeklyTasks}
-              onToggleDaily={(idx) => handleToggleTask("daily", idx)}
-              onEditDaily={(idx, val) => handleEditTask("daily", idx, val)}
-              onDeleteDaily={(idx) => handleDeleteTask("daily", idx)}
-              onAddDaily={(text) => handleAddTask("daily", text)}
-              onToggleWeekly={(idx) => handleToggleTask("weekly", idx)}
-              onEditWeekly={(idx, val) => handleEditTask("weekly", idx, val)}
-              onDeleteWeekly={(idx) => handleDeleteTask("weekly", idx)}
-              onAddWeekly={(text) => handleAddTask("weekly", text)}
-              notes={notes}
-              onNotesChange={(e) => setNotes(e.target.value)}
-              resolution={resolution}
-              onResolutionChange={(e) => setResolution(e.target.value)}
-              selectedImage={selectedImage}
-              onImageChange={handleImageChange}
-              onDownload={downloadWallpaper}
-              downloadEnabled={downloadEnabled}
+        ) : currentPage === "pixel" ? (
+          <Suspense
+            fallback={
+              <div
+                className="min-h-screen flex items-center justify-center"
+                role="status"
+              >
+                {t("status.opening_pixel_studio")}
+              </div>
+            }
+          >
+            <PixelStudio
+              backendUrl={BACKEND_URL}
+              token={token}
+              onLogin={() => setShowAuthModal(true)}
+              onLogout={handleLogout}
+              onHome={handleNavigateHome}
+              onWallpaper={() => handleGetStarted()}
             />
-            <PreviewPane
-              imageUrl={imageUrl}
+          </Suspense>
+        ) : (
+          <div className="flex flex-col flex-1 min-h-screen">
+            <Header
+              onSave={saveStateToBackend}
+              isSaving={isSaving}
+              onGenerate={generateWallpaper}
               isGenerating={isGenerating}
-              resolution={resolution}
+              isAuthenticated={isAuthenticated}
+              onLoginClick={() => setShowAuthModal(true)}
+              onLogout={handleLogout}
+              onNavigateHome={handleNavigateHome}
+              onOpenPixelStudio={handleOpenPixelStudio}
             />
+
+            <div className="flex flex-col lg:grid lg:grid-cols-[400px_1fr] flex-1 min-h-0">
+              <Sidebar
+                dailyTasks={dailyTasks}
+                weeklyTasks={weeklyTasks}
+                onToggleDaily={(idx) => handleToggleTask("daily", idx)}
+                onEditDaily={(idx, val) => handleEditTask("daily", idx, val)}
+                onDeleteDaily={(idx) => handleDeleteTask("daily", idx)}
+                onAddDaily={(text) => handleAddTask("daily", text)}
+                onToggleWeekly={(idx) => handleToggleTask("weekly", idx)}
+                onEditWeekly={(idx, val) => handleEditTask("weekly", idx, val)}
+                onDeleteWeekly={(idx) => handleDeleteTask("weekly", idx)}
+                onAddWeekly={(text) => handleAddTask("weekly", text)}
+                notes={notes}
+                onNotesChange={(e) => setNotes(e.target.value)}
+                resolution={resolution}
+                onResolutionChange={(e) => setResolution(e.target.value)}
+                selectedImage={selectedImage}
+                onImageChange={handleImageChange}
+                onDownload={downloadWallpaper}
+                downloadEnabled={downloadEnabled}
+              />
+              <PreviewPane
+                imageUrl={imageUrl}
+                isGenerating={isGenerating}
+                resolution={resolution}
+              />
+            </div>
+
+            <StatusBar statusMsg={statusMsg} />
           </div>
+        )}
 
-          <StatusBar statusMsg={statusMsg} />
-        </div>
-      )}
-
-      {/* Global Toast Container & Auth Modal */}
-      <ToastContainer toasts={toasts} />
-      <AuthModal
-        backendUrl={BACKEND_URL}
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        onLoginSuccess={handleLoginSuccess}
-        addToast={addToast}
-      />
-    </div>
+        <ToastContainer toasts={toasts} />
+        <AuthModal
+          backendUrl={BACKEND_URL}
+          isOpen={showAuthModal}
+          onClose={() => setShowAuthModal(false)}
+          onLoginSuccess={handleLoginSuccess}
+          addToast={addToast}
+        />
+      </div>
+    </I18nProvider>
   );
 };
 

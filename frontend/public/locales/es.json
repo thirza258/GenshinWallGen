@@ -1,118 +1,518 @@
 {
+  "seo": {
+    "title": "GenshinWallCraft - Generador de Wallpapers 4K de Genshin Impact y Pixel Studio 3.0",
+    "description": "Genera wallpapers 4K personalizados de Genshin Impact con comisiones diarias, jefes semanales, resina y notas — y crea pixel art procedural, 110+ personajes anime, animaciones con rig y tilemaps en Pixel Studio 3.0. ¡Gratis y sin registro!",
+    "keywords": "generador wallpaper genshin impact, wallpaper tareas diarias genshin, rastreador jefes semanales genshin, pixel art studio, creador personajes anime procedural, animador sprite sheet, editor autotile tilemap, wallpapers genshin 4k",
+    "og_title": "GenshinWallCraft - Generador de Wallpapers 4K y Pixel Studio 3.0",
+    "og_description": "Convierte tus comisiones diarias y jefes de Genshin Impact en wallpapers 4K, o crea sprites procedurales, personajes anime con rig y tilemaps en Pixel Studio 3.0.",
+    "og_locale": "es_ES",
+    "og_image_alt": "Vista previa del Generador de Wallpapers 4K y Pixel Studio GenshinWallCraft",
+    "pixel_title": "Pixel Studio 3.0 - Editor de Pixel Art, Personajes y Sprites Gratis | GenshinWallCraft",
+    "pixel_description": "Editor procedural gratuito con 11 espacios de trabajo, Character Design Studio 2.0 (44 arquetipos, 110 iniciales), rig IK de 2 huesos, autotiles, grafo de nodos y exportación GIF/APNG/WebP/Godot/Unity.",
+    "generator_title": "Generador de Wallpapers 4K de Genshin | GenshinWallCraft",
+    "generator_description": "Personaliza tus comisiones diarias, jefes semanales y notas sobre 50+ ilustraciones oficiales 4K de Genshin Impact y descárgalo al instante.",
+    "privacy_title": "Política de Privacidad | GenshinWallCraft",
+    "privacy_description": "Descubre cómo GenshinWallCraft protege tu privacidad con modo invitado local, sin contraseña de HoYoverse ni UID, y sincronización opcional.",
+    "terms_title": "Términos de Servicio | GenshinWallCraft",
+    "terms_description": "Reglas de uso justo y aviso legal de proyecto fan para GenshinWallCraft Wallpaper Generator y Pixel Studio.",
+    "webapp_desc": "Aplicación web gratuita que combina un generador de fondos de escritorio 4K de tareas de Genshin Impact con Pixel Studio 3.0, un estudio procedural de pixel art, rigging, animación y tilemaps.",
+    "website_desc": "Generador de Wallpapers de Tareas de Genshin Impact y Pixel Studio 3.0"
+  },
+  "brand": {
+    "subtitle": "Wallpapers y Pixel Studio"
+  },
   "nav": {
     "pixel_studio": "Pixel Studio",
     "features": "Características",
     "wallpapers": "Wallpapers",
-    "presets": "Preestablecidos",
+    "presets": "Plantillas",
     "how_it_works": "Cómo funciona",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "language": "Idioma"
   },
   "get_started": "Comenzar",
+  "auth": {
+    "sign_in": "Iniciar sesión",
+    "logged_in": "✓ Sesión iniciada",
+    "logout": "Cerrar sesión"
+  },
+  "hero": {
+    "badge": "Suite Creativa 2 en 1 · Generador de Wallpapers 4K + Pixel Studio 3.0"
+  },
   "headline": {
-    "turn_your_daily_routine": "Convierte tu rutina diaria en",
-    "aesthetic_4k_wallpapers": "Wallpapers Estéticos 4K"
+    "turn_your_daily_routine": "Wallpapers de Tareas 4K y",
+    "aesthetic_4k_wallpapers": "Pixel Studio Procedural"
   },
   "subheading": {
-    "overlay_daily_commissions": "Superpone tus comisiones diarias, los drops de jefes semanales, los recordatorios de resina y las notas de farming directamente sobre arte oficial de Genshin de alta resolución.",
-    "stay_organized": "Mantente organizado, guarda tus deseos de banner y mejora tu configuración de escritorio."
+    "overlay_daily_commissions": "Superpone tus comisiones diarias, jefes semanales, recordatorios de resina y notas sobre 50+ artes oficiales 4K de Genshin — o diseña sprites por capas, 110+ personajes anime, animaciones con rig y tilemaps en Pixel Studio 3.0.",
+    "stay_organized": "Gratis, acceso instantáneo como invitado y sin iniciar sesión en HoYoverse."
   },
   "wallpaper_info_tag": "✦ {region}: {title}",
   "btn": {
-    "launch_generator_free": "Lanzar Generador Gratis",
+    "launch_generator_free": "Abrir Generador de Wallpapers",
     "explore_wallpapers": "Explorar Wallpapers",
-    "create_pixel_art": "Crear Pixel Art →"
+    "create_pixel_art": "Abrir Pixel Studio 3.0 →"
   },
   "trust": {
     "100_free_forever": "100% Gratis para siempre",
-    "50_official_4k_artworks": "50+ Arte oficial 4K",
-    "instant_anonymous": "Modo anónimo instantáneo",
+    "50_official_4k_artworks": "50+ Artes oficiales 4K",
+    "pixel_workspaces": "11 Espacios de Pixel Art",
+    "instant_anonymous": "Modo invitado instantáneo",
     "multi_monitor": "Listo para multi-monitor"
   },
   "interactive_live_simulator": "Simulador en vivo interactivo",
-  "theme_switcher": "Selector de temas",
+  "theme_switcher": "Selector de tema",
   "play_pause": {
-    "pause": "Pausar diapositivas",
-    "play": "Reproducir diapositivas"
+    "pause": "Pausar",
+    "play": "Reproducir",
+    "pause_title": "Pausar presentación",
+    "play_title": "Reproducir presentación"
   },
   "theme_selector": "Selector de tema",
-  "slide_progress": "Progreso de diapositivas",
+  "slide_progress": "Progreso de diapositiva",
   "mockup": {
     "prev_slide": "Diapositiva anterior",
     "next_slide": "Siguiente diapositiva"
   },
   "daily_tasks": {
     "title": "COMISIONES DIARIAS",
-    "talent_books": "Libros de Talento: Martes & Viernes (Guía de Equidad)",
-    "banner_pity": "Pity del banner: 65/90 (5★ siguiente garantizado)"
+    "talent_books": "Libros de Talento: Martes y Viernes (Guía de la Equidad)",
+    "banner_pity": "Pity del banner: 65/90 (Próximo 5★ garantizado)",
+    "items": [
+      "4 Comisiones Diarias + Katheryne (+20 Protogemas)",
+      "Gastar 160 de Resina Condensada en Dominio de Artefactos",
+      "Recoger 5 Expediciones y Monedas de Relajatetera",
+      "Forjar 30 Minerales de Refinamiento y Pase Diario"
+    ]
   },
   "weekly_bosses": "JEFES SEMANALES (30 RESINA)",
+  "weekly_items": [
+    "Jefe Semanal: La Sota (Arlecchino)",
+    "Jefe Semanal: Narval Devoraestrellas",
+    "Reputación: 3 Cacerías y 3 Encargos"
+  ],
   "notes_callout": {
-    "title": "Notas de agricultura y objetivos",
-    "subtitle": "✦ Libros de Talento: Martes & Viernes (Guía de Equidad)"
+    "title": "Notas de Farmeo y Objetivos",
+    "subtitle": "✦ Libros de Talento: Martes y Viernes (Guía de la Equidad)",
+    "pity": "✦ Pity del banner: 65/90 (Próximo 5★ garantizado)"
   },
   "quick_launch": {
     "random_background": "Fondo aleatorio",
-    "shuffle": "Aleatoriar",
-    "edit_studio": "Editar en el Generador"
+    "shuffle": "Aleatorio",
+    "edit_studio": "Editar en Estudio de Wallpapers"
   },
   "features": {
-    "section": "Productividad en Teyvat",
-    "description": "Todo lo que necesitas para dominar tu checklist diaria de Genshin",
+    "section": "Dos Estudios Creativos, Una Plataforma",
+    "description": "Productividad Genshin 4K y Pixel Art Procedural",
+    "subtitle": "Controla tu rutina diaria en Teyvat sobre wallpapers 4K personalizados, o cambia a Pixel Studio 3.0 para crear sprites, personajes, animaciones e incluso wallpapers en pixel art.",
     "feature1": {
-      "title": "Checklists dinámicos de tareas y bosses",
-      "desc": "Añade, marca o edita tus comisiones diarias, recordatorios de 200 resina, expediciones y bosses de dominio semanal Trounce."
+      "title": "Listas Dinámicas de Tareas y Jefes",
+      "desc": "Añade, marca o edita tus comisiones diarias, recordatorios de 200 de resina, expediciones y jefes semanales de dominio."
     },
     "feature2": {
-      "title": "50+ Arte oficial de alta resolución",
-      "desc": "Elige entre impresionantes splashscreens y arte de launcher que abarcan Natlan, Fontaine, Sumeru, Inazuma, Liyue y Mondstadt."
+      "title": "50+ Artes Oficiales 4K y Tipografía",
+      "desc": "Elige pantallas de Natlan a Mondstadt con la tipografía auténtica de Genshin en 720p, 1080p, 2K QHD y 4K UHD nativo."
     },
     "feature3": {
-      "title": "Nativo 4K y Multi-resolución",
-      "desc": "Rendera wallpapers nítidos para 3840×2160 (4K UHD), 2560×1440 (2K QHD), 1920×1080 (FHD) y pantallas de portátil sin desenfoque."
+      "title": "Modo Invitado y Sincronización Cloud",
+      "desc": "Genera y descarga wallpapers al instante sin registro, o usa una cuenta gratuita opcional para sincronizar tareas y proyectos de Pixel Studio."
     },
     "feature4": {
-      "title": "Progreso guardado y sincronización",
-      "desc": "Guarda tus listas de tareas y historial de wallpapers generados en tus dispositivos con una cuenta gratuita."
+      "title": "11 Espacios de Trabajo Procedurales",
+      "desc": "Draw, Background, Objects, Characters, Animation, Tilemap, Node Graph, VFX, UI, Library y Asset Pack — reproducibles mediante semillas."
+    },
+    "feature5": {
+      "title": "Character Design Studio 2.0",
+      "desc": "44 arquetipos anime, 110 diseños iniciales, proporciones 1:2–1:8, vistas frontal/lateral/trasera, cruce genético y extracción local de referencias."
+    },
+    "feature6": {
+      "title": "Animación con Rig y Exportación",
+      "desc": "Posado IK/FK de 2 huesos, 15 preajustes de movimiento, GIF/APNG/WebP, autotiles extruidos, JSON para Godot/Unity y tamaños de wallpaper 4K."
     }
+  },
+  "pixel_studio": {
+    "badge": "Pixel Studio 3.0 y Character Engine 2.0 · Incluido Gratis",
+    "title": "Más que un creador de wallpapers.",
+    "title_highlight": "Un estudio completo de pixel art y animación procedural.",
+    "subtitle": "Dibuja a mano o parte de semillas deterministas en 11 espacios conectados. Cada fondo, objeto, rig de personaje, tilemap y efecto llega en capas reales, cels y paletas indexadas listas para editar.",
+    "preview_title": "Pixel Studio 3.0",
+    "preview_seed": "semilla 7421",
+    "preview_footer_right": "capas · cels · rig · restricciones",
+    "tabs": [
+      {
+        "id": "characters",
+        "label": "Character Studio 2.0",
+        "icon": "♧",
+        "badge": "44 Arquetipos · 110 Iniciales",
+        "title": "Estudio Procedural de Diseño de Personajes Anime",
+        "desc": "Crea personajes anime y RPG originales con un pipeline determinista de 7 etapas: identidad, anatomía (1:2 chibi a 1:8 alto), rostro y 12 expresiones, cabello por capas, vestuario y accesorios. Bloquea parámetros, genera secciones sueltas, cruza variantes, revisa métricas de calidad o extrae rasgos locales desde una imagen de referencia.",
+        "chips": ["44 Arquetipos", "110 Iniciales", "Proporciones 1:2 – 1:8", "Frontal / Lateral / Trasera", "Cruce Genético", "Referencia Local"],
+        "preview_caption": "char-engine-2.0 · 64×64 · rig listo",
+        "preview_tag": "16/32/48/64/96/128/256 px"
+      },
+      {
+        "id": "environments",
+        "label": "Escenas y Objetos",
+        "icon": "▧",
+        "badge": "18 Biomas · 53 Objetos",
+        "title": "Mundos Parallax Multicapa y Objetos Modulares",
+        "desc": "Genera 18 biomas y 16 escenas parallax de tres capas — castillos, bosques encantados, islas flotantes, cafeterías, senderos de cerezos y calles cyberpunk — con velocidades de desplazamiento independientes. Añade 53 objetos modulares y exporta en 1920×1080, QHD o 4K.",
+        "chips": ["18 Biomas", "16 Escenas Parallax", "53 Objetos Modulares", "3 Capas Parallax", "Presets Wallpaper 4K"],
+        "preview_caption": "forest-clearing · 3 capas parallax",
+        "preview_tag": "semilla determinista"
+      },
+      {
+        "id": "animation",
+        "label": "Rig y Animación",
+        "icon": "▶",
+        "badge": "IK 2 Huesos · 15 Movimientos",
+        "title": "Rigging Modular y Línea de Tiempo para Sprites",
+        "desc": "Posa cadenas padre/hijo (hasta 32 huesos) con IK de 2 huesos y FK, ajuste a píxel y rasterización nítida sin bordes borrosos. Elige interpolación por pasos (8/12/24 FPS) o fluida a 24 FPS, movimiento secundario en capas, cabello y alas, y 15 preajustes (reposo, caminar, correr, ataque, hechizo y gestos).",
+        "chips": ["Hasta 32 Huesos", "IK / FK 2 Huesos", "15 Preajustes", "Papel Cebolla", "Movimiento Secundario"],
+        "preview_caption": "walk-cycle · 8 fotogramas · 12 FPS",
+        "preview_tag": "pixel snap nítido"
+      },
+      {
+        "id": "tilemaps",
+        "label": "Tilemaps y Nodos",
+        "icon": "▩",
+        "badge": "Autotiles · WFC · Grafo de Nodos",
+        "title": "Autotiling Inteligente, Mapas Procedurales y Grafo de Nodos",
+        "desc": "Pinta con 12 temáticas de terreno usando reglas de 16 cardinales, 47 blob o 16 Wang con Wrap X/Y continuo e inspección 9-slice. Genera mapas conectados mediante Wave Function Collapse (WFC), Autómatas Celulares o BSP, o diseña flujos personalizados en el espacio de Grafo de Nodos tipado.",
+        "chips": ["Reglas 16 / 47 / Wang", "WFC · BSP · Celular", "Wrap X/Y + 9-Slice", "Mallas de Colisión", "Grafo de Nodos Tipado"],
+        "preview_caption": "dungeon-bsp · autotile 47-blob",
+        "preview_tag": "extrusión 1–8 px"
+      },
+      {
+        "id": "exports",
+        "label": "Capas y Exportación",
+        "icon": "▣",
+        "badge": "Paletas Indexadas · JSON Engine",
+        "title": "16 Capas, Asset Packs y Exportación Multi-Formato",
+        "desc": "Trabaja con hasta 16 capas, 5 modos de fusión, máscara de recorte y paletas indexadas de 256 colores (Storybook 32, PICO-8, GameBoy, NES 54 e importación .hex/.gpl/.pal). Crea Asset Packs coherentes y exporta de 1× a 8× a PNG, sprite sheets, GIF, APNG, WebP sin pérdida, atlas extruidos, pilas parallax, .pixel.json y JSON de Godot/Unity.",
+        "chips": ["16 Capas · 5 Fusiones", "GIF / APNG / WebP", "Sprite Sheets", "Atlas Extruidos", "JSON Godot y Unity"],
+        "preview_caption": "asset-pack · atlas + metadata.zip",
+        "preview_tag": "IndexedDB + Sync Cloud"
+      }
+    ],
+    "features": [
+      {
+        "icon": "✦",
+        "title": "Generadores procedurales por semilla",
+        "body": "Crea 18 biomas, 53 objetos modulares, 44 arquetipos de personaje, VFX y UI. Cada resultado es 100% reproducible desde su semilla."
+      },
+      {
+        "icon": "✎",
+        "title": "Capas, cels y paletas reales",
+        "body": "Todo lo generado llega como proyecto editable con hasta 16 capas, 64 fotogramas, paletas indexadas (.hex/.gpl/.pal), rigs y restricciones."
+      },
+      {
+        "icon": "▶",
+        "title": "Rigging, animación y sprite sheets",
+        "body": "Posa con IK de 2 huesos, anima con movimiento secundario y exporta a GIF, APNG, WebP o sprite sheets con metadatos para motores."
+      },
+      {
+        "icon": "▩",
+        "title": "Tilemaps, nodos y wallpapers 4K",
+        "body": "Genera autotiles 16/47/Wang y mapas WFC/BSP, conecta nodos tipados o exporta escenas en 1080p, QHD y 4K para tu escritorio."
+      }
+    ],
+    "workspaces_title": "11 Espacios Conectados en Un Solo Estudio",
+    "workspaces_subtitle": "Alterna libremente entre dibujo manual, generación procedural, rigging, tilemaps y empaquetado de recursos dentro del mismo proyecto.",
+    "workspaces": [
+      { "name": "Draw", "icon": "✎", "desc": "Lienzo de 16 capas hasta 512×512, pinceles dither/patrón, espejo y Wrap X/Y." },
+      { "name": "Background", "icon": "▧", "desc": "18 biomas y paisajes parallax de 3 capas con presets de wallpaper 4K." },
+      { "name": "Objects", "icon": "▦", "desc": "53 objetos modulares con controles de silueta, material y restricciones." },
+      { "name": "Characters", "icon": "♧", "desc": "Character Engine 2.0: 44 arquetipos, 110 iniciales, vista frontal/lateral/trasera." },
+      { "name": "Animation", "icon": "▶", "desc": "Jerarquía de 32 huesos, IK de 2 huesos, papel cebolla y 15 preajustes." },
+      { "name": "Tilemap", "icon": "▩", "desc": "12 temáticas, autotiles 16/47/Wang, mapas WFC/BSP/celulares y colisiones." },
+      { "name": "Node Graph", "icon": "⌘", "desc": "Editor visual de pipelines tipados con caché determinista por nodo." },
+      { "name": "VFX", "icon": "✦", "desc": "Animaciones procedurales de partículas, cortes, auras mágicas e impactos." },
+      { "name": "UI", "icon": "▭", "desc": "Paneles 9-slice, barras de vida, botones y componentes HUD para RPG." },
+      { "name": "Library", "icon": "▤", "desc": "60+ personajes, escenas y objetos integrados con inserción reversible." },
+      { "name": "Asset Pack", "icon": "▣", "desc": "Genera colecciones coherentes compartiendo paleta, escala y estilo." }
+    ],
+    "exports_title": "Exportaciones Integradas y Almacenamiento",
+    "exports_list": [
+      "PNG (1×–8×)",
+      "Sprite Sheet Empaquetado + JSON",
+      "Tira Horizontal + JSON",
+      "GIF Animado",
+      "APNG Animado",
+      "WebP Sin Pérdida",
+      "Atlas Autotile Extruido",
+      "ZIP de Capas Parallax",
+      "Archivo Portable .pixel.json",
+      "Metadatos Godot y Unity",
+      "Wallpaper 4K / QHD / FHD"
+    ],
+    "stats": [
+      { "value": "11", "label": "espacios" },
+      { "value": "44", "label": "arquetipos" },
+      { "value": "110", "label": "personajes base" },
+      { "value": "18", "label": "biomas" },
+      { "value": "53", "label": "objetos" },
+      { "value": "10+", "label": "formatos" }
+    ],
+    "open_btn": "Abrir Pixel Studio",
+    "open_character_btn": "Probar Character Studio 2.0",
+    "no_account_note": "Sin registro · Autoguardado local en IndexedDB + sincronización en la nube opcional"
+  },
+  "showcase": {
+    "eyebrow": "Galería de Arte Oficial",
+    "title": "Elige entre 50+ Ilustraciones Icónicas de Genshin",
+    "subtitle": "Haz clic en cualquier arte para abrirlo al instante en el Generador de Wallpapers y crear tu fondo de tareas personalizado.",
+    "uhd_badge": "4K UHD",
+    "use_artwork_btn": "Usar Esta Ilustración →",
+    "cards": [
+      {
+        "name": "Natlan: Campeones Saurios",
+        "region": "Natlan (5.0+)",
+        "desc": "Vibrantes paisajes volcánicos y valientes compañeros saurios de la Nación del Pyro."
+      },
+      {
+        "name": "Fontaine: Mascarada de los Culpables",
+        "region": "Fontaine (4.2)",
+        "desc": "La grandeza de la Ópera Epíclesis con Furina y el juicio de Fontaine."
+      },
+      {
+        "name": "Inazuma: Cuando Florece el Cerezo",
+        "region": "Inazuma (2.5)",
+        "desc": "Cerezos sagrados, el Gran Santuario Narukami y el relámpago eterno."
+      },
+      {
+        "name": "Liyue: Colores Fugaces en Vuelo",
+        "region": "Liyue (2.4)",
+        "desc": "El Puerto de Liyue iluminado por miles de linternas del Rito de la Linterna."
+      },
+      {
+        "name": "Sumeru: Pulso de Akasha y Llama Kalpa",
+        "region": "Sumeru (3.2)",
+        "desc": "El Santuario de Surasthana y la sabiduría radiante de la Reina Kusanali."
+      },
+      {
+        "name": "Mondstadt: Bienvenido a Teyvat",
+        "region": "Mondstadt (1.0)",
+        "desc": "Los icónicos acantilados de Estrellacero, el árbol de Levantaviento y el inicio de tu viaje."
+      }
+    ]
+  },
+  "presets": {
+    "eyebrow": "Plantillas en 1 Clic",
+    "title": "Elige una Rutina para Empezar",
+    "subtitle": "¿No sabes por dónde empezar? Elige una configuración prearmada según tu estilo de juego.",
+    "sample_daily": "Tareas Diarias de Ejemplo:",
+    "weekly_bosses": "Jefes Semanales:",
+    "use_template_btn": "Usar Esta Plantilla →",
+    "items": [
+      {
+        "title": "🎯 Farm Diario Intensivo",
+        "desc": "Para viajeros que optimizan resina diaria, experiencia de artefactos y comisiones",
+        "daily": [
+          "4 Comisiones Diarias + Recompensa de Katheryne",
+          "Gastar 160-200 de Resina Condensada en Artefactos",
+          "Recoger 5 Expediciones y Monedas de Relajatetera",
+          "Forjar 30 Minerales de Refinamiento en la Herrería"
+        ],
+        "weekly": [
+          "3 Jefes Semanales con Descuento (Arlecchino / Narval)",
+          "Reputación: 3 Cacerías y 3 Encargos",
+          "Revisar Estrellas del Abismo Espiral Pisos 9-12"
+        ],
+        "notes": "Días de Talentos: Mar/Vie (Guía de la Equidad). Límite de Resina Condensada: 5/5."
+      },
+      {
+        "title": "⚔️ Cazador de Jefes y Talentos",
+        "desc": "Enfocado en ascensión de talentos, dominios semanales y materiales de armas",
+        "daily": [
+          "Comisiones Diarias (60 Protogemas)",
+          "Dominio: Libros de Talento para DPS principal",
+          "Recolección de Especialidades Locales (168 mats)"
+        ],
+        "weekly": [
+          "Jefe Semanal: La Sota (Arlecchino)",
+          "Jefe Semanal: Narval Devoraestrellas",
+          "Jefe Semanal: Guardián del Oasis de Apep",
+          "Comprar Resina Efímera Semanal en la Relajatetera"
+        ],
+        "notes": "Meta de Talentos: 9/9/9. Farmear dominio de armas miércoles y sábado."
+      },
+      {
+        "title": "💎 Ahorrador F2P de Protogemas",
+        "desc": "Controla el pity, protogemas diarias, eventos y ahorros para banners",
+        "daily": [
+          "Reclamar 90 Protogemas de Bendición Lunar",
+          "Completar 4 Comisiones Diarias (60 Protos)",
+          "Check-In Diario en HoYoLAB",
+          "Revisar Tareas de Eventos Temporales"
+        ],
+        "weekly": [
+          "Completar Misiones Semanales del Pase de Batalla",
+          "Reiniciar Transformador Paramétrico",
+          "Reinicio de Teatro Fantástico y Abismo Espiral"
+        ],
+        "notes": "Pity Banner de Personaje: 68/90 (Asegurado). Ahorros: 14.400 Protos (90 Deseos)."
+      }
+    ]
+  },
+  "how_it_works": {
+    "eyebrow": "Dos Flujos Rápidos",
+    "title": "Cómo Funcionan Ambos Estudios en 3 Pasos",
+    "subtitle": "Crea tu wallpaper 4K personalizado en menos de 30 segundos o diseña pixel art listo para videojuegos en tu navegador.",
+    "wallpaper_title": "Flujo del Generador de Wallpapers",
+    "pixel_title": "Flujo de Pixel Studio 3.0",
+    "wallpaper_steps": [
+      {
+        "title": "Ingresa Tareas y Metas",
+        "desc": "Añade tus comisiones diarias, jefes semanales, horarios de farmeo y metas de resina en la barra lateral."
+      },
+      {
+        "title": "Elige Arte y Resolución",
+        "desc": "Selecciona tu ilustración oficial favorita y ajusta la resolución de tu monitor (1080p a 4K)."
+      },
+      {
+        "title": "Genera y Aplica el Fondo",
+        "desc": "Pulsa Generar para crear el PNG en alta resolución, descárgalo y ponlo como fondo de escritorio."
+      }
+    ],
+    "pixel_steps": [
+      {
+        "title": "Elige Espacio o Semilla",
+        "desc": "Empieza desde un lienzo vacío, 110 personajes base, 60 recursos de biblioteca o un generador por semilla."
+      },
+      {
+        "title": "Personaliza, Haz Rig y Anima",
+        "desc": "Edita capas y paletas indexadas, ajusta anatomía/ropa, posa rigs IK de 2 huesos o pinta autotiles 47-blob."
+      },
+      {
+        "title": "Exporta para Juegos o Escritorio",
+        "desc": "Descarga PNGs nítidos, sprite sheets, GIF/APNG/WebP animados, JSON Godot/Unity o wallpapers pixel art 4K."
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "Preguntas Frecuentes",
+    "title": "Todo lo que Necesitas Saber",
+    "subtitle": "Respuestas sobre el Generador de Wallpapers 4K de Genshin y Pixel Studio 3.0.",
+    "items": [
+      {
+        "question": "¿Es gratuito GenshinWallCraft?",
+        "answer": "Sí, GenshinWallCraft (tanto el Generador de Wallpapers como Pixel Studio 3.0) es 100% gratuito y de código abierto, sin suscripciones ni muros de pago."
+      },
+      {
+        "question": "¿Debo crear una cuenta o dar mi UID de Genshin?",
+        "answer": "¡No! Nunca pedimos tu UID de Genshin, contraseña de HoYoverse ni credenciales. El modo invitado permite crear wallpapers y pixel art al instante. Una cuenta gratuita opcional solo sincroniza tus listas y proyectos entre dispositivos."
+      },
+      {
+        "question": "¿Qué es Pixel Studio 3.0 y Character Design Studio 2.0?",
+        "answer": "Pixel Studio 3.0 es un editor procedural completo con 11 espacios de trabajo (Draw, Background, Objects, Characters, Animation, Tilemap, Node Graph, VFX, UI, Library, Asset Pack). Character Design Studio 2.0 añade 44 arquetipos anime, 110 diseños iniciales, proporciones 1:2–1:8, vistas frontal/lateral/trasera, cruce genético y extracción local de referencias."
+      },
+      {
+        "question": "¿Qué formatos de exportación admite Pixel Studio?",
+        "answer": "Exporta PNG escalados 1×–8×, sprite sheets empaquetados y horizontales con JSON, GIF, APNG y WebP sin pérdida animados, atlas autotile extruidos, pilas parallax, archivos .pixel.json, metadatos Godot/Unity y tamaños de wallpaper 1080p/QHD/4K."
+      },
+      {
+        "question": "¿Qué resoluciones admite el generador de wallpapers?",
+        "answer": "Admite 3840×2160 (4K UHD), 2560×1440 (2K QHD), 1920×1080 (Full HD), 1366×768 (Portátil) y 1280×720 (HD) con escalado tipográfico nítido."
+      },
+      {
+        "question": "¿Cómo establezco la imagen descargada como fondo de pantalla?",
+        "answer": "En Windows: haz clic derecho en el PNG descargado y elige 'Establecer como fondo de escritorio'. En macOS: clic derecho y 'Establecer imagen del escritorio'. En Linux: usa tu gestor de archivos o ajustes del entorno."
+      },
+      {
+        "question": "¿Puedo personalizar tareas, jefes semanales y notas?",
+        "answer": "Por supuesto. Puedes añadir, editar, marcar o eliminar comisiones diarias, jefes semanales, rutinas de artefactos y notas libres como días de talentos o pity."
+      },
+      {
+        "question": "¿Pixel Studio funciona sin conexión y guarda automáticamente?",
+        "answer": "Sí. El autoguardado local almacena tu proyecto en IndexedDB 400 ms después de cada edición. Si inicias sesión, también se sincroniza con copias cifradas en la nube."
+      }
+    ]
+  },
+  "cta": {
+    "badge": "Gratis · Rápido · Suite Creativa Dual",
+    "title": "¿Listo para Mejorar tu Escritorio y Crear Pixel Art?",
+    "subtitle": "Crea tu wallpaper de tareas 4K o abre Pixel Studio 3.0 para diseñar sprites animados, personajes anime y tilemaps.",
+    "primary_btn": "Abrir Generador de Wallpapers →",
+    "secondary_btn": "Abrir Pixel Studio 3.0 →"
+  },
+  "footer": {
+    "desc": "Organizador gratuito de wallpapers 4K para Genshin Impact y Pixel Studio 3.0 procedural para creadores y Viajeros.",
+    "copyright": "© {year} GenshinWallCraft. Suite de productividad y creación de código abierto hecha por fans.",
+    "quick_nav": "Navegación Rápida",
+    "creative_studios": "Estudios Creativos",
+    "languages_title": "Idiomas",
+    "legal_policies": "Legal y Políticas",
+    "open_generator": "✦ Abrir Generador de Wallpapers",
+    "open_pixel": "✦ Abrir Pixel Studio 3.0",
+    "sign_in_register": "✦ Iniciar sesión / Registro",
+    "resolutions_note": "Resoluciones: 4K, 2K, 1080p · Exportación: PNG, GIF, APNG, WebP",
+    "privacy": "Política de Privacidad",
+    "terms": "Términos de Servicio",
+    "free_open_source": "100% Gratis y Código Abierto",
+    "no_hoyoverse_login": "Sin Contraseñas HoYoverse ni UID",
+    "disclaimer_prefix": "Aviso: GenshinWallGen es un proyecto no oficial hecho por fans y no está afiliado ni respaldado por Cognosphere / miHoYo. Todos los recursos y marcas de Genshin Impact pertenecen a sus respectivos propietarios. Este proyecto está bajo",
+    "disclaimer_suffix": "con fines educativos."
   },
   "header": {
     "logo": "GenshinWallCraft",
+    "home": "Inicio",
+    "pixel_studio": "▦ Pixel Studio",
     "return_to_landing": "Volver a la página de inicio",
-    "logged_in": "Iniciado sesión",
+    "logged_in": "✓ Sesión iniciada",
+    "logout": "Cerrar sesión",
     "login_register": "Iniciar sesión / Registro",
     "save": "Guardar",
     "generate": "Generar"
   },
+  "sidebar": {
+    "daily_tasks": "Tareas Diarias",
+    "weekly_tasks": "Tareas Semanales",
+    "download_wallpaper": "Descargar Wallpaper"
+  },
   "auth_modal": {
+    "dialog_label": "Inicio de sesión",
+    "close_label": "Cerrar diálogo de cuenta",
     "login": "Iniciar sesión",
     "register": "Registrarse",
     "username": "Usuario",
     "password": "Contraseña",
+    "processing": "Procesando...",
     "logged_in_successfully": "Has iniciado sesión correctamente",
+    "registered_successfully": "Registro completado",
     "authentication_failed": "Falló la autenticación",
     "network_error": "Error de red",
     "dont_have_account": "¿No tienes cuenta? Regístrate",
-    "already_have_account": "¿Ya tienes cuenta? Iniciar sesión"
+    "already_have_account": "¿Ya tienes cuenta? Inicia sesión"
   },
   "legal": {
-    "privacy_policy": "Política de privacidad",
-    "terms_of_service": "Términos y condiciones",
-    "legal_trust_center": "Centro legal y de confianza",
+    "home": "Inicio",
+    "return_home": "Volver al inicio",
+    "pixel_studio": "▦ Pixel Studio",
+    "launch_generator": "Abrir Generador",
+    "privacy_policy": "Política de Privacidad",
+    "terms_of_service": "Términos de Servicio",
+    "legal_trust_center": "Centro Legal y de Confianza",
+    "privacy_subtitle": "Descubre cómo GenshinWallCraft protege tu información: sin contraseñas de HoYoverse, sin UID y funcionamiento local prioritario.",
+    "terms_subtitle": "Reglas y directrices de uso justo para GenshinWallCraft y sus herramientas creativas.",
     "effective_date": "Fecha efectiva: 18 de septiembre de 2026 · Versión 1.2",
-    "overview_commitment": "Resumen y compromiso con la privacidad del jugador",
-    "account_safety": "Garantía absoluta de seguridad de la cuenta",
-    "self_hosted": "Plataforma totalmente autoalojada",
-    "info_collect": "Información que recopilamos",
-    "how_use_data": "Cómo utilizamos tus datos",
-    "no_commercialization": "No comercialización",
-    "storage_cookies_security": "Almacenamiento, cookies y seguridad",
-    "intellectual_property": "Propiedad intelectual y proyecto fan",
-    "your_rights": "Tus derechos y eliminación de datos",
-    "privacy_contact": "Contacto de privacidad"
+    "overview_commitment": "1. Resumen y compromiso con la privacidad",
+    "account_safety": "Garantía absoluta de seguridad:",
+    "self_hosted": "Plataforma totalmente autoalojada:",
+    "info_collect": "2. Información que recopilamos",
+    "how_use_data": "3. Cómo utilizamos tus datos",
+    "no_commercialization": "Sin comercialización:",
+    "storage_cookies_security": "4. Almacenamiento, cookies y seguridad",
+    "intellectual_property": "5. Propiedad intelectual y proyecto fan",
+    "your_rights": "6. Tus derechos y eliminación de datos",
+    "privacy_contact": "7. Contacto de privacidad",
+    "footer_title": "Centro Legal de GenshinWallCraft",
+    "back_home": "Volver al inicio"
   },
   "settings": {
     "settings": "Configuración",
     "background": "Fondo",
+    "random_option": "🎲 Aleatorio",
     "resolution": "Resolución",
     "resolution_1920x1080": "1920×1080 FHD",
     "resolution_2560x1440": "2560×1440 QHD",
@@ -125,10 +525,32 @@
   },
   "preview": {
     "preview": "Vista previa",
+    "alt": "Wallpaper generado",
+    "click_prefix": "Haz clic en",
+    "click_action": "Generar",
+    "click_suffix": "para crear tu wallpaper",
     "click_generate": "Haz clic en Generar para crear tu wallpaper"
   },
   "notes": {
     "notes_title": "Notas / Recordatorios",
-    "placeholder": "Añade una nota o recordatorio…"
+    "placeholder": "Añade un recordatorio o nota…"
+  },
+  "status": {
+    "ready": "Listo",
+    "generating": "Generando wallpaper…",
+    "generated_at": "Última generación: {time}",
+    "generated_in": "Wallpaper generado en {elapsed}s",
+    "generation_error": "Error al generar",
+    "saved": "Guardado ✓",
+    "save_failed": "Error al guardar",
+    "cannot_generate_save_failed": "No se puede generar: falló el guardado",
+    "network_error_saving": "Error de red al guardar",
+    "network_error": "Error de red: {message}",
+    "logged_in": "Sesión iniciada",
+    "logged_out": "Sesión cerrada",
+    "download_started": "Descarga iniciada",
+    "download_failed": "Error al descargar: {message}",
+    "applied_template": "¡Plantilla \"{title}\" aplicada!",
+    "opening_pixel_studio": "Abriendo Pixel Studio…"
   }
 }

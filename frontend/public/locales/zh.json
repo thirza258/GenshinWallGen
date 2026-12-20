@@ -1,118 +1,518 @@
 {
+  "seo": {
+    "title": "GenshinWallCraft - 4K 原神每日任务壁纸生成器 & Pixel Studio 3.0 像素工作室",
+    "description": "将原神每日委托、周本 Boss、树脂提醒与养成笔记直接合成到 50+ 官方 4K 高清壁纸上，并在内置的 Pixel Studio 3.0 中创作程序化像素画、110+ 角色设计、骨骼动画与瓦片地图。完全免费，无需登录！",
+    "keywords": "原神壁纸生成器, 原神每日任务壁纸, 原神周本追踪, 像素画编辑器, 像素角色生成器, 精灵图动画工具, 瓦片地图编辑器, 原神 4K 壁纸",
+    "og_title": "GenshinWallCraft - 4K 原神任务壁纸生成器 & Pixel Studio 3.0",
+    "og_description": "将原神每日委托和周本目标变成 4K 桌面壁纸，或在 Pixel Studio 3.0 中创作可编辑的像素精灵、骨骼角色与自动瓦片地图。",
+    "og_locale": "zh_CN",
+    "og_image_alt": "GenshinWallCraft 4K 壁纸生成器与 Pixel Studio 预览",
+    "pixel_title": "Pixel Studio 3.0 - 免费在线像素画、角色与精灵动画工作室 | GenshinWallCraft",
+    "pixel_description": "拥有 11 个工作区的免费程序化像素画工作室：角色设计工作室 2.0（44 种原型、110 款预设）、双骨骼 IK 绑定、自动瓦片地图、节点图及 GIF/APNG/WebP/Godot/Unity 导出。",
+    "generator_title": "4K 原神每日任务壁纸生成器 | GenshinWallCraft",
+    "generator_description": "在 50+ 原神官方 4K 高清原画上自定义每日委托、周本 Boss 与养成笔记，一键生成并下载桌面壁纸。",
+    "privacy_title": "隐私政策 | GenshinWallCraft",
+    "privacy_description": "了解 GenshinWallCraft 如何通过纯本地访客模式保护您的隐私：无需米哈游账号或 UID，支持可选自托管云同步。",
+    "terms_title": "服务条款 | GenshinWallCraft",
+    "terms_description": "GenshinWallCraft 壁纸生成器与 Pixel Studio 像素工作室的合理使用规范及同人项目免责声明。",
+    "webapp_desc": "结合原神 4K 每日任务桌面壁纸生成器与 Pixel Studio 3.0 程序化像素画、角色绑定、动画和瓦片地图工具的免费网页应用。",
+    "website_desc": "原神每日任务壁纸生成器 & Pixel Studio 3.0"
+  },
+  "brand": {
+    "subtitle": "壁纸生成器 & 像素工作室"
+  },
   "nav": {
     "pixel_studio": "像素工作室",
-    "features": "功能",
-    "wallpapers": "壁纸",
-    "presets": "预设",
-    "how_it_works": "如何工作",
-    "faq": "FAQ"
+    "features": "核心功能",
+    "wallpapers": "壁纸画廊",
+    "presets": "预设模板",
+    "how_it_works": "使用指南",
+    "faq": "常见问题",
+    "language": "语言"
   },
-  "get_started": "开始",
+  "get_started": "立即开始",
+  "auth": {
+    "sign_in": "登录",
+    "logged_in": "✓ 已登录",
+    "logout": "退出登录"
+  },
+  "hero": {
+    "badge": "二合一创意套件 · 4K 任务壁纸生成器 + Pixel Studio 3.0"
+  },
   "headline": {
-    "turn_your_daily_routine": "把你的",
-    "aesthetic_4k_wallpapers": "美学 4K 壁纸"
+    "turn_your_daily_routine": "4K 每日任务壁纸 &",
+    "aesthetic_4k_wallpapers": "程序化像素工作室"
   },
   "subheading": {
-    "overlay_daily_commissions": "将你的日常委员、周 boss 掉落、树脂提醒和农耕笔记直接叠加在官方高分辨率的原神艺术上。",
-    "stay_organized": "保持有条理，保存banner愿望，提升你的桌面布置。"
+    "overlay_daily_commissions": "将每日委托、周本 Boss、树脂提醒和养成笔记直接叠加到 50+ 原神官方 4K 原画上——或在 Pixel Studio 3.0 中创作分层像素画、110+ 角色设计、骨骼动画与自动瓦片地图。",
+    "stay_organized": "完全免费，支持即开即用的访客模式，无需登录米哈游账号或提供 UID。"
   },
   "wallpaper_info_tag": "✦ {region}: {title}",
   "btn": {
-    "launch_generator_free": "免费启动生成器",
-    "explore_wallpapers": "浏览壁纸",
-    "create_pixel_art": "创建像素艺术 →"
+    "launch_generator_free": "启动壁纸生成器",
+    "explore_wallpapers": "浏览官方壁纸",
+    "create_pixel_art": "打开 Pixel Studio 3.0 →"
   },
   "trust": {
-    "100_free_forever": "100% 永久免费",
-    "50_official_4k_artworks": "50+ 官方 4K 资产",
-    "instant_anonymous": "即时匿名模式",
-    "multi_monitor": "多显示器支持"
+    "100_free_forever": "永久 100% 免费",
+    "50_official_4k_artworks": "50+ 官方 4K 原画",
+    "pixel_workspaces": "11 个像素创作工作区",
+    "instant_anonymous": "免登录访客模式",
+    "multi_monitor": "支持多分辨率屏幕"
   },
-  "interactive_live_simulator": "交互式实时模拟",
-  "theme_switcher": "主题切换",
+  "interactive_live_simulator": "交互式实时壁纸模拟器",
+  "theme_switcher": "主题切换器",
   "play_pause": {
-    "pause": "暂停幻灯片",
-    "play": "播放幻灯片"
+    "pause": "暂停",
+    "play": "播放",
+    "pause_title": "暂停轮播",
+    "play_title": "播放轮播"
   },
   "theme_selector": "主题选择",
   "slide_progress": "幻灯片进度",
   "mockup": {
-    "prev_slide": "上一个幻灯片",
-    "next_slide": "下一个幻灯片"
+    "prev_slide": "上一张",
+    "next_slide": "下一张"
   },
   "daily_tasks": {
     "title": "每日委托",
-    "talent_books": "天赋书: 周二 & 周五（指南·公平）",
-    "banner_pity": "祈愿池: 65/90 (下一个 5★ 保证)"
+    "talent_books": "天赋书刷取：周二 / 周五（公平的指引）",
+    "banner_pity": "活动祈愿垫抽：65/90（下次必出 5★）",
+    "items": [
+      "完成 4 个每日委托并找凯瑟琳领奖 (+20 原石)",
+      "在圣遗物秘境消耗 160 浓缩树脂",
+      "收取 5 个探索派遣与尘歌壶洞天宝钱",
+      "在铁匠铺锻造 30 个精锻用魔矿并完成每日纪行"
+    ]
   },
-  "weekly_bosses": "周 boss（30 树脂）",
+  "weekly_bosses": "每周征讨领域（30 树脂减半）",
+  "weekly_items": [
+    "周本 Boss：「仆人」阿蕾奇诺",
+    "周本 Boss：吞星之鲸",
+    "声望任务：3 次讨伐悬赏与 3 次居民请求"
+  ],
   "notes_callout": {
-    "title": "农事笔记与目标",
-    "subtitle": "✦ 天赋书: 周二 & 周五（指南·公平）"
+    "title": "养成笔记与祈愿目标",
+    "subtitle": "✦ 天赋书刷取：周二 / 周五（公平的指引）",
+    "pity": "✦ 活动祈愿垫抽：65/90（下次必出 5★）"
   },
   "quick_launch": {
-    "random_background": "随机背景",
-    "shuffle": "刷新",
-    "edit_studio": "在工作室编辑"
+    "random_background": "随机切换背景",
+    "shuffle": "随机",
+    "edit_studio": "在壁纸工作室中编辑"
   },
   "features": {
-    "section": "生产力与 泽塔特",
-    "description": "master your daily Genshin checklist",
+    "section": "两大创意工作室，一站式集成",
+    "description": "4K 原神桌面效率规划 × 程序化像素艺术创作",
+    "subtitle": "用定制 4K 壁纸随时掌控提瓦特每日安排，或切换至 Pixel Studio 3.0 创作精灵图、角色动画乃至 4K 像素风桌面壁纸。",
     "feature1": {
-      "title": "动态任务与 boss 检视",
-      "desc": "添加、勾选或编辑您的每日委员、200 树脂提醒、探索调度和周域王 boss。"
+      "title": "动态每日任务与周本清单",
+      "desc": "自由添加、勾选或修改每日委托、200 体力上限提醒、探索派遣以及每周征讨领域 Boss。"
     },
     "feature2": {
-      "title": "50+ 官方高分辨率资产",
-      "desc": "包括 Natlan、Fontaine、Sumeru、Inazuma、Liyue 和 Mondstadt 的精美 splashscreen 和 launcher 艺术。"
+      "title": "50+ 官方 4K 原画与主题字体",
+      "desc": "涵盖纳塔至蒙德版本高清立绘与启动器画面，搭配原神经典字体，原生渲染 720p 至 4K UHD 分辨率。"
     },
     "feature3": {
-      "title": "原生 4K & 多分辨率",
-      "desc": "针对 3840×2160 (4K UHD)、2560×1440 (2K QHD)、1920×1080 (FHD) 和 laptop 屏幕渲染锐利的壁纸，零模糊。"
+      "title": "即开即用访客模式 & 云同步",
+      "desc": "无需注册即可立即生成与下载壁纸，也可选用免费账号在多台电脑间同步任务清单与像素工程。"
     },
     "feature4": {
-      "title": "已保存的进度与同步",
-      "desc": "免费账户下，在您的设备间保存任务列表和生成的壁纸历史记录。"
+      "title": "11 个程序化像素工作区",
+      "desc": "集绘画、背景、物件、角色、动画、瓦片地图、节点图、特效、UI、素材库与资源包于一体，全部支持种子复现。"
+    },
+    "feature5": {
+      "title": "角色设计工作室 2.0",
+      "desc": "内置 44 种二次元原型与 110 款初始角色，支持 1:2–1:8 头身比、正/侧/背三视图、基因杂交及本地参考图特征提取。"
+    },
+    "feature6": {
+      "title": "骨骼动画与游戏引擎导出",
+      "desc": "双骨骼 IK/FK 摆姿、15 种动作预设、GIF/APNG/WebP 动图、外扩边缘瓦片图集、Godot/Unity JSON 及 4K 壁纸预设。"
     }
+  },
+  "pixel_studio": {
+    "badge": "Pixel Studio 3.0 & 角色引擎 2.0 · 免费内置",
+    "title": "不止于壁纸生成器。",
+    "title_highlight": "更是一整套程序化像素艺术与动画工作室。",
+    "subtitle": "在 11 个互通工作区中手绘像素画或基于确定性种子自动生成。所有背景、道具、角色骨骼、瓦片地图与特效均保留完整图层、帧赛璐珞与索引调色板，既可用于游戏开发，也能直接导出 4K 桌面壁纸。",
+    "preview_title": "Pixel Studio 3.0",
+    "preview_seed": "种子 7421",
+    "preview_footer_right": "图层 · 帧 · 骨骼 · 约束",
+    "tabs": [
+      {
+        "id": "characters",
+        "label": "角色工作室 2.0",
+        "icon": "♧",
+        "badge": "44 种原型 · 110 款预设",
+        "title": "程序化二次元角色设计工作室",
+        "desc": "通过 7 阶段确定性管线构建原创二次元与 RPG 角色：身份、体型比例（1:2 Q 版到 1:8 高挑）、轮廓优先脸型与 12 种表情、分层发型、服饰及配饰。支持任意参数锁定、分段随机、多方案基因杂交、几何质量评分报告以及纯本地参考图特征提取。",
+        "chips": ["44 种原型", "110 款起始角色", "1:2 – 1:8 头身比", "正 / 侧 / 背视图", "基因杂交繁殖", "本地参考图提取"],
+        "preview_caption": "char-engine-2.0 · 64×64 · 骨骼就绪",
+        "preview_tag": "16/32/48/64/96/128/256 px"
+      },
+      {
+        "id": "environments",
+        "label": "场景与物件",
+        "icon": "▧",
+        "badge": "18 种生态 · 53 种道具",
+        "title": "多层视差世界与模块化物件生成",
+        "desc": "一键生成 18 种生态场景与 16 套三层视差风景——城堡、魔法森林、浮空岛、温馨咖啡馆、樱花小径与赛博街道——每层带独立滚动视差比例。搭配 53 种模块化道具，并可直接以 1920×1080、2K QHD 或 4K 壁纸尺寸输出。",
+        "chips": ["18 种生态地形", "16 套视差场景", "53 种模块化物件", "3 层滚动视差", "4K 壁纸输出预设"],
+        "preview_caption": "forest-clearing · 3 层视差背景",
+        "preview_tag": "确定性种子"
+      },
+      {
+        "id": "animation",
+        "label": "骨骼与动画",
+        "icon": "▶",
+        "badge": "双骨骼 IK · 15 种动作",
+        "title": "模块化傀儡骨骼绑定与精灵表时间轴",
+        "desc": "使用双骨骼 IK 与 FK 调节最多 32 根父子联动骨骼，支持像素对齐吸附与无模糊锐利逆向采样栅格化。可选择 8/12/24 FPS 步进插值或 24 FPS 平滑剪纸插值，自动为披风、长发和翅膀生成次级动态，并内置待机、行走、奔跑、攻击、施法及表情等 15 种动画预设。",
+        "chips": ["最多 32 根骨骼", "双骨骼 IK / FK", "15 种预设动作", "洋葱皮预览", "次级动态效果"],
+        "preview_caption": "walk-cycle · 8 帧 · 12 FPS",
+        "preview_tag": "像素精准对齐"
+      },
+      {
+        "id": "tilemaps",
+        "label": "瓦片地图与节点图",
+        "icon": "▩",
+        "badge": "自动瓦片 · WFC · 节点图",
+        "title": "智能自动拼接、程序化地图与类型化节点管线",
+        "desc": "在 12 种地形主题下使用 16 向、47 块或 16 王氏边规则绘制自动瓦片，支持 X/Y 环绕无缝绘图与九宫格接缝检查。借助波函数坍缩（WFC）、元胞自动机或 BSP 生成连通地牢与地图，或在类型化节点图工作区可视化编排自定义生成流程。",
+        "chips": ["16 / 47 / 王氏规则", "WFC · BSP · 元胞", "X/Y 无缝 + 九宫格", "逐层碰撞网格", "类型化节点图"],
+        "preview_caption": "dungeon-bsp · 47 块自动瓦片",
+        "preview_tag": "1–8 px 边缘外扩"
+      },
+      {
+        "id": "exports",
+        "label": "图层与引擎导出",
+        "icon": "▣",
+        "badge": "索引调色板 · 引擎 JSON",
+        "title": "16 图层、资产包生成与多格式游戏引擎导出",
+        "desc": "支持最多 16 个图层、5 种混合模式、透明剪贴蒙版与 256 色索引调色板（Storybook 32、PICO-8、GameBoy、NES 54，支持导入 .hex/.gpl/.pal）。批量打造风格一致的资产包，并支持 1×–8× 缩放导出 PNG、紧凑/条带精灵表、GIF、APNG、无损 WebP、外扩瓦片图集、视差图层包、.pixel.json 及 Godot/Unity 元数据。",
+        "chips": ["16 图层 · 5 混合", "GIF / APNG / WebP", "紧凑精灵表", "外扩边缘图集", "Godot & Unity JSON"],
+        "preview_caption": "asset-pack · 图集 + metadata.zip",
+        "preview_tag": "IndexedDB + 云同步"
+      }
+    ],
+    "features": [
+      {
+        "icon": "✦",
+        "title": "种子驱动的程序化生成器",
+        "body": "可生成 18 种生态背景、53 种道具、44 种角色原型、VFX 特效与 UI 元素，所有成果均可通过种子 100% 精确复现。"
+      },
+      {
+        "icon": "✎",
+        "title": "完整保留图层、帧与调色板",
+        "body": "所有生成结果都是可继续编辑的工程文件，包含多达 16 个图层、64 帧、索引调色板（.hex/.gpl/.pal）、骨骼与约束，而非扁平图片。"
+      },
+      {
+        "icon": "▶",
+        "title": "骨骼绑定、动画与精灵表",
+        "body": "用双骨骼 IK 摆出姿势，制作带次级动态的关键帧动画，然后导出 GIF、APNG、WebP 或附带引擎数据的精灵图集。"
+      },
+      {
+        "icon": "▩",
+        "title": "瓦片地图、节点图与 4K 壁纸",
+        "body": "生成 16/47/王氏自动瓦片与 WFC/BSP 地图，搭建类型化节点图，或以 1080p、QHD 与 4K 壁纸分辨率直接导出。"
+      }
+    ],
+    "workspaces_title": "11 个互联工作区，一站式完成像素创作",
+    "workspaces_subtitle": "在同一个工程文件内自由切换手绘像素、程序化生成、骨骼动画、瓦片地图与资源打包流程。",
+    "workspaces": [
+      { "name": "Draw", "icon": "✎", "desc": "最高 512×512 的 16 图层画布，支持抖动/图案笔刷、镜像与 X/Y 无缝。" },
+      { "name": "Background", "icon": "▧", "desc": "18 种生态与 3 层视差风景生成，内置 4K 壁纸尺寸预设。" },
+      { "name": "Objects", "icon": "▦", "desc": "53 种模块化道具，精细控制剪影、材质与装配约束。" },
+      { "name": "Characters", "icon": "♧", "desc": "角色引擎 2.0：44 种原型、110 款预设与正/侧/背多视角。" },
+      { "name": "Animation", "icon": "▶", "desc": "32 骨骼层级、双骨骼 IK、洋葱皮预览与 15 种内置动作。" },
+      { "name": "Tilemap", "icon": "▩", "desc": "12 种地形、16/47/王氏自动瓦片、WFC/BSP/元胞地图与碰撞数据。" },
+      { "name": "Node Graph", "icon": "⌘", "desc": "类型化可视化节点编辑器，支持确定性节点缓存。" },
+      { "name": "VFX", "icon": "✦", "desc": "程序化粒子、剑光斩击、魔法阵与受击特效精灵动画。" },
+      { "name": "UI", "icon": "▭", "desc": "九宫格游戏面板、血条、按钮与 RPG 界面 HUD 组件。" },
+      { "name": "Library", "icon": "▤", "desc": "内置 60+ 可搜索角色、场景与道具，支持可撤销盖章插入。" },
+      { "name": "Asset Pack", "icon": "▣", "desc": "统一调色板、分辨率与风格预设，批量输出整套游戏素材包。" }
+    ],
+    "exports_title": "内置导出格式与存储",
+    "exports_list": [
+      "PNG (1×–8× 整数缩放)",
+      "紧凑精灵表 + JSON",
+      "水平长条精灵图 + JSON",
+      "GIF 动图",
+      "APNG 动图",
+      "无损 WebP 动图",
+      "外扩边缘自动瓦片图集",
+      "视差分层图包 ZIP",
+      "便携工程 .pixel.json",
+      "Godot & Unity 元数据",
+      "4K / QHD / FHD 壁纸"
+    ],
+    "stats": [
+      { "value": "11", "label": "创作工作区" },
+      { "value": "44", "label": "角色原型" },
+      { "value": "110", "label": "初始角色" },
+      { "value": "18", "label": "生态地形" },
+      { "value": "53", "label": "模块化道具" },
+      { "value": "10+", "label": "导出格式" }
+    ],
+    "open_btn": "打开 Pixel Studio",
+    "open_character_btn": "体验角色工作室 2.0",
+    "no_account_note": "无需注册 · 浏览器 IndexedDB 本地自动保存 + 可选云同步"
+  },
+  "showcase": {
+    "eyebrow": "官方原画精选",
+    "title": "超过 50 张经典原神版本主视觉壁纸",
+    "subtitle": "点击下方任意原画，立即在壁纸生成器工作室中打开并定制您的专属任务壁纸。",
+    "uhd_badge": "4K UHD",
+    "use_artwork_btn": "使用此原画 →",
+    "cards": [
+      {
+        "name": "纳塔：荣花与炎日之途",
+        "region": "纳塔 (5.0+)",
+        "desc": "炽热的火山地貌与来自火之国度纳塔的勇敢龙伙伴。"
+      },
+      {
+        "name": "枫丹：罪人舞步旋",
+        "region": "枫丹 (4.2)",
+        "desc": "欧庇克莱歌剧院的华丽舞台、芙宁娜与枫丹的审判。"
+      },
+      {
+        "name": "稻妻：薄樱初绽时",
+        "region": "稻妻 (2.5)",
+        "desc": "神樱漫天飞舞、鸣神大社与永恒之雷鸣。"
+      },
+      {
+        "name": "璃月：飞彩镌流年",
+        "region": "璃月 (2.4)",
+        "desc": "海灯节万千霄灯与烟火照亮的璃月港夜空。"
+      },
+      {
+        "name": "须弥：虚空鼓动，劫火高扬",
+        "region": "须弥 (3.2)",
+        "desc": "净善宫与小吉祥草王纳西妲的澄明智慧。"
+      },
+      {
+        "name": "蒙德：欢迎来到提瓦特",
+        "region": "蒙德 (1.0)",
+        "desc": "摘星崖、风起地大树，以及你冒险旅程的起点。"
+      }
+    ]
+  },
+  "presets": {
+    "eyebrow": "一键快捷模板",
+    "title": "选择一套日常规划模板快速开始",
+    "subtitle": "不知从何下手？根据您的游戏习惯选择一套预设的任务清单。",
+    "sample_daily": "示例每日任务：",
+    "weekly_bosses": "每周征讨领域：",
+    "use_template_btn": "套用此模板 →",
+    "items": [
+      {
+        "title": "🎯 每日高强度清体力党",
+        "desc": "适合每天最大化利用树脂、圣遗物狗粮与委托的旅行者",
+        "daily": [
+          "4 个每日委托 + 凯瑟琳领取奖励",
+          "在圣遗物秘境消耗 160–200 浓缩树脂",
+          "收取 5 个探索派遣与尘歌壶洞天宝钱",
+          "在铁匠铺锻造 30 个精锻用魔矿"
+        ],
+        "weekly": [
+          "3 次体力减半周本（仆人 / 吞星之鲸）",
+          "声望任务：3 次讨伐悬赏 & 3 次居民请求",
+          "检查深境螺旋 9–12 层满星进度"
+        ],
+        "notes": "天赋书刷取日：周二/周五（公平的指引）。浓缩树脂上限：5/5。"
+      },
+      {
+        "title": "⚔️ 周本与角色天赋养成党",
+        "desc": "专注角色天赋升级、周本素材与武器突破材料",
+        "daily": [
+          "每日委托 60 原石",
+          "秘境刷取：主力输出角色的天赋书",
+          "采集区域特产（168 个突破素材）"
+        ],
+        "weekly": [
+          "周本 Boss：「仆人」阿蕾奇诺",
+          "周本 Boss：吞星之鲸",
+          "周本 Boss：阿佩普的绿洲守望者",
+          "每周购买尘歌壶须臾树脂"
+        ],
+        "notes": "目标天赋等级：9/9/9。周三、周六刷取武器突破材料。"
+      },
+      {
+        "title": "💎 零氪攒原石抽卡党",
+        "desc": "精准追踪抽卡垫数、每日原石收益、版本活动与保底储备",
+        "daily": [
+          "领取 90 空月祝福原石",
+          "完成 4 个每日委托（60 原石）",
+          "HoYoLAB 每日网页签到",
+          "查看限时版本活动任务"
+        ],
+        "weekly": [
+          "完成每周纪行任务",
+          "重置参量质变仪",
+          "幻想真境剧诗与深境螺旋刷新提醒"
+        ],
+        "notes": "角色池垫数：68/90（大保底）。当前储备：14,400 原石（90 纠缠之缘）。"
+      }
+    ]
+  },
+  "how_it_works": {
+    "eyebrow": "双工作室极速流程",
+    "title": "三步上手两个创作工具",
+    "subtitle": "30 秒内生成专属 4K 任务壁纸，或在浏览器里完成从草稿到游戏导出的像素创作。",
+    "wallpaper_title": "壁纸生成器流程",
+    "pixel_title": "Pixel Studio 3.0 流程",
+    "wallpaper_steps": [
+      {
+        "title": "填写任务与养成目标",
+        "desc": "在侧边栏添加每日委托、周本 Boss、圣遗物刷取计划以及树脂提醒。"
+      },
+      {
+        "title": "选择原画与屏幕分辨率",
+        "desc": "挑选喜欢的角色立绘或版本主视觉，并匹配显示器尺寸（1080p 至 4K）。"
+      },
+      {
+        "title": "一键生成并设为桌面背景",
+        "desc": "点击生成获取高清 PNG 图片，下载后即可直接设为电脑桌面壁纸。"
+      }
+    ],
+    "pixel_steps": [
+      {
+        "title": "选择工作区或随机种子",
+        "desc": "从空白画布、110 款角色预设、60 个内置素材或 11 个工作区的种子生成器出发。"
+      },
+      {
+        "title": "精细编辑、绑定与动画",
+        "desc": "修改分层像素与索引色板，调整角色体型服饰、双骨骼 IK 动作或绘制 47 块自动瓦片。"
+      },
+      {
+        "title": "导出至游戏引擎或桌面",
+        "desc": "下载锐利 PNG、紧凑精灵表、GIF/APNG/WebP 动图、Godot/Unity JSON 或 4K 像素壁纸。"
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "常见问题解答",
+    "title": "您需要了解的一切",
+    "subtitle": "关于 4K 原神任务壁纸生成器与 Pixel Studio 3.0 的常见疑问。",
+    "items": [
+      {
+        "question": "GenshinWallCraft 是完全免费的吗？",
+        "answer": "是的！GenshinWallCraft（包括壁纸生成器和 Pixel Studio 3.0）100% 免费且开源，没有任何付费墙或订阅限制。"
+      },
+      {
+        "question": "需要注册账号或提供原神 UID 吗？",
+        "answer": "完全不需要！我们从不询问您的原神 UID、米哈游密码或任何游戏凭证。访客模式下即可立即生成壁纸与像素画；免费注册账号仅用于在多台设备间同步任务清单和像素工程。"
+      },
+      {
+        "question": "什么是 Pixel Studio 3.0 和角色设计工作室 2.0？",
+        "answer": "Pixel Studio 3.0 是内置于 GenshinWallCraft 的完整程序化像素艺术编辑器，包含 11 个工作区（绘画、背景、物件、角色、动画、瓦片地图、节点图、特效、UI、素材库、资产包）。角色设计工作室 2.0 提供 44 种二次元原型、110 款初始角色、1:2–1:8 体型比例、正/侧/背三视图、基因杂交及纯本地参考图提取。"
+      },
+      {
+        "question": "Pixel Studio 支持导出哪些格式？",
+        "answer": "支持 1×–8× 整数倍 PNG、紧凑及条带精灵表（含 JSON 元数据）、GIF / APNG / 无损 WebP 动图、带 1–8 px 边缘外扩的自动瓦片图集、视差图层包、.pixel.json 工程文件、Godot/Unity 元数据以及 1080p/QHD/4K 壁纸尺寸。"
+      },
+      {
+        "question": "任务壁纸支持哪些屏幕分辨率？",
+        "answer": "支持 3840×2160 (4K UHD)、2560×1440 (2K QHD)、1920×1080 (Full HD)、1366×768 (笔记本) 及 1280×720 (HD)，文字均经过清晰缩放渲染。"
+      },
+      {
+        "question": "下载后如何设置为电脑桌面壁纸？",
+        "answer": "Windows：右键点击下载的 PNG 文件并选择“设置为桌面背景”。macOS：右键图片选择“设定桌面图片”。Linux：在文件管理器中右键图片或通过桌面外观设置即可。"
+      },
+      {
+        "question": "可以自由修改每日任务、周本和备注吗？",
+        "answer": "当然可以。您可以随时添加、编辑、勾选或删除每日委托、周本 Boss、圣遗物规划及天赋书提醒、抽卡垫数等自由笔记。"
+      },
+      {
+        "question": "Pixel Studio 支持离线使用和自动保存吗？",
+        "answer": "支持。每次编辑后 400 毫秒会自动保存至浏览器本地 IndexedDB；登录后还会自动加密同步到云端并提供版本冲突保护。"
+      }
+    ]
+  },
+  "cta": {
+    "badge": "免费 · 极速 · 双创意工作室",
+    "title": "准备好升级桌面并开始创作像素画了吗？",
+    "subtitle": "立即定制您的 4K 原神任务壁纸，或启动 Pixel Studio 3.0 打造动画精灵、二次元角色与瓦片地图。",
+    "primary_btn": "启动壁纸生成器 →",
+    "secondary_btn": "打开 Pixel Studio 3.0 →"
+  },
+  "footer": {
+    "desc": "面向创作者与旅行者的免费 4K 原神每日任务壁纸工具与程序化 Pixel Studio 3.0 像素工作室。",
+    "copyright": "© {year} GenshinWallCraft. 开源同人效率与像素创意套件。",
+    "quick_nav": "快速导航",
+    "creative_studios": "创意工作室",
+    "languages_title": "语言切换",
+    "legal_policies": "法律与隐私",
+    "open_generator": "✦ 打开壁纸生成器",
+    "open_pixel": "✦ 打开 Pixel Studio 3.0",
+    "sign_in_register": "✦ 登录 / 注册",
+    "resolutions_note": "壁纸：4K, 2K, 1080p · 像素导出：PNG, GIF, APNG, WebP",
+    "privacy": "隐私政策",
+    "terms": "服务条款",
+    "free_open_source": "100% 免费开源",
+    "no_hoyoverse_login": "无需米哈游密码或 UID",
+    "disclaimer_prefix": "免责声明：GenshinWallGen 为非官方同人项目，与 Cognosphere / 米哈游无任何关联或授权关系。所有《原神》美术素材与商标归各自权利人所有。本项目托管于",
+    "disclaimer_suffix": "仅供学习交流使用。"
   },
   "header": {
     "logo": "GenshinWallCraft",
+    "home": "首页",
+    "pixel_studio": "▦ 像素工作室",
     "return_to_landing": "返回首页",
-    "logged_in": "已登录",
+    "logged_in": "✓ 已登录",
+    "logout": "退出登录",
     "login_register": "登录 / 注册",
     "save": "保存",
-    "generate": "生成"
+    "generate": "生成壁纸"
+  },
+  "sidebar": {
+    "daily_tasks": "每日任务",
+    "weekly_tasks": "每周任务",
+    "download_wallpaper": "下载壁纸"
   },
   "auth_modal": {
+    "dialog_label": "账号登录",
+    "close_label": "关闭账号弹窗",
     "login": "登录",
     "register": "注册",
     "username": "用户名",
     "password": "密码",
+    "processing": "处理中...",
     "logged_in_successfully": "登录成功",
+    "registered_successfully": "注册成功",
     "authentication_failed": "认证失败",
     "network_error": "网络错误",
-    "dont_have_account": "没有账户吗？ 注册",
-    "already_have_account": "已有账户吗？ 登录"
+    "dont_have_account": "还没有账号？立即注册",
+    "already_have_account": "已有账号？立即登录"
   },
   "legal": {
+    "home": "首页",
+    "return_home": "返回首页",
+    "pixel_studio": "▦ 像素工作室",
+    "launch_generator": "启动生成器",
     "privacy_policy": "隐私政策",
     "terms_of_service": "服务条款",
     "legal_trust_center": "法律与信任中心",
-    "effective_date": "生效日期: 2026年9月18日 · 版本 1.2",
-    "overview_commitment": "概述与玩家隐私承诺",
-    "account_safety": "绝对账号安全保证",
-    "self_hosted": "完全自托管平台",
-    "info_collect": "我们收集的信息",
-    "how_use_data": "我们如何使用您的数据",
-    "no_commercialization": "不商业化",
-    "storage_cookies_security": "存储、cookie与安全",
-    "intellectual_property": "知识产权与粉丝项目",
-    "your_rights": "您的权利与数据删除",
-    "privacy_contact": "隐私联系方式"
+    "privacy_subtitle": "了解 GenshinWallCraft 如何保护您的信息：无需米哈游密码、无需 UID，默认采用纯本地访客存储。",
+    "terms_subtitle": "使用 GenshinWallCraft 及其创意效率工具的规则与合理使用指南。",
+    "effective_date": "生效日期：2026年9月18日 · 版本 1.2",
+    "overview_commitment": "1. 概述与玩家隐私承诺",
+    "account_safety": "绝对账号安全保证：",
+    "self_hosted": "完全自托管平台：",
+    "info_collect": "2. 我们收集的信息",
+    "how_use_data": "3. 我们如何使用您的数据",
+    "no_commercialization": "绝不商业化：",
+    "storage_cookies_security": "4. 本地存储、Cookie 与安全性",
+    "intellectual_property": "5. 知识产权与同人项目声明",
+    "your_rights": "6. 您的权利与数据删除",
+    "privacy_contact": "7. 隐私联系与咨询",
+    "footer_title": "GenshinWallCraft 法律中心",
+    "back_home": "返回首页"
   },
   "settings": {
-    "settings": "设置",
-    "background": "背景",
+    "settings": "壁纸设置",
+    "background": "背景原画",
+    "random_option": "🎲 随机选择",
     "resolution": "分辨率",
     "resolution_1920x1080": "1920×1080 FHD",
     "resolution_2560x1440": "2560×1440 QHD",
@@ -121,14 +521,36 @@
     "resolution_1366x768": "1366×768 笔记本"
   },
   "task": {
-    "add_task": "添加任务..."
+    "add_task": "添加任务…"
   },
   "preview": {
-    "preview": "预览",
-    "click_generate": "点击生成创建你的壁纸"
+    "preview": "实时预览",
+    "alt": "已生成的壁纸",
+    "click_prefix": "点击",
+    "click_action": "生成壁纸",
+    "click_suffix": "立即制作您的桌面壁纸",
+    "click_generate": "点击生成壁纸立即制作您的桌面壁纸"
   },
   "notes": {
     "notes_title": "笔记 / 提醒",
-    "placeholder": "添加提醒或笔记..."
+    "placeholder": "添加一条提醒或养成笔记…"
+  },
+  "status": {
+    "ready": "就绪",
+    "generating": "正在生成壁纸…",
+    "generated_at": "上次生成时间：{time}",
+    "generated_in": "壁纸生成完成，耗时 {elapsed} 秒",
+    "generation_error": "生成失败",
+    "saved": "已保存 ✓",
+    "save_failed": "保存失败",
+    "cannot_generate_save_failed": "无法生成：保存失败",
+    "network_error_saving": "保存时发生网络错误",
+    "network_error": "网络错误：{message}",
+    "logged_in": "已登录",
+    "logged_out": "已退出登录",
+    "download_started": "已开始下载",
+    "download_failed": "下载失败：{message}",
+    "applied_template": "已应用“{title}”模板！",
+    "opening_pixel_studio": "正在打开 Pixel Studio…"
   }
 }

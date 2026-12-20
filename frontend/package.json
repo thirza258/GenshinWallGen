@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.js --outDir .ssr-temp && node scripts/prerender-seo.mjs",
     "fixtures:characters": "node scripts/generate-character-fixtures.mjs",
     "lint": "eslint .",
     "test": "node --test tests/*.test.js",

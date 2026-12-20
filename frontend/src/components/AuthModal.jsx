@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useI18n } from "../i18n/index.js";
 
 const AuthModal = ({
   isOpen,
@@ -7,6 +8,7 @@ const AuthModal = ({
   addToast,
   backendUrl,
 }) => {
+  const { t } = useI18n();
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -15,7 +17,9 @@ const AuthModal = ({
   const BACKEND_URL =
     backendUrl ||
     import.meta.env.VITE_BACKEND_URL ||
-    `${window.location.protocol}//${window.location.hostname}:8009/api`;
+    (typeof window !== "undefined"
+      ? `${window.location.protocol}//${window.location.hostname}:8009/api`
+      : "http://localhost:8009/api");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -32,16 +36,18 @@ const AuthModal = ({
         localStorage.setItem("token", data.access_token);
         onLoginSuccess(data.access_token);
         addToast(
-          `${isLogin ? "Logged in" : "Registered"} successfully`,
+          isLogin
+            ? t("auth_modal.logged_in_successfully")
+            : t("auth_modal.registered_successfully"),
           "success",
         );
         onClose();
       } else {
-        addToast(data.detail || "Authentication failed", "error");
+        addToast(data.detail || t("auth_modal.authentication_failed"), "error");
       }
     } catch (err) {
       console.warn("Auth error:", err);
-      addToast("Network error", "error");
+      addToast(t("auth_modal.network_error"), "error");
     } finally {
       setIsLoading(false);
     }
@@ -53,16 +59,16 @@ const AuthModal = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Account sign in"
+      aria-label={t("auth_modal.dialog_label")}
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 overflow-y-auto"
     >
       <div className="bg-[#FFFCF3] border border-black/20 rounded-2xl w-full max-w-md p-6 shadow-2xl">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-xl font-bold text-[#151D4D]">
-            {isLogin ? "Login" : "Register"}
+            {isLogin ? t("auth_modal.login") : t("auth_modal.register")}
           </h2>
           <button
-            aria-label="Close account dialog"
+            aria-label={t("auth_modal.close_label")}
             onClick={onClose}
             className="min-h-11 min-w-11 text-black/50 hover:text-black"
           >
@@ -85,10 +91,10 @@ const AuthModal = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-black/70 mb-1">
-              Username
+              {t("auth_modal.username")}
             </label>
             <input
-              aria-label="Username"
+              aria-label={t("auth_modal.username")}
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -99,10 +105,10 @@ const AuthModal = ({
           </div>
           <div>
             <label className="block text-sm font-medium text-black/70 mb-1">
-              Password
+              {t("auth_modal.password")}
             </label>
             <input
-              aria-label="Password"
+              aria-label={t("auth_modal.password")}
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -115,20 +121,24 @@ const AuthModal = ({
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-2 rounded-lg bg-gradient-to-r from-[#151D4D] to-[#000000] text-[#FFFCF3] font-semibold hover:shadow-lg transition-all disabled:opacity-50"
+            className="w-full py-2 rounded-lg bg-gradient-to-r from-[#151D4D] to-[#000000] text-[#FFFCF3] font-semibold hover:shadow-lg transition-all disabled:opacity-50 cursor-pointer"
           >
-            {isLoading ? "Processing..." : isLogin ? "Login" : "Register"}
+            {isLoading
+              ? t("auth_modal.processing")
+              : isLogin
+                ? t("auth_modal.login")
+                : t("auth_modal.register")}
           </button>
         </form>
 
         <div className="mt-4 text-center">
           <button
             onClick={() => setIsLogin(!isLogin)}
-            className="text-sm text-[#151D4D] hover:text-black"
+            className="text-sm text-[#151D4D] hover:text-black cursor-pointer"
           >
             {isLogin
-              ? "Don't have an account? Register"
-              : "Already have an account? Login"}
+              ? t("auth_modal.dont_have_account")
+              : t("auth_modal.already_have_account")}
           </button>
         </div>
       </div>

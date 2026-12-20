@@ -1,0 +1,556 @@
+{
+  "seo": {
+    "title": "GenshinWallCraft - 4K Genshin Impact Task Wallpaper Generator & Pixel Studio 3.0",
+    "description": "Generate custom 4K Genshin Impact desktop wallpapers with daily commissions, weekly bosses, resin reminders, and notes — plus build procedural pixel art, 110+ anime characters, rigged animations, and tilemaps in Pixel Studio 3.0. Free, no login required!",
+    "keywords": "genshin impact wallpaper generator, genshin daily task wallpaper, genshin weekly boss tracker, pixel art studio, procedural anime character creator, sprite sheet animator, tilemap autotile editor, genshin 4k wallpapers",
+    "og_title": "GenshinWallCraft - 4K Task Wallpaper Generator & Pixel Studio 3.0",
+    "og_description": "Turn daily Genshin Impact commissions and boss goals into 4K wallpapers, or create procedural sprites, rigged anime characters, and tilemaps in Pixel Studio 3.0.",
+    "og_locale": "en_US",
+    "og_image_alt": "GenshinWallCraft 4K Wallpaper Generator & Pixel Studio Preview",
+    "pixel_title": "Pixel Studio 3.0 - Free Browser Pixel Art, Character & Sprite Animator | GenshinWallCraft",
+    "pixel_description": "Free procedural pixel-art editor with 11 workspaces, Character Design Studio 2.0 (44 archetypes, 110 starters), 2-bone IK rigging, autotile maps, node graphs, and GIF/APNG/WebP/Godot/Unity export.",
+    "generator_title": "4K Genshin Task Wallpaper Generator | GenshinWallCraft",
+    "generator_description": "Customize your daily commissions, weekly trounce bosses, and notes over 50+ official 4K Genshin Impact artworks and download instantly.",
+    "privacy_title": "Privacy Policy | GenshinWallCraft",
+    "privacy_description": "Learn how GenshinWallCraft protects your privacy with offline-first guest mode, no HoYoverse login or UID required, and optional self-hosted sync.",
+    "terms_title": "Terms of Service | GenshinWallCraft",
+    "terms_description": "Fair-use terms and fan-project disclaimer for GenshinWallCraft Wallpaper Generator and Pixel Studio.",
+    "webapp_desc": "Free web application combining a custom 4K Genshin Impact task-overlay desktop wallpaper generator with Pixel Studio 3.0, a procedural pixel art, character rigging, animation, and tilemap suite.",
+    "website_desc": "Genshin Impact Daily Task Wallpaper Generator & Pixel Studio 3.0"
+  },
+  "brand": {
+    "subtitle": "Wallpapers & Pixel Studio"
+  },
+  "nav": {
+    "pixel_studio": "Pixel Studio",
+    "features": "Features",
+    "wallpapers": "Wallpapers",
+    "presets": "Presets",
+    "how_it_works": "How It Works",
+    "faq": "FAQ",
+    "language": "Language"
+  },
+  "get_started": "Get Started",
+  "auth": {
+    "sign_in": "Sign In",
+    "logged_in": "✓ Logged In",
+    "logout": "Logout"
+  },
+  "hero": {
+    "badge": "2-in-1 Creative Suite · 4K Wallpaper Generator + Pixel Studio 3.0"
+  },
+  "headline": {
+    "turn_your_daily_routine": "4K Task Wallpapers &",
+    "aesthetic_4k_wallpapers": "Procedural Pixel Studio"
+  },
+  "subheading": {
+    "overlay_daily_commissions": "Overlay daily commissions, weekly boss drops, resin reminders, and farming notes onto 50+ official 4K Genshin artworks — or craft layered sprites, 110+ anime characters, rigged animations, and autotile maps in Pixel Studio 3.0.",
+    "stay_organized": "Free, instant guest access, and zero HoYoverse account login required."
+  },
+  "wallpaper_info_tag": "✦ {region}: {title}",
+  "btn": {
+    "launch_generator_free": "Launch Wallpaper Generator",
+    "explore_wallpapers": "Explore Wallpapers",
+    "create_pixel_art": "Open Pixel Studio 3.0 →"
+  },
+  "trust": {
+    "100_free_forever": "100% Free Forever",
+    "50_official_4k_artworks": "50+ Official 4K Artworks",
+    "pixel_workspaces": "11 Pixel Art Workspaces",
+    "instant_anonymous": "Instant Anonymous Mode",
+    "multi_monitor": "Multi-Monitor Ready"
+  },
+  "interactive_live_simulator": "Interactive Live Simulator",
+  "theme_switcher": "Theme Switcher",
+  "play_pause": {
+    "pause": "Pause",
+    "play": "Play",
+    "pause_title": "Pause slideshow",
+    "play_title": "Play slideshow"
+  },
+  "theme_selector": "Theme Selector",
+  "slide_progress": "Slide Progress",
+  "mockup": {
+    "prev_slide": "Previous Slide",
+    "next_slide": "Next Slide"
+  },
+  "daily_tasks": {
+    "title": "DAILY COMMISSIONS",
+    "talent_books": "Talent Books: Tuesday & Friday (Guide to Equity)",
+    "banner_pity": "Banner Pity: 65/90 (Next 5★ Guaranteed)",
+    "items": [
+      "4 Daily Commissions + Katheryne (+20 Primos)",
+      "Spend 160 Condensed Resin in Artifact Domain",
+      "Collect 5 Expeditions & Realm Currency",
+      "Forge 30 Mystic Enhancement Ore & Daily BP"
+    ]
+  },
+  "weekly_bosses": "WEEKLY BOSSES (30 RESIN)",
+  "weekly_items": [
+    "Weekly Boss: The Knave (Arlecchino)",
+    "Weekly Boss: All-Devouring Narwhal",
+    "Reputation: 3 Bounties & 3 Requests"
+  ],
+  "notes_callout": {
+    "title": "Farming Notes & Goals",
+    "subtitle": "✦ Talent Books: Tuesday & Friday (Guide to Equity)",
+    "pity": "✦ Banner Pity: 65/90 (Next 5★ Guaranteed)"
+  },
+  "quick_launch": {
+    "random_background": "Random Background",
+    "shuffle": "Shuffle",
+    "edit_studio": "Edit in Wallpaper Studio"
+  },
+  "features": {
+    "section": "Two Creative Studios, One Platform",
+    "description": "4K Genshin Productivity Meets Procedural Pixel Art",
+    "subtitle": "Track your daily Teyvat routine on custom 4K wallpapers, or switch to Pixel Studio 3.0 to design sprites, characters, animations, and even pixel-art wallpapers.",
+    "feature1": {
+      "title": "Dynamic Task & Boss Checklists",
+      "desc": "Add, check off, or edit daily commissions, 200 resin cap reminders, expedition dispatches, and weekly trounce domain bosses."
+    },
+    "feature2": {
+      "title": "50+ Official 4K Artworks & Fonts",
+      "desc": "Choose splashscreens from Natlan to Mondstadt rendered with authentic Genshin typography at 720p, 1080p, 2K QHD, and native 4K UHD."
+    },
+    "feature3": {
+      "title": "Instant Guest Mode & Cloud Sync",
+      "desc": "Generate and download wallpapers immediately without logging in, or use an optional free account to sync tasks and Pixel Studio projects."
+    },
+    "feature4": {
+      "title": "11 Procedural Pixel Workspaces",
+      "desc": "Draw, Background, Objects, Characters, Animation, Tilemap, Node Graph, VFX, UI, Library, and Asset Pack — all deterministic from seeds."
+    },
+    "feature5": {
+      "title": "Character Design Studio 2.0",
+      "desc": "44 anime archetypes, 110 curated starters, 1:2–1:8 anatomy ratios, front/side/back views, genetic breeding, and local reference trait extraction."
+    },
+    "feature6": {
+      "title": "Rigged Animation & Engine Export",
+      "desc": "2-bone IK/FK posing, 15 motion presets, GIF/APNG/WebP, extruded autotiles, Godot/Unity JSON metadata, and 4K wallpaper presets."
+    }
+  },
+  "pixel_studio": {
+    "badge": "Pixel Studio 3.0 & Character Engine 2.0 · Included Free",
+    "title": "Not just a wallpaper generator.",
+    "title_highlight": "A full procedural pixel-art & animation suite.",
+    "subtitle": "Draw by hand or start from deterministic seeds across 11 connected workspaces. Every generated background, prop, character rig, tilemap, and VFX sheet arrives as real editable layers, frame cels, and indexed palettes — ready for games or 4K desktop wallpapers.",
+    "preview_title": "Pixel Studio 3.0",
+    "preview_seed": "seed 7421",
+    "preview_footer_right": "layers · cels · rig · constraints",
+    "tabs": [
+      {
+        "id": "characters",
+        "label": "Character Studio 2.0",
+        "icon": "♧",
+        "badge": "44 Archetypes · 110 Starters",
+        "title": "Procedural Anime Character Design Studio",
+        "desc": "Build original anime & RPG characters through a deterministic 7-stage pipeline: identity, anatomy (1:2 chibi to 1:8 tall anime), silhouette-first faces & 12 expressions, layered hair, garments, and accessories. Lock any parameter, roll individual sections, breed batch variants, inspect heuristic quality checks, or extract broad traits locally from any reference image.",
+        "chips": ["44 Archetypes", "110 Starters", "1:2 – 1:8 Ratios", "Front / Side / Back", "Genetic Breeding", "Local Reference Extraction"],
+        "preview_caption": "char-engine-2.0 · 64×64 · rig ready",
+        "preview_tag": "16/32/48/64/96/128/256 px"
+      },
+      {
+        "id": "environments",
+        "label": "Scenes & Props",
+        "icon": "▧",
+        "badge": "18 Biomes · 53 Props",
+        "title": "Multi-Layer Parallax Worlds & Modular Objects",
+        "desc": "Generate 18 environment biomes and 16 three-layer parallax scenes — castles, enchanted forests, floating islands, cozy cafés, cherry-blossom paths, and cyberpunk streets — complete with individual scroll ratios. Populate scenes with 53 modular props and export directly at 1920×1080, QHD, or 4K wallpaper resolutions.",
+        "chips": ["18 Environments", "16 Parallax Scenes", "53 Modular Props", "3 Scroll Layers", "4K Wallpaper Presets"],
+        "preview_caption": "forest-clearing · 3 parallax layers",
+        "preview_tag": "deterministic seed"
+      },
+      {
+        "id": "animation",
+        "label": "Rig & Animation",
+        "icon": "▶",
+        "badge": "2-Bone IK · 15 Motion Presets",
+        "title": "Modular Puppet Rigging & Sprite-Sheet Timeline",
+        "desc": "Pose parent/child bone chains (up to 32 bones) with two-bone IK and FK, pixel snap, and crisp inverse-sampled rasterization without blurry edges. Choose stepped (8/12/24 FPS) or smooth 24 FPS cutout interpolation, add secondary motion to capes, hair tails, and wings, or apply 15 built-in presets like idle, walk, run, attack, cast, and emotes.",
+        "chips": ["Up to 32 Bones", "2-Bone IK / FK", "15 Presets & Emotes", "Onion Skinning", "Secondary Motion"],
+        "preview_caption": "walk-cycle · 8 frames · 12 FPS",
+        "preview_tag": "crisp pixel snap"
+      },
+      {
+        "id": "tilemaps",
+        "label": "Tilemaps & Node Graph",
+        "icon": "▩",
+        "badge": "Autotiles · WFC · Node Graph",
+        "title": "Smart Autotiling, Procedural Maps & Typed Node Pipelines",
+        "desc": "Paint across 12 terrain themes using 16 cardinal, 47 blob, or 16 Wang edge autotile rules with Wrap X/Y seamless painting and 9-slice seam inspection. Generate connected dungeons and worlds via Wave Function Collapse (WFC), Cellular Automata, or BSP — or wire custom procedural generators visually in the typed Node Graph workspace.",
+        "chips": ["16 / 47 / Wang Rules", "WFC · BSP · Cellular", "Wrap X/Y + 9-Slice", "Collision Grids", "Typed Node Graph"],
+        "preview_caption": "dungeon-bsp · 47-blob autotile",
+        "preview_tag": "1–8 px gutter extrusion"
+      },
+      {
+        "id": "exports",
+        "label": "Layers & Exports",
+        "icon": "▣",
+        "badge": "Indexed Palettes · Engine JSON",
+        "title": "16 Layers, Asset Packs & Game-Ready Multi-Format Exports",
+        "desc": "Work with up to 16 layers, 5 blend modes, alpha clipping, and 256-color indexed palettes (Storybook 32, PICO-8, GameBoy, NES 54, plus .hex/.gpl/.pal import). Build style-consistent Asset Packs and export at 1×–8× scale to PNG, packed/strip sprite sheets, GIF, APNG, lossless WebP, extruded tile atlases, parallax stacks, .pixel.json, and Godot/Unity JSON.",
+        "chips": ["16 Layers · 5 Blends", "GIF / APNG / WebP", "Packed Sprite Sheets", "Extruded Atlases", "Godot & Unity JSON"],
+        "preview_caption": "asset-pack · atlas + metadata.zip",
+        "preview_tag": "IndexedDB + Cloud Sync"
+      }
+    ],
+    "features": [
+      {
+        "icon": "✦",
+        "title": "Seeded procedural generators",
+        "body": "Create 18 environment biomes, 53 modular props, 44 character archetypes, VFX and UI elements. Every result is 100% reproducible from its seed."
+      },
+      {
+        "icon": "✎",
+        "title": "Real layers, cels and palettes",
+        "body": "Generated art arrives as an editable project with up to 16 layers, 64 frames, indexed palettes (.hex/.gpl/.pal), rigs and constraints — never a flat image."
+      },
+      {
+        "icon": "▶",
+        "title": "Rig, animate and sprite-sheet",
+        "body": "Pose characters with two-bone IK, build keyframed animations with secondary motion, then export GIF, APNG, WebP or sprite sheets with engine metadata."
+      },
+      {
+        "icon": "▩",
+        "title": "Tilemaps, node graphs & 4K wallpapers",
+        "body": "Generate 16/47/Wang autotiles and WFC/BSP maps, compose typed Node Graphs, or export scenes at 1080p, QHD, and 4K wallpaper presets."
+      }
+    ],
+    "workspaces_title": "11 Connected Workspaces in One Studio",
+    "workspaces_subtitle": "Move freely between hand-pixeling, procedural generation, rigging, tilemaps, and pack assembly inside a single unified project.",
+    "workspaces": [
+      { "name": "Draw", "icon": "✎", "desc": "16-layer canvas up to 512×512, dither/pattern brushes, mirror & Wrap X/Y." },
+      { "name": "Background", "icon": "▧", "desc": "18 biomes & 3-layer parallax landscapes with 4K wallpaper presets." },
+      { "name": "Objects", "icon": "▦", "desc": "53 modular props with silhouette, material & constraint controls." },
+      { "name": "Characters", "icon": "♧", "desc": "Character Engine 2.0: 44 archetypes, 110 starters, front/side/back views." },
+      { "name": "Animation", "icon": "▶", "desc": "32-bone hierarchy, 2-bone IK, onion skinning & 15 motion presets." },
+      { "name": "Tilemap", "icon": "▩", "desc": "12 terrain themes, 16/47/Wang autotiles, WFC/BSP/cellular maps & collision." },
+      { "name": "Node Graph", "icon": "⌘", "desc": "Typed visual pipeline editor with deterministic node caching." },
+      { "name": "VFX", "icon": "✦", "desc": "Procedural particle, slash, magic aura, and impact sprite animations." },
+      { "name": "UI", "icon": "▭", "desc": "9-slice game panels, health bars, buttons, and RPG HUD components." },
+      { "name": "Library", "icon": "▤", "desc": "60+ searchable built-in characters, scenes & props with undoable stamping." },
+      { "name": "Asset Pack", "icon": "▣", "desc": "Generate cohesive multi-asset packs sharing palette, scale, and style." }
+    ],
+    "exports_title": "Built-in Exports & Storage",
+    "exports_list": [
+      "PNG (1×–8×)",
+      "Packed Sprite Sheet + JSON",
+      "Horizontal Strip + JSON",
+      "Animated GIF",
+      "Animated APNG",
+      "Lossless WebP",
+      "Extruded Autotile Atlas",
+      "Parallax Stack ZIP",
+      "Portable .pixel.json",
+      "Godot & Unity Metadata",
+      "4K / QHD / FHD Wallpaper"
+    ],
+    "stats": [
+      { "value": "11", "label": "workspaces" },
+      { "value": "44", "label": "character archetypes" },
+      { "value": "110", "label": "starter characters" },
+      { "value": "18", "label": "environment biomes" },
+      { "value": "53", "label": "modular props" },
+      { "value": "10+", "label": "export formats" }
+    ],
+    "open_btn": "Open Pixel Studio",
+    "open_character_btn": "Try Character Studio 2.0",
+    "no_account_note": "No account required · Local IndexedDB autosave + optional cloud sync"
+  },
+  "showcase": {
+    "eyebrow": "Official Artwork Showcase",
+    "title": "Choose from 50+ Iconic Genshin Splashscreens",
+    "subtitle": "Click any artwork below to immediately open it in the Wallpaper Generator studio and craft your custom task wallpaper.",
+    "uhd_badge": "4K UHD",
+    "use_artwork_btn": "Use This Artwork →",
+    "cards": [
+      {
+        "name": "Natlan: Saurian Champions",
+        "region": "Natlan (5.0+)",
+        "desc": "Vibrant volcanic landscapes and brave Saurian companions from the Nation of Pyro."
+      },
+      {
+        "name": "Fontaine: Masquerade of the Guilty",
+        "region": "Fontaine (4.2)",
+        "desc": "The grandeur of the Opera Epiclese featuring Furina and the judgment of Fontaine."
+      },
+      {
+        "name": "Inazuma: When the Sakura Bloom",
+        "region": "Inazuma (2.5)",
+        "desc": "Sacred Sakura blossoms, the Narukami Shrine, and eternal lightning."
+      },
+      {
+        "name": "Liyue: Fleeting Colors in Flight",
+        "region": "Liyue (2.4)",
+        "desc": "Liyue Harbor illuminated by thousands of Lantern Rite lanterns and fireworks."
+      },
+      {
+        "name": "Sumeru: Akasha Pulses & Kalpa Flame",
+        "region": "Sumeru (3.2)",
+        "desc": "The Sanctuary of Surasthana and the radiant wisdom of Lord Kusanali."
+      },
+      {
+        "name": "Mondstadt: Welcome to Teyvat",
+        "region": "Mondstadt (1.0)",
+        "desc": "The iconic cliffs of Starsnatch, Windrise tree, and the beginning of your journey."
+      }
+    ]
+  },
+  "presets": {
+    "eyebrow": "1-Click Starters",
+    "title": "Select a Routine Template to Get Started",
+    "subtitle": "Not sure where to begin? Choose one of our pre-configured task setups tailored for different traveler playstyles.",
+    "sample_daily": "Sample Daily Tasks:",
+    "weekly_bosses": "Weekly Bosses:",
+    "use_template_btn": "Use This Template →",
+    "items": [
+      {
+        "title": "🎯 Hardcore Daily Farmer",
+        "desc": "For Travelers maximizing daily resin, artifact exp, and commissions",
+        "daily": [
+          "4 Daily Commissions + Katheryne Reward",
+          "Spend 160-200 Condensed Resin on Artifacts",
+          "Collect 5 Expeditions & Teapot Realm Currency",
+          "Craft 30 Mystic Enhancement Ore at Blacksmith"
+        ],
+        "weekly": [
+          "3 Discounted Weekly Bosses (Arlecchino / Narwhal)",
+          "Reputation: 3 Bounties & 3 Requests",
+          "Spiral Abyss Floor 9-12 Stars Check"
+        ],
+        "notes": "Talent Book Days: Tue/Fri (Guide to Equity). Condensed resin cap: 5/5."
+      },
+      {
+        "title": "⚔️ Weekly Boss & Talent Hunter",
+        "desc": "Focus on talent ascensions, weekly trounce domains, and weapon materials",
+        "daily": [
+          "Daily Commission 60 Primogems",
+          "Domain Run: Talent Books for main DPS",
+          "Local Specialty gathering (168 mats)"
+        ],
+        "weekly": [
+          "Trounce Boss: The Knave (Arlecchino)",
+          "Trounce Boss: All-Devouring Narwhal",
+          "Trounce Boss: Guardian of Apep's Oasis",
+          "Weekly Teapot Transient Resin Purchase"
+        ],
+        "notes": "Talents target: 9/9/9. Farm Weapon domain on Wednesday & Saturday."
+      },
+      {
+        "title": "💎 F2P Primogem & Banner Saver",
+        "desc": "Track pity counter, daily primogems, events, and banner savings",
+        "daily": [
+          "Claim 90 Welkin Moon Primogems",
+          "Complete 4 Daily Commissions (60 Primos)",
+          "HoYoLAB Daily Web Check-In",
+          "Check Limited-Time Version Event Tasks"
+        ],
+        "weekly": [
+          "Clear Weekly Battle Pass Missions",
+          "Parametric Transformer Reset",
+          "Imaginarium Theater & Spiral Abyss Reset"
+        ],
+        "notes": "Character Banner Pity: 68/90 (Guaranteed). Savings: 14,400 Primos (90 Fates)."
+      }
+    ]
+  },
+  "how_it_works": {
+    "eyebrow": "Two Fast Workflows",
+    "title": "How Both Studios Work in 3 Steps",
+    "subtitle": "Generate a personalized 4K task wallpaper in under 30 seconds, or craft game-ready pixel art directly in your browser.",
+    "wallpaper_title": "Wallpaper Generator Workflow",
+    "pixel_title": "Pixel Studio 3.0 Workflow",
+    "wallpaper_steps": [
+      {
+        "title": "Enter Tasks & Goals",
+        "desc": "Add your daily commissions, weekly trounce bosses, artifact farming schedules, and resin goals in the sidebar."
+      },
+      {
+        "title": "Select Artwork & Size",
+        "desc": "Choose your favorite character splashscreen or regional launcher artwork and set your monitor resolution (1080p to 4K)."
+      },
+      {
+        "title": "Generate & Set Wallpaper",
+        "desc": "Click Generate to produce the high-res PNG file, download it, and set it as your computer desktop background."
+      }
+    ],
+    "pixel_steps": [
+      {
+        "title": "Pick a Workspace or Seed",
+        "desc": "Start from a blank canvas, one of 110 character starters, 60 library assets, or a seeded generator across 11 workspaces."
+      },
+      {
+        "title": "Customize, Rig & Animate",
+        "desc": "Edit individual layers and indexed palettes, tune character anatomy/outfits, pose 2-bone IK rigs, or paint 47-blob autotiles."
+      },
+      {
+        "title": "Export for Games or Desktop",
+        "desc": "Download crisp PNGs, packed sprite sheets, animated GIF/APNG/WebP, Godot/Unity JSON, or 4K pixel-art wallpapers."
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "Frequently Asked Questions",
+    "title": "Everything You Need to Know",
+    "subtitle": "Answers about the 4K Genshin Task Wallpaper Generator and Pixel Studio 3.0.",
+    "items": [
+      {
+        "question": "Is GenshinWallCraft free to use?",
+        "answer": "Yes, GenshinWallCraft (both the Wallpaper Generator and Pixel Studio 3.0) is 100% free and open-source. You can generate unlimited high-resolution wallpapers and pixel assets without any subscriptions or paywalls."
+      },
+      {
+        "question": "Do I need to create an account or provide my Genshin UID?",
+        "answer": "No! We never ask for your Genshin UID, HoYoverse password, or credentials. Anonymous mode lets you craft wallpapers and pixel art instantly. Creating a free optional account simply syncs your task list and Pixel Studio projects across devices."
+      },
+      {
+        "question": "What is Pixel Studio 3.0 & Character Design Studio 2.0?",
+        "answer": "Pixel Studio 3.0 is a full procedural pixel-art editor built into GenshinWallCraft with 11 workspaces (Draw, Background, Objects, Characters, Animation, Tilemap, Node Graph, VFX, UI, Library, Asset Pack). Character Design Studio 2.0 adds 44 anime archetypes, 110 starter characters, 1:2–1:8 anatomy ratios, front/side/back views, genetic breeding, and local reference trait extraction."
+      },
+      {
+        "question": "What export formats does Pixel Studio support?",
+        "answer": "Pixel Studio exports 1×–8× scaled PNGs, packed and horizontal sprite sheets with JSON metadata, animated GIF, APNG, and lossless WebP, extruded autotile atlases (1–8 px gutters), parallax layer stacks, portable .pixel.json files, Godot/Unity metadata, and 1080p/QHD/4K wallpaper sizes."
+      },
+      {
+        "question": "What screen resolutions are supported for task wallpapers?",
+        "answer": "We support 3840×2160 (4K UHD), 2560×1440 (2K QHD), 1920×1080 (Full HD), 1366×768 (Laptop), and 1280×720 (HD). Every wallpaper is rendered with crisp font scaling."
+      },
+      {
+        "question": "How do I set the downloaded image as my desktop background?",
+        "answer": "On Windows: Right-click the downloaded PNG file and select 'Set as desktop background'. On macOS: Right-click the image and select 'Set Desktop Picture'. On Linux: Right-click the wallpaper in your file manager or use your desktop environment settings."
+      },
+      {
+        "question": "Can I customize tasks, weekly bosses, and notes?",
+        "answer": "Absolutely. You can add, edit, check off, or delete daily commissions, weekly trounce bosses, artifact farming schedules, and custom freeform notes (like talent book days or banner pity counters)."
+      },
+      {
+        "question": "Does Pixel Studio work offline and save automatically?",
+        "answer": "Yes. Local autosave stores your current Pixel Studio project in your browser's IndexedDB 400 ms after every edit. If you sign in, encrypted cloud snapshots also sync automatically with revision conflict protection."
+      }
+    ]
+  },
+  "cta": {
+    "badge": "Free · Fast · Dual Creative Suite",
+    "title": "Ready to Upgrade Your Desktop & Craft Pixel Art?",
+    "subtitle": "Create your custom 4K Genshin task wallpaper or launch Pixel Studio 3.0 to design animated sprites, anime characters, and tilemaps.",
+    "primary_btn": "Launch Wallpaper Generator →",
+    "secondary_btn": "Open Pixel Studio 3.0 →"
+  },
+  "footer": {
+    "desc": "Free 4K Genshin Impact daily task wallpaper organizer and procedural Pixel Studio 3.0 for creators and Travelers.",
+    "copyright": "© {year} GenshinWallCraft. Open-source fan-made productivity & creative suite.",
+    "quick_nav": "Quick Navigation",
+    "creative_studios": "Creative Studios",
+    "languages_title": "Languages",
+    "legal_policies": "Legal & Policies",
+    "open_generator": "✦ Open Wallpaper Generator",
+    "open_pixel": "✦ Open Pixel Studio 3.0",
+    "sign_in_register": "✦ Sign In / Register",
+    "resolutions_note": "Resolutions: 4K, 2K, 1080p · Exports: PNG, GIF, APNG, WebP",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "free_open_source": "100% Free & Open-Source",
+    "no_hoyoverse_login": "No HoYoverse Passwords or UID",
+    "disclaimer_prefix": "Disclaimer: GenshinWallGen is an unofficial fan-made project and is not affiliated with or endorsed by Cognosphere / miHoYo. All Genshin Impact assets and trademarks belong to their respective owners. This project is under",
+    "disclaimer_suffix": "for educational purposes."
+  },
+  "header": {
+    "logo": "GenshinWallCraft",
+    "home": "Home",
+    "pixel_studio": "▦ Pixel Studio",
+    "return_to_landing": "Return to Landing Page",
+    "logged_in": "✓ Logged in",
+    "logout": "Logout",
+    "login_register": "Login / Register",
+    "save": "Save",
+    "generate": "Generate"
+  },
+  "sidebar": {
+    "daily_tasks": "Daily Tasks",
+    "weekly_tasks": "Weekly Tasks",
+    "download_wallpaper": "Download Wallpaper"
+  },
+  "auth_modal": {
+    "dialog_label": "Account sign in",
+    "close_label": "Close account dialog",
+    "login": "Login",
+    "register": "Register",
+    "username": "Username",
+    "password": "Password",
+    "processing": "Processing...",
+    "logged_in_successfully": "Logged in successfully",
+    "registered_successfully": "Registered successfully",
+    "authentication_failed": "Authentication failed",
+    "network_error": "Network error",
+    "dont_have_account": "Don't have an account? Register",
+    "already_have_account": "Already have an account? Login"
+  },
+  "legal": {
+    "home": "Home",
+    "return_home": "Return to Home",
+    "pixel_studio": "▦ Pixel Studio",
+    "launch_generator": "Launch Generator",
+    "privacy_policy": "Privacy Policy",
+    "terms_of_service": "Terms of Service",
+    "legal_trust_center": "Legal & Trust Center",
+    "privacy_subtitle": "Learn how GenshinWallCraft protects your information. We prioritize your privacy: no HoYoverse passwords, no UID requirements, and full offline-first capability.",
+    "terms_subtitle": "The rules and fair-use guidelines governing your use of GenshinWallCraft and its creative productivity tools.",
+    "effective_date": "Effective Date: September 18, 2026 · Version 1.2",
+    "overview_commitment": "1. Overview & Commitment to Player Privacy",
+    "account_safety": "Absolute Account Safety Guarantee:",
+    "self_hosted": "Fully Self-Hosted Platform:",
+    "info_collect": "2. Information We Collect",
+    "how_use_data": "3. How We Use Your Data",
+    "no_commercialization": "No Commercialization:",
+    "storage_cookies_security": "4. Storage, Cookies & Security",
+    "intellectual_property": "5. Intellectual Property & Fan Project Disclaimer",
+    "your_rights": "6. Your Rights & Data Deletion",
+    "privacy_contact": "7. Privacy Contact & Inquiries",
+    "footer_title": "GenshinWallCraft Legal Center",
+    "back_home": "Back to Home"
+  },
+  "settings": {
+    "settings": "Settings",
+    "background": "Background",
+    "random_option": "🎲 Random",
+    "resolution": "Resolution",
+    "resolution_1920x1080": "1920×1080 FHD",
+    "resolution_2560x1440": "2560×1440 QHD",
+    "resolution_3840x2160": "3840×2160 4K",
+    "resolution_1280x720": "1280×720 HD",
+    "resolution_1366x768": "1366×768 Laptop"
+  },
+  "task": {
+    "add_task": "Add task…"
+  },
+  "preview": {
+    "preview": "Preview",
+    "alt": "Generated wallpaper",
+    "click_prefix": "Click",
+    "click_action": "Generate",
+    "click_suffix": "to create your wallpaper",
+    "click_generate": "Click Generate to create your wallpaper"
+  },
+  "notes": {
+    "notes_title": "Notes / Reminders",
+    "placeholder": "Add a reminder or note…"
+  },
+  "status": {
+    "ready": "Ready",
+    "generating": "Generating wallpaper…",
+    "generated_at": "Last generated: {time}",
+    "generated_in": "Wallpaper generated in {elapsed}s",
+    "generation_error": "Generation error",
+    "saved": "Saved ✓",
+    "save_failed": "Save failed",
+    "cannot_generate_save_failed": "Cannot generate: save failed",
+    "network_error_saving": "Network error while saving",
+    "network_error": "Network error: {message}",
+    "logged_in": "Logged in",
+    "logged_out": "Logged out",
+    "download_started": "Download started",
+    "download_failed": "Download failed: {message}",
+    "applied_template": "Applied \"{title}\" template!",
+    "opening_pixel_studio": "Opening Pixel Studio…"
+  }
+}

@@ -1,5 +1,5 @@
-
 import { useState, useEffect } from "react";
+import { useI18n } from "../i18n/index.js";
 
 const SettingsSection = ({
   resolution,
@@ -7,6 +7,7 @@ const SettingsSection = ({
   selectedImage,
   onImageChange,
 }) => {
+  const { t } = useI18n();
   const [sourceImages, setSourceImages] = useState([]);
   const [imagesLoading, setImagesLoading] = useState(true);
 
@@ -33,18 +34,20 @@ const SettingsSection = ({
   return (
     <div>
       <div className="font-mono text-xs tracking-wider uppercase text-[#151D4D] mb-3">
-        Settings
+        {t("settings.settings")}
       </div>
       <div className="bg-[#FFFCF3] border border-black/15 rounded-xl p-5 space-y-5">
         <div className="flex justify-between items-center">
-          <span className="text-black/70 text-sm">Background</span>
+          <span className="text-black/70 text-sm">
+            {t("settings.background")}
+          </span>
           <select
             value={selectedImage}
             onChange={onImageChange}
             disabled={imagesLoading}
             className="bg-[#FFFCF3] border border-black/15 rounded-lg px-3 py-1.5 text-black text-sm outline-none focus:border-[#151D4D] max-w-[180px] truncate"
           >
-            <option value="random">🎲 Random</option>
+            <option value="random">{t("settings.random_option")}</option>
             {sourceImages.map((name) => (
               <option key={name} value={name}>
                 {name}
@@ -53,17 +56,25 @@ const SettingsSection = ({
           </select>
         </div>
         <div className="flex justify-between items-center">
-          <span className="text-black/70 text-sm">Resolution</span>
+          <span className="text-black/70 text-sm">
+            {t("settings.resolution")}
+          </span>
           <select
             value={resolution}
             onChange={onResolutionChange}
             className="bg-[#FFFCF3] border border-black/15 rounded-lg px-3 py-1.5 text-black text-sm outline-none focus:border-[#151D4D]"
           >
-            <option value="1920x1080">1920×1080 FHD</option>
-            <option value="2560x1440">2560×1440 QHD</option>
-            <option value="3840x2160">3840×2160 4K</option>
-            <option value="1280x720">1280×720 HD</option>
-            <option value="1366x768">1366×768 Laptop</option>
+            <option value="1920x1080">
+              {t("settings.resolution_1920x1080")}
+            </option>
+            <option value="2560x1440">
+              {t("settings.resolution_2560x1440")}
+            </option>
+            <option value="3840x2160">
+              {t("settings.resolution_3840x2160")}
+            </option>
+            <option value="1280x720">{t("settings.resolution_1280x720")}</option>
+            <option value="1366x768">{t("settings.resolution_1366x768")}</option>
           </select>
         </div>
       </div>
