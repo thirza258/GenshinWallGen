@@ -4,7 +4,7 @@ Pixel Studio implements the three creation workflows in the Pixel Studio PRD as 
 
 ## Creating artwork
 
-**Pixel sprites:** start with a blank canvas or a sample. Draw with a pencil, erase, fill connected regions, pick colors, draw lines and rectangle outlines, or paint dithered and repeating patterns. Library includes 15 props and sprites: the original sprout, crystal, and heart, plus potions, a spellbook, a treasure chest, a lantern, coffee, a cat, a bento box, a school bag, flowers, a love letter, an umbrella, and a gift. Right-click the canvas to erase and right-click a palette swatch to select a secondary color. The secondary color is used for dithering and patterns.
+**Pixel sprites:** start with a blank canvas or a sample. Draw with a pencil, erase, fill connected regions, pick colors, draw lines, rectangles, ellipses, and gradients, shade, or paint dithered and repeating patterns. Library includes 15 props and sprites: the original sprout, crystal, and heart, plus potions, a spellbook, a treasure chest, a lantern, coffee, a cat, a bento box, a school bag, flowers, a love letter, an umbrella, and a gift. Right-click the canvas to erase and right-click a palette swatch to select a secondary color. The secondary color is used for dithering and patterns.
 
 **Modular characters:** choose from 24 human characters across Fantasy, Cozy, School life, and Romcom, alongside the original humanoid male/female, knight, goblin, and quadruped bases. The human cast includes adventurers, a mage, café staff, students, and romantic leads with varied skin tones, hair, outfits, and accessories. Every character has a parent/child hierarchy with shared pixel artwork. Hair and accessories follow the head; sleeves, hands, clothing, and footwear remain editable parts. Select bones in Rig or click a limb with the Pose tool. Drag to rotate, change parent or attachment position, and edit its pivot. The selected bone's children follow its rotation. Double-click a limb or choose Edit part pixels to draw locally; the part changes in every frame. The part library provides hair, armor, and a blade replacement.
 
@@ -14,29 +14,59 @@ Duplicate a keyframe, adjust a pose, and set the time to the next pose using Dur
 
 Enable Wrap X/Y to paint through opposite edges and connect terrain across them. The 9-slice view repeats the canvas in a 3 × 3 arrangement to inspect seams. The pattern brushes create repeatable brick, stone, or foliage textures; choose dimensions divisible by a pattern's period when an exact repeat is needed. Parallax preview moves visible layers horizontally using their individual scroll ratios; editing pauses while the preview runs.
 
+### Drawing tools and selections
+
+The same tools work on sprite cels, tiles, and single rig parts opened with **Edit part pixels**.
+
+- **Select (M):** drag to select, drag inside to move, click outside to deselect. Arrow keys nudge by 1 px and Shift+arrow by 10 px. While something is selected, drawing, filling, and transforms stay inside it.
+- **Clipboard:** Ctrl/Cmd+A, C, X, V, and D select all, copy, cut, paste, and deselect. Delete clears the selection. The clipboard belongs to the studio, not to the system, and pasted colors are matched to the current palette.
+- **Rectangle (R) and Ellipse (U):** outlined or filled. Hold Shift for squares, circles, and 45° lines, or use the panel toggle on touch screens.
+- **Gradient (N):** a dithered blend from the primary to the secondary color with a Bayer 2, 4, or 8 pattern.
+- **Shade (O):** steps pixels to the next lighter or darker palette color. Right-drag does the opposite. Colors without a similar neighbour in the palette stay as they are.
+- **Brush options:** square or round, pixel-perfect lines, and connected or global fill.
+- **Transform:** flip (Shift+H, Shift+V), rotate by 90°, shift with wraparound, outline in the primary color (Shift+O), and replace the primary color with the secondary (Shift+R).
+
+Rotation keeps the canvas size, so non-square cels and parts can lose pixels over the edge. A notice appears when that happens, and undo restores them. Selections and transforms change pixels, not autotile terrain.
+
 ## Procedural Character Design Studio 2.0
 
 The **Characters** workspace is a structured anime character-design studio built on the same indexed renderer, rig hierarchy, animation and project format as the rest of Pixel Studio. It replaces the old generic humanoid construction with a deterministic multi-stage pipeline:
 
 1. **Archetype and identity** — 44 original starting archetypes across masculine, feminine, androgynous presentations, including knight, mage, student, rogue, idol, noble, cyberpunk, magical girl/boy, villain, priestess, beastfolk, demon, and angel. Archetypes are starting points; every identity, body, face, hair, outfit, and color control stays editable.
-2. **Anatomy** — configurable head-to-body ratio from 1:2 to 1:8 with chibi, super-deformed, anime RPG, standard anime, and tall anime presets. Shoulder, chest, waist, hip, torso, arm, leg, neck, hand, foot, muscle, softness, and left/right limb controls feed one shared anchor layout. Clothing, hair, and rig joints derive from that layout, so changing the build does not detach garments.
+2. **Anatomy** — configurable head-to-body ratio from 1:2 to 1:8 with chibi, super-deformed, anime RPG, standard anime, and tall anime presets. Each preset is a complete set of measurements. Shoulder, chest, waist, hip, torso, arm, leg, neck, hand, foot, muscle, softness, and left/right limb controls feed one shared anchor layout. Clothing, hair, and rig joints derive from that layout, so changing the build does not detach garments.
 3. **Face** — silhouette-first anime heads with procedural jaw, cheek, and chin shaping. Eye systems include large, anime, round, narrow, sharp, droopy, happy, sleepy, hunter, and soft styles; iris shapes, heterochromia, highlights, lashes, brows, nose, mouth, blush, freckles, scars, markings, makeup, species ears, horns, tusks, and halos. Expressions cover neutral, happy, sad, angry, surprised, embarrassed, confident, sleepy, tired, determined, crying, and smug.
 4. **Hair** — layered back hair, bangs, side locks, ponytails/twin tails, braids, curls, ringlets, afro, wolf cut, undercut, asymmetrical, ahoge, ornamental, and bun silhouettes. Hair uses directional shading, explicit highlight clusters, optional tips, bangs-eye clearance, and hair accessories.
 5. **Clothing** — structured garment families (shirt, sailor uniform, knitwear, jacket/coat, armor, robe/dress, overalls, tunic/yukata, vest/corset, tracksuit) with collars, sleeve constructions, belts, scarves, armor pieces, patterns, fits, materials, pleats, cuffs, and trim. Sleeves and legs adapt to the anatomy profile.
 6. **Accessories** — hats, helmets, crowns, tiaras, veils, glasses, headphones, earrings, necklaces, brooches, bags, belts, armbands, shoulder pads, wings, tails, weapons, and magic auras. Head, hand, torso, and clothing attachment anchors are preserved as editable rig parts or baked garment details.
 7. **Rendering and validation** — multi-tone, hue-preserving shading; material response for fabric, leather, silk, knit, metal, iron, gold, and ice; outline style/thickness; directional light; connected limb outlines; resolution-aware detail; deterministic structural and geometric quality reports.
 
+### Profiles, sliders and drawn values
+
+Presentation, body frame, age, species, and anime style are **profiles**: named sets of offsets on top of your sliders. The raw choices and the drawn result are kept apart. `resolveEffectiveConfig` in `character-engine/profiles.js` is a pure function that returns the effective values, and nothing writes them back, so generating, changing resolution, or importing a definition never applies a profile twice.
+
+- Presentation strength 0 draws exactly what the sliders say. 50 is halfway and 100 is the full profile. Profiles shift anatomy and facial construction only; hair, clothing, and colors stay as set.
+- The Identity and Anatomy sections show a silhouette for every presentation and body frame, colored by what it adds to or removes from a neutral average build, and a before/after of the current character.
+- A slider that a profile changes shows **Drawn as** with the resulting value and where the offset comes from.
+- Choosing the **custom** body frame writes the current shape into the sliders and turns automatic anatomy changes off, so the figure does not jump.
+- **Reset to profile** returns the anatomy to its proportion preset. **Reset (section)** returns every unlocked control of that section to the template defaults.
+
+### What each control does
+
+`character-engine/contract.js` lists every parameter once: its class (direct, derived, behavior, or metadata), the module that draws it, a description, the views it affects, what it requires, and the smallest canvas on which it shows. The studio uses it for tooltips, to disable controls that cannot change anything, and to say why ("Needs Hair accessory other than none", "Shows from 96px"). The tests change every control and fail if the finished pixels stay the same.
+
+`archetype` is metadata: it records the starting point, and choosing another archetype loads that archetype's defaults. Older hairstyle names such as `short`, `ponytail`, and `twintails` still load but are not offered, because they draw the same cut as `short-layered`, `ponytail-high`, and `twintails-long`.
+
 ### Character Design Studio controls
 
-The left panel is grouped into **Identity, Anatomy, Face, Hair, Clothing, Accessories, Colors, Style, Pose, and Animation**. Every parameter has a lock (○), per-parameter roll (⚄), reset (↺), and numeric variation range. The active section can be regenerated as a unit without changing the master seed. Section rolls never touch locked values or unrelated sections. The **Complete roll** button changes the seed to produce a new design.
+The left panel is grouped into **Identity, Anatomy, Face, Hair, Clothing, Accessories, Colors, Style, Pose, and Animation**. Every parameter has a lock (○), per-parameter roll (⚄), reset (↺), and numeric variation range. The active section can be regenerated as a unit without changing the master seed. Section rolls never touch locked values or unrelated sections, and every press gives a new result. The dice next to the workspace title rolls a complete character with a new master seed; view, animation, and rendering style stay. Rolls follow coherent wardrobes and color schemes and keep rare features rare. Variation strength sets how far a roll may move away from the current design.
 
 Other studio features:
 
 - **Front / Side / Back** preview buttons generate real alternate views rather than mirroring or scaling the front sprite. Side view uses a profile head and one visible eye; back view replaces the face with the back of the head and hair silhouette.
-- **Character quality report** shows Anatomy, Face, Silhouette, Clothing, Palette, Pixel quality, and Rig checks. Scores are deterministic geometric heuristics, not an objective artistic judgment. Structural errors are reported separately.
-- **Compare selected** compares two batch variants side by side and lists differing parameters. **Breed selected** uses the existing genetic variation system for related characters; parameter locks and variation ranges apply.
-- **Export character definition** downloads the versioned design document (identity, anatomy, face, hair, outfit, accessories, rendering, animation, palette, quality). The same document is stored in generated project metadata; the editable rig and frames remain the source of truth.
-- Resolution presets target 16, 32, 48, 64, 96, 128, and 256 pixels; custom canvases remain available up to 512. Detail is rebuilt at each native resolution.
+- **Character quality report** shows Anatomy, Face, Silhouette, Clothing, Palette, Pixel quality, and Rig checks. It also warns about details too small for the canvas, pixels cut off by the canvas edge, and presentation settings that change less than two pixels. Scores are deterministic geometric heuristics, not an objective artistic judgment. Structural errors are reported separately.
+- **Compare selected** compares two batch variants side by side and lists the drawn values that differ, profiles included. **Breed selected** uses the existing genetic variation system for related characters; parameter locks and variation ranges apply.
+- **Export character definition** downloads the versioned design document (identity, anatomy, face, hair, outfit, accessories, rendering, animation, palette, quality). It includes the raw parameters, so importing it through **Import** in the preset panel rebuilds the same character. The same document is stored in generated project metadata; the editable rig and frames remain the source of truth.
+- Resolution presets target 16, 32, 48, 64, 96, 128, and 256 pixels, starting at 128; custom canvases remain available up to 512. Detail is rebuilt at each native resolution.
 - Generation runs in the existing generation worker with progress and cancellation between pipeline stages. Head and hair artwork use a bounded component memo cache keyed by their parameter subsets, so unrelated component rolls can reuse unchanged artwork.
 - **Starter library** contains 110 original designs: 20 male, 20 female, 10 androgynous, 15 chibi, 20 fantasy, 15 modern, and 10 special. Search by name, archetype, hairstyle, or outfit; category filters; paginated thumbnail browser. Loading a starter opens a complete editable configuration.
 
@@ -55,7 +85,7 @@ Traits are shown as editable controls before generation. Applying them produces 
 
 ### Rigging, animation and export
 
-Generated characters keep the existing modular rig, now with torso → neck → head and left/right arm and leg chains, plus optional hair tails, cape, wings, tail, weapon, and aura parts. Every generated result stays below the 32-part editor limit. Static poses include standing, sitting, walking, running, jumping, attacking, kneeling, casting, and victory. Animation presets include idle, walk, run, jump, fall, land, attack, cast, block, dodge, hurt, victory, defeat, wave, and emote (wave, laugh, dance, cheer, salute, shy). Hair tails, cape, skirt, wings, and tail receive secondary motion from the same rig; frames are not independently regenerated characters. Sprite-sheet, GIF, APNG, WebP, PNG, `.pixel.json`, Godot, and Unity exports continue to work with the generated rig.
+Generated characters keep the existing modular rig, now with torso → neck → head and left/right arm and leg chains, plus optional hair tails, cape, mantle, bag, wings, tail, weapon, and aura parts. Every generated result stays within the 32-part editor limit. Static poses include standing, relaxed, heroic, hand on hip, arms crossed, guard, shy, waving, sitting, walking, running, jumping, attacking, kneeling, casting, and victory. Side views use their own poses and clips, so a character walks, runs, and strikes in the direction it faces. Smooth interpolation adds in-between frames; turning Loop off holds the final pose. Animation presets include idle, walk, run, jump, fall, land, attack, cast, block, dodge, hurt, victory, defeat, wave, and emote (wave, laugh, dance, cheer, salute, shy). Hair tails, cape, skirt, wings, and tail receive secondary motion from the same rig; frames are not independently regenerated characters. Sprite-sheet, GIF, APNG, WebP, PNG, `.pixel.json`, Godot, and Unity exports continue to work with the generated rig.
 
 ### Character-engine files
 
@@ -65,17 +95,32 @@ Generated characters keep the existing modular rig, now with torso → neck → 
 - `character-engine/variation.js`: design sections, component groups, locks, and component-level randomization.
 - `character-engine/library.js`: 110 starter designs, category counts, filters, and starter configs.
 - `character-engine/reference.js`: local trait extraction and config application.
-- `character-engine/shading.js`: hue-preserving material/hair palettes, directional shading, outline controls, connected-limb outlines.
-- `generators/characters/`: anatomy layout, face, hair, body, clothing, rig assembly and generator entry point.
-- `CharacterDesignPanel.jsx`, `CharacterLibraryDialog.jsx`, `CharacterQualityReport.jsx`: design studio UI.
+- `character-engine/profiles.js`: presentation, body frame, age, species, and art style profiles and the effective configuration.
+- `character-engine/contract.js`: the parameter contract, availability rules, and resolution limits.
+- `character-engine/palette.js`: seven-step color ramps with hue-shifted shadows, and palette compaction.
+- `character-engine/shading.js`: light direction, material response, and outlines.
+- `generators/characters/`: anatomy layout, face, hair, headwear, body, clothing, gear, rig assembly and generator entry point. `draw.js` holds the shared shape helpers.
+- `CharacterDesignPanel.jsx`, `CharacterProfiles.jsx`, `CharacterLibraryDialog.jsx`, `CharacterQualityReport.jsx`: design studio UI.
 - `ReferenceDialog.jsx`: shared pixelization plus editable character-trait extraction.
 - `frontend/tests/character-engine.test.js`, `tests/fixtures/character-visual.json`, `tests/fixtures/characters/`: 100-character sweep, archetypes, anatomy, faces, hair, clothing, accessories, locks, seeds, library, reference, definition, animation, resolution and visual-regression fixtures. Regenerate intentional visual changes with `npm run fixtures:characters`.
+- `frontend/tests/character-fidelity.test.js`, `tests/fixtures/character-matrix.json`: the checks from `docs/character-generator-prd.md`, including parameter effects, profile strength, distinct options, section isolation, definition migration, and one fixture per archetype. The `sheet-*.png` contact sheets next to the fixtures are for visual review.
+
+### Migration notes for character revision 3
+
+- Saved projects keep their own pixels, rig, and poses. They are not regenerated when opened.
+- Presets, history entries, and definitions from earlier revisions still load, and every old option is still accepted. Generating them again draws the character with the revision 3 anatomy, shading, and garments, so the picture differs from the original.
+- Character definitions stay at version 2 and add `revision`, `params`, and `effective`. Definitions without `params` are imported from their summary fields, as before.
+- Generated projects record `characterRevision: 3`. Projects without the field come from revision 2 or earlier.
+- New options default to `auto` for collar, belt, and bangs. Older configurations name a value and keep it.
 
 ### Known limitations
 
 - Quality scores are heuristic geometry checks, not a substitute for an artist's review.
 - Reference analysis extracts broad, editable traits; it cannot infer exact garment construction or hidden design details from every image style. Cropping a clean, full-body reference works best.
 - Side and back views are generated from the same parameter set but use simplified profile/back construction; they are not full three-view turnarounds.
+- Small facial details need pixels. Lash length, cheek fullness, and mouth position show from about 96 px, and nose or mole settings move only a few pixels even at 128 px.
+- On strict palettes such as GameBoy, hair and skin of similar brightness can share shades.
+- At 512 px, very long hair, staffs, and cloaks stop growing at the 256 px part limit.
 - The engine intentionally produces original designs and does not reproduce protected characters exactly.
 - Individual part pixel editing, bone manipulation, layer management, symmetry drawing, onion skinning, timeline editing, undo/redo, and part replacement are available in the main `/#pixel-studio` editor after opening a generated character as an editable project.
 
