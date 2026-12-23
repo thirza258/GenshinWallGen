@@ -8,12 +8,16 @@ export { nearestColor } from "./art.js";
 export const VERSION = 1;
 export const MAX_PIXELS = 8_388_608;
 export const TOOLS = [
+  ["select", "⬚", "Select", "M"],
   ["pencil", "✎", "Pencil", "B"],
   ["eraser", "▱", "Eraser", "E"],
   ["fill", "◩", "Fill", "F"],
   ["picker", "⌖", "Pick color", "I"],
   ["line", "╱", "Line", "L"],
   ["rectangle", "□", "Rectangle", "R"],
+  ["ellipse", "○", "Ellipse", "U"],
+  ["gradient", "◧", "Gradient", "N"],
+  ["shade", "◐", "Shade", "O"],
   ["dither", "░", "Dither", "D"],
   ["pattern", "▦", "Pattern", "T"],
 ];
@@ -551,11 +555,14 @@ export function paint(pixels, width, height, points, options) {
     wrapY = false,
     dither = false,
     pattern = "",
+    shape = "square",
+    selection = null,
   } = options;
   const put = (x, y) => {
     if (wrapX) x = mod(x, width);
     if (wrapY) y = mod(y, height);
     if (x < 0 || x >= width || y < 0 || y >= height) return;
+    if (!inSelection(selection, x, y)) return;
     let value = color;
     if (dither && (x + y) % 2) value = secondary;
     if (pattern === "Brick")
@@ -571,6 +578,7 @@ export function paint(pixels, width, height, points, options) {
   for (const [px, py] of points)
     for (let dy = 0; dy < size; dy++)
       for (let dx = 0; dx < size; dx++) {
+        if (shape === "round" && !inRoundBrush(dx, dy, size)) continue;
         const x = px + dx - Math.floor((size - 1) / 2),
           y = py + dy - Math.floor((size - 1) / 2);
         put(x, y);
@@ -582,6 +590,23 @@ export function paint(pixels, width, height, points, options) {
 
 export function floodFill(pixels, w, h, x, y, options) {
   if (x < 0 || y < 0 || x >= w || y >= h) return;
+  const { contiguous = true, selection = null } = options;
+  if (!inSelection(selection, x, y)) return;
+  if (!contiguous) {
+    const matches = [];
+    pixels.forEach((value, i) => {
+      if (value === pixels[y * w + x]) matches.push([i % w, Math.floor(i / w)]);
+    });
+    // Matches on both sides are already listed. Mirroring them would also
+    // repaint opposite pixels that have a different color.
+    paint(pixels, w, h, matches, {
+      ...options,
+      size: 1,
+      mirrorX: false,
+      mirrorY: false,
+    });
+    return;
+  }
   const target = pixels[y * w + x],
     seen = new Uint8Array(w * h),
     stack = [[x, y]],
@@ -592,13 +617,401 @@ export function floodFill(pixels, w, h, x, y, options) {
     if (options.wrapY) py = mod(py, h);
     if (px < 0 || py < 0 || px >= w || py >= h) continue;
     const i = py * w + px;
-    if (seen[i] || pixels[i] !== target) continue;
+    if (seen[i] || pixels[i] !== target || !inSelection(selection, px, py))
+      continue;
     seen[i] = 1;
     points.push([px, py]);
     stack.push([px + 1, py], [px - 1, py], [px, py + 1], [px, py - 1]);
   }
   paint(pixels, w, h, points, { ...options, size: 1 });
 }
+
+// A selection is a { x, y, width, height } rectangle in grid pixels. It may hang
+// over the grid edges after a move, and null means that nothing is selected.
+export const inSelection = (selection, x, y) =>
+  !selection ||
+  (x >= selection.x &&
+    y >= selection.y &&
+    x < selection.x + selection.width &&
+    y < selection.y + selection.height);
+
+export const sameSelection = (a, b) =>
+  a === b ||
+  (!!a &&
+    !!b &&
+    ["x", "y", "width", "height"].every((key) => a[key] === b[key]));
+
+export const samePixels = (a, b) =>
+  a.length === b.length && a.every((value, i) => value === b[i]);
+
+// A 3 px circle test would keep its corners and look square, so the radius is
+// slightly under half the diameter. Sizes 1 and 2 are too small to round.
+function inRoundBrush(dx, dy, size) {
+  const center = (size - 1) / 2;
+  return (
+    size < 3 ||
+    (dx - center) ** 2 + (dy - center) ** 2 < (size ** 2 - 1) / 4
+  );
+}
+
+// Snap a drag to the nearest multiple of 45 degrees.
+export function constrainLine([x1, y1], [x2, y2]) {
+  const dx = x2 - x1,
+    dy = y2 - y1,
+    octant = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)),
+    length = Math.max(Math.abs(dx), Math.abs(dy));
+  if (octant % 4 === 0) return [x2, y1];
+  if (octant % 2 === 0) return [x1, y2];
+  return [x1 + Math.sign(dx) * length, y1 + Math.sign(dy) * length];
+}
+
+// Extend the shorter side of a drag so that its bounding box is square.
+export function constrainBox([x1, y1], [x2, y2]) {
+  const length = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
+  return [
+    x1 + (x2 < x1 ? -length : length),
+    y1 + (y2 < y1 ? -length : length),
+  ];
+}
+
+export function selectionBetween(start, end, width, height, square = false) {
+  const x1 = clamp(start[0], 0, width - 1),
+    y1 = clamp(start[1], 0, height - 1);
+  let x2 = clamp(end[0], 0, width - 1),
+    y2 = clamp(end[1], 0, height - 1);
+  if (square) {
+    const left = end[0] < x1,
+      up = end[1] < y1;
+    // Stop at the first grid edge, otherwise clamping would undo the square.
+    const length = Math.min(
+      Math.max(Math.abs(end[0] - x1), Math.abs(end[1] - y1)),
+      left ? x1 : width - 1 - x1,
+      up ? y1 : height - 1 - y1,
+    );
+    x2 = x1 + (left ? -length : length);
+    y2 = y1 + (up ? -length : length);
+  }
+  return {
+    x: Math.min(x1, x2),
+    y: Math.min(y1, y2),
+    width: Math.abs(x2 - x1) + 1,
+    height: Math.abs(y2 - y1) + 1,
+  };
+}
+
+// Keep at least one row and column on the grid so the selection stays reachable.
+export const moveSelection = (selection, dx, dy, width, height) => ({
+  ...selection,
+  x: clamp(selection.x + dx, 1 - selection.width, width - 1),
+  y: clamp(selection.y + dy, 1 - selection.height, height - 1),
+});
+
+// Truncating instead of flooring makes a left turn cancel a right turn exactly.
+export const rotateSelection = ({ x, y, width, height }) => ({
+  x: x + Math.trunc((width - height) / 2),
+  y: y + Math.trunc((height - width) / 2),
+  width: height,
+  height: width,
+});
+
+// Split a grid into the selected content and the artwork left behind it.
+export function liftSelection(pixels, width, height, selection) {
+  const content = blankPixels(selection.width, selection.height);
+  const base = pixels.map((value, i) => {
+    const x = i % width,
+      y = Math.floor(i / width);
+    if (!inSelection(selection, x, y)) return value;
+    content[(y - selection.y) * selection.width + x - selection.x] = value;
+    return -1;
+  });
+  return { base, content };
+}
+
+// Transparent content keeps the artwork below it, and content that hangs over
+// the edges is left out of the result.
+export function stampPixels(pixels, width, height, content, selection) {
+  return pixels.map((value, i) => {
+    const x = i % width,
+      y = Math.floor(i / width);
+    if (!inSelection(selection, x, y)) return value;
+    const stamped =
+      content[(y - selection.y) * selection.width + x - selection.x];
+    return stamped < 0 ? value : stamped;
+  });
+}
+
+export const isCropped = (content, selection, width, height) =>
+  content.some((value, i) => {
+    const x = selection.x + (i % selection.width),
+      y = selection.y + Math.floor(i / selection.width);
+    return value >= 0 && (x < 0 || y < 0 || x >= width || y >= height);
+  });
+
+export const flipPixels = (pixels, width, height, axis) =>
+  pixels.map((_, i) => {
+    const x = i % width,
+      y = Math.floor(i / width);
+    return axis === "horizontal"
+      ? pixels[y * width + width - 1 - x]
+      : pixels[(height - 1 - y) * width + x];
+  });
+
+// The result is height pixels wide and width pixels tall.
+export const rotatePixels = (pixels, width, height, direction) =>
+  pixels.map((_, i) => {
+    const x = i % height,
+      y = Math.floor(i / height);
+    return direction === "right"
+      ? pixels[(height - 1 - x) * width + y]
+      : pixels[x * width + width - 1 - y];
+  });
+
+export const shiftPixels = (pixels, width, height, dx, dy) =>
+  pixels.map(
+    (_, i) =>
+      pixels[
+        mod(Math.floor(i / width) - dy, height) * width +
+          mod((i % width) - dx, width)
+      ],
+  );
+
+export function outlinePixels(pixels, width, height, color, options = {}) {
+  const { selection = null, wrapX = false, wrapY = false } = options;
+  const solid = (x, y) => {
+    if (wrapX) x = mod(x, width);
+    if (wrapY) y = mod(y, height);
+    return (
+      x >= 0 &&
+      y >= 0 &&
+      x < width &&
+      y < height &&
+      inSelection(selection, x, y) &&
+      pixels[y * width + x] >= 0
+    );
+  };
+  return pixels.map((value, i) => {
+    const x = i % width,
+      y = Math.floor(i / width);
+    if (value >= 0 || !inSelection(selection, x, y)) return value;
+    return solid(x - 1, y) ||
+      solid(x + 1, y) ||
+      solid(x, y - 1) ||
+      solid(x, y + 1)
+      ? color
+      : value;
+  });
+}
+
+export const replaceColor = (pixels, width, from, to, selection = null) =>
+  pixels.map((value, i) =>
+    value === from && inSelection(selection, i % width, Math.floor(i / width))
+      ? to
+      : value,
+  );
+
+// Copied pixels are palette indices. Match them to the current palette so that
+// a paste after a palette swap or in another project keeps its colors.
+export function remapPixels(pixels, from, to) {
+  const mapping = from.map((color, i) =>
+    color === to[i] ? i : nearestColor(color, to),
+  );
+  return pixels.map((value) => (value < 0 ? -1 : mapping[value]));
+}
+
+export const rectanglePoints = ([x1, y1], [x2, y2]) => [
+  ...linePoints([x1, y1], [x2, y1]),
+  ...linePoints([x2, y1], [x2, y2]),
+  ...linePoints([x2, y2], [x1, y2]),
+  ...linePoints([x1, y2], [x1, y1]),
+];
+
+// Bresenham ellipse inside the dragged box. Unlike a center and radius form, it
+// also handles even sizes and reaches every side of very flat boxes.
+export function ellipsePoints(start, end) {
+  const points = new Map();
+  const put = (x, y) => points.set(`${x},${y}`, [x, y]);
+  let left = Math.min(start[0], end[0]),
+    right = Math.max(start[0], end[0]);
+  const a = right - left,
+    b = Math.abs(end[1] - start[1]),
+    odd = b & 1;
+  let bottom = Math.min(start[1], end[1]) + Math.floor((b + 1) / 2),
+    top = bottom - odd;
+  let dx = 4 * (1 - a) * b * b,
+    dy = 4 * (odd + 1) * a * a,
+    error = dx + dy + odd * a * a;
+  do {
+    put(right, bottom);
+    put(left, bottom);
+    put(left, top);
+    put(right, top);
+    const e = 2 * error;
+    if (e <= dy) {
+      bottom++;
+      top--;
+      dy += 8 * a * a;
+      error += dy;
+    }
+    if (e >= dx || 2 * error > dy) {
+      left++;
+      right--;
+      dx += 8 * b * b;
+      error += dx;
+    }
+  } while (left <= right);
+  while (bottom - top <= b) {
+    put(left - 1, bottom);
+    put(right + 1, bottom++);
+    put(left - 1, top);
+    put(right + 1, top--);
+  }
+  return [...points.values()];
+}
+
+// Fill between the outermost points of each row. A drag can end far outside the
+// grid, so spans stop at its edges, or after one lap when they wrap around.
+export function fillPoints(outline, width, height, options = {}) {
+  const { wrapX = false, wrapY = false } = options;
+  const rows = new Map();
+  for (const [x, y] of outline) {
+    if (!wrapY && (y < 0 || y >= height)) continue;
+    const row = rows.get(y);
+    if (!row) rows.set(y, [x, x]);
+    else {
+      row[0] = Math.min(row[0], x);
+      row[1] = Math.max(row[1], x);
+    }
+  }
+  const points = [];
+  for (const [y, [first, last]] of rows) {
+    const from = wrapX ? first : Math.max(0, first),
+      to = Math.min(last, wrapX ? first + width - 1 : width - 1);
+    for (let x = from; x <= to; x++) points.push([x, y]);
+  }
+  return points;
+}
+
+// Drop the corner of every L-shaped turn in a freehand stroke. The result can be
+// passed in again with more points, so a stroke can be extended as it is drawn.
+export function pixelPerfect(points) {
+  const result = [];
+  for (const point of points) {
+    const corner = result.at(-1),
+      before = result.at(-2);
+    if (corner && corner[0] === point[0] && corner[1] === point[1]) continue;
+    if (
+      before &&
+      (before[0] === corner[0] || before[1] === corner[1]) &&
+      (corner[0] === point[0] || corner[1] === point[1]) &&
+      before[0] !== point[0] &&
+      before[1] !== point[1]
+    )
+      result.pop();
+    result.push(point);
+  }
+  return result;
+}
+
+export function bayerMatrix(size) {
+  let matrix = [[0]];
+  while (matrix.length < size) {
+    const half = matrix.length,
+      previous = matrix;
+    matrix = Array.from({ length: half * 2 }, (_, y) =>
+      Array.from(
+        { length: half * 2 },
+        (_, x) =>
+          4 * previous[y % half][x % half] +
+          (y < half ? (x < half ? 0 : 2) : x < half ? 3 : 1),
+      ),
+    );
+  }
+  return matrix;
+}
+
+// Two palette colors cannot be blended, so ordered dithering changes their
+// proportion along the drag. A click has no direction and changes nothing.
+export function gradientPixels(pixels, width, height, start, end, options) {
+  const {
+    color,
+    secondary,
+    bayer = 4,
+    mirrorX = false,
+    mirrorY = false,
+    selection = null,
+  } = options;
+  const dx = end[0] - start[0],
+    dy = end[1] - start[1],
+    length = dx * dx + dy * dy;
+  if (!length) return [...pixels];
+  const matrix = bayerMatrix(bayer);
+  // Mirrored halves reuse the gradient from the half where the drag started.
+  const fold = (n, size, origin) =>
+    n * 2 < size === origin * 2 < size ? n : size - 1 - n;
+  return pixels.map((value, i) => {
+    let x = i % width,
+      y = Math.floor(i / width);
+    if (!inSelection(selection, x, y)) return value;
+    if (mirrorX) x = fold(x, width, start[0]);
+    if (mirrorY) y = fold(y, height, start[1]);
+    const progress = ((x - start[0]) * dx + (y - start[1]) * dy) / length;
+    const threshold = (matrix[y % bayer][x % bayer] + 0.5) / bayer ** 2;
+    return progress > threshold ? secondary : color;
+  });
+}
+
+function oklab(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const value = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b),
+    m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b),
+    s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+// Map every palette index to its next lighter or darker neighbor. Hue counts for
+// more than lightness, so shading follows a color ramp instead of jumping to an
+// unrelated color. An index without a suitable neighbor maps to itself.
+export function shadeTable(palette, direction) {
+  const sign = direction === "darken" ? -1 : 1,
+    colors = palette.map(oklab);
+  return colors.map(([lightness, a, b], index) => {
+    const chroma = Math.hypot(a, b);
+    let result = index,
+      distance = Infinity;
+    colors.forEach(([otherLightness, otherA, otherB], candidate) => {
+      const step = (otherLightness - lightness) * sign;
+      if (step < 0.025) return;
+      const otherChroma = Math.hypot(otherA, otherB),
+        tint = Math.hypot(otherA - a, otherB - b),
+        hue = Math.sqrt(Math.max(0, tint ** 2 - (otherChroma - chroma) ** 2));
+      // Grays have no usable hue, so they only match colors with a similar tint.
+      const sameHue =
+        chroma > 0.03 &&
+        otherChroma > 0.03 &&
+        a * otherA + b * otherB >
+          Math.cos((40 * Math.PI) / 180) * chroma * otherChroma;
+      if (!sameHue && tint >= 0.05) return;
+      const d = Math.hypot(step, (otherChroma - chroma) / 2, hue * 3);
+      if (d < distance) {
+        distance = d;
+        result = candidate;
+      }
+    });
+    return result;
+  });
+}
+
+// Shade from the artwork before the stroke and a mask of everything the stroke
+// has covered, so crossing the same pixel again cannot shade it twice.
+export const shadePixels = (pixels, mask, table) =>
+  pixels.map((value, i) => (value < 0 || mask[i] < 0 ? value : table[value]));
 
 // Clockwise cardinal bits: N=1, E=2, S=4, W=8. Diagonals only
 // connect when both adjacent cardinal neighbors are present (47-tile blob).

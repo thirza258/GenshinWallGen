@@ -9,6 +9,7 @@
   scrollbar-width: thin;
 }
 .ps-workspace-tabs button {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;

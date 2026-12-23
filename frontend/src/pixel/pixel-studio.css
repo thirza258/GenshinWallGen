@@ -472,6 +472,45 @@
   background: transparent;
   padding: 7px 5px;
 }
+.ps-tool-option {
+  margin-top: 8px;
+}
+.ps-tool-option-wide {
+  grid-template-columns: 1fr;
+}
+.ps-edit-panel .ps-section-label {
+  text-transform: uppercase;
+}
+.ps-command-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.ps-command-grid button {
+  padding: 6px 0;
+  font-size: 15px;
+  line-height: 1.2;
+  background: transparent;
+}
+.ps-command-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+.ps-command-list button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 10px;
+  background: transparent;
+}
+.ps-command-list i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid #8885;
+  border-radius: 3px;
+}
 .ps-small {
   display: block;
   font-size: 10px;
@@ -697,6 +736,27 @@
   fill: none;
   stroke: #ffda6b;
   stroke-width: 0.3;
+}
+.ps-canvas-wrap.is-movable {
+  cursor: move;
+}
+.ps-selection {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+}
+.ps-selection rect {
+  vector-effect: non-scaling-stroke;
+  stroke: #fff;
+  stroke-width: 1.5px;
+}
+.ps-selection .ps-selection-dash {
+  stroke: #202b4a;
+  stroke-dasharray: 5 5;
 }
 .ps-stage-footnote {
   display: flex;
@@ -1875,8 +1935,12 @@
     grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
     gap: 8px;
   }
-  .ps-palette-targets button {
+  .ps-palette-targets button,
+  .ps-command-list button {
     font-size: 13px;
+  }
+  .ps-command-grid button {
+    font-size: 18px;
   }
   .ps-mobile-nav {
     position: fixed;

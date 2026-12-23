@@ -48,6 +48,8 @@ export default function PixelCanvas({
   part,
   selectedPart,
   tool,
+  selection,
+  movable = false,
   onPointerDown,
   onPointerMove,
   onPointerUp,
@@ -155,7 +157,7 @@ export default function PixelCanvas({
     <div className="ps-canvas-scroll" ref={viewportRef}>
       <div className="ps-canvas-centering">
         <div
-          className={`ps-canvas-wrap ${tool === "pose" ? "is-posing" : ""} ${panning ? "is-panning" : ""}`}
+          className={`ps-canvas-wrap ${tool === "pose" ? "is-posing" : ""} ${movable ? "is-movable" : ""} ${panning ? "is-panning" : ""}`}
           style={{
             width: width * zoom * copies,
             height: height * zoom * copies,
@@ -189,6 +191,26 @@ export default function PixelCanvas({
                 height: height * zoom,
               }}
             />
+          )}
+          {selection && (
+            <svg
+              className="ps-selection"
+              viewBox={`0 0 ${width * copies} ${height * copies}`}
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              {/* Two strokes keep the marquee visible on light and dark art. */}
+              {["ps-selection-base", "ps-selection-dash"].map((name) => (
+                <rect
+                  key={name}
+                  className={name}
+                  x={selection.x + (copies > 1 ? width : 0)}
+                  y={selection.y + (copies > 1 ? height : 0)}
+                  width={selection.width}
+                  height={selection.height}
+                />
+              ))}
+            </svg>
           )}
           {transforms && tool === "pose" && (
             <svg

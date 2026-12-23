@@ -16,6 +16,36 @@ import { download } from "./export";
 import { HUMAN_CHARACTERS, BACKGROUNDS, PROPS } from "./catalog";
 import NumberField from "./NumberField";
 
+const FREEHAND_TOOLS = ["pencil", "eraser", "dither", "pattern", "shade"];
+const CONSTRAIN_LABELS = {
+  line: "Snap to 45°",
+  gradient: "Snap to 45°",
+  rectangle: "Keep square",
+  ellipse: "Keep circular",
+  select: "Keep square",
+};
+
+function ToggleGroup({ label, choices, value, onChange }) {
+  return (
+    <div
+      className="ps-toggle-grid ps-tool-option"
+      role="group"
+      aria-label={label}
+    >
+      {choices.map(([id, text]) => (
+        <button
+          key={id}
+          aria-pressed={value === id}
+          className={value === id ? "active" : ""}
+          onClick={() => onChange(id)}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function ToolPanel({
   project,
   tool,
@@ -33,6 +63,17 @@ export function ToolPanel({
       ? [["pose", "♧", "Pose / FK", "V"]]
       : []),
   ];
+  const change = (key, value) => setOptions({ ...options, [key]: value });
+  const toggle = (key, label, props) => (
+    <button
+      {...props}
+      aria-pressed={options[key]}
+      className={options[key] ? "active" : ""}
+      onClick={() => change(key, !options[key])}
+    >
+      {label}
+    </button>
+  );
   return (
     <section className="ps-panel-section ps-tools-panel">
       <div className="ps-section-label">01 / YOUR TOOLS</div>
@@ -64,6 +105,71 @@ export function ToolPanel({
           }
         />
       </label>
+      <ToggleGroup
+        label="Brush shape"
+        choices={[
+          ["square", "■ Square"],
+          ["round", "● Round"],
+        ]}
+        value={options.shape}
+        onChange={(value) => change("shape", value)}
+      />
+      {["rectangle", "ellipse"].includes(tool) && (
+        <ToggleGroup
+          label="Shape style"
+          choices={[
+            [false, "Outline"],
+            [true, "Filled"],
+          ]}
+          value={options.filled}
+          onChange={(value) => change("filled", value)}
+        />
+      )}
+      {tool === "shade" && (
+        <ToggleGroup
+          label="Shade direction"
+          choices={[
+            ["lighten", "Lighten"],
+            ["darken", "Darken"],
+          ]}
+          value={options.shade}
+          onChange={(value) => change("shade", value)}
+        />
+      )}
+      {(FREEHAND_TOOLS.includes(tool) ||
+        tool === "fill" ||
+        CONSTRAIN_LABELS[tool]) && (
+        <div className="ps-toggle-grid ps-tool-option ps-tool-option-wide">
+          {FREEHAND_TOOLS.includes(tool) &&
+            toggle("pixelPerfect", "Pixel-perfect line", {
+              disabled: options.size !== 1,
+              title: "Removes doubled corners from 1 px strokes",
+            })}
+          {tool === "fill" &&
+            toggle("contiguous", "Contiguous fill", {
+              title: "Turn off to fill every matching pixel",
+            })}
+          {CONSTRAIN_LABELS[tool] &&
+            toggle("constrain", CONSTRAIN_LABELS[tool], {
+              title: "Or hold Shift while dragging",
+            })}
+        </div>
+      )}
+      {tool === "gradient" && (
+        <label>
+          Gradient dithering
+          <select
+            value={options.bayer}
+            onChange={(e) => change("bayer", Number(e.target.value))}
+          >
+            {[2, 4, 8].map((size) => (
+              <option key={size} value={size}>
+                Bayer {size} × {size}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {tool === "pattern" && (
         <label>
           Seamless pattern
@@ -111,7 +217,108 @@ export function ToolPanel({
       </div>
       <p className="ps-small">
         Drag to draw. Choose Eraser to remove pixels, or enable Erase terrain
-        with Autotile. Right-click also erases.
+        with Autotile. Right-click also erases. With Shade it steps the other
+        way, and with Gradient it swaps the colors.
+      </p>
+    </section>
+  );
+}
+
+export function EditPanel({
+  project,
+  part,
+  selection,
+  clipboard,
+  disabled,
+  color,
+  secondary,
+  commands,
+}) {
+  const scope = selection ? "selection" : part ? "part" : "cel";
+  const icon = (symbol, label, onClick, shortcut) => (
+    <button
+      aria-label={`${label} ${scope}`}
+      title={shortcut ? `${label} (${shortcut})` : label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {symbol}
+    </button>
+  );
+  return (
+    <section className="ps-panel-section ps-tools-panel ps-edit-panel">
+      <div className="ps-section-heading">
+        <div className="ps-section-label">SELECTION</div>
+        {selection && (
+          <span className="ps-count">
+            {selection.width} × {selection.height}
+          </span>
+        )}
+      </div>
+      <div className="ps-toggle-grid">
+        {[
+          ["Select all", commands.selectAll, "Ctrl/⌘ A", true],
+          ["Deselect", commands.deselect, "Esc", selection],
+          ["Copy", commands.copy, "Ctrl/⌘ C", selection],
+          ["Cut", commands.cut, "Ctrl/⌘ X", selection],
+          ["Paste", commands.paste, "Ctrl/⌘ V", clipboard],
+          ["Delete", commands.clearSelected, "Delete", selection],
+        ].map(([label, onClick, shortcut, available]) => (
+          <button
+            key={label}
+            title={`${label} (${shortcut})`}
+            aria-label={
+              label === "Delete" ? "Delete selected pixels" : undefined
+            }
+            disabled={disabled || !available}
+            onClick={onClick}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="ps-section-label ps-spaced">TRANSFORM {scope}</div>
+      <div className="ps-command-grid">
+        {icon(
+          "↔",
+          "Flip horizontal",
+          () => commands.flip("horizontal"),
+          "Shift H",
+        )}
+        {icon(
+          "↕",
+          "Flip vertical",
+          () => commands.flip("vertical"),
+          "Shift V",
+        )}
+        {icon("↺", "Rotate left", () => commands.rotate("left"))}
+        {icon("↻", "Rotate right", () => commands.rotate("right"))}
+        {icon("←", "Shift left", () => commands.shift(-1, 0))}
+        {icon("↑", "Shift up", () => commands.shift(0, -1))}
+        {icon("↓", "Shift down", () => commands.shift(0, 1))}
+        {icon("→", "Shift right", () => commands.shift(1, 0))}
+      </div>
+      <div className="ps-command-list">
+        <button
+          title="Outline the artwork with the primary color (Shift O)"
+          disabled={disabled}
+          onClick={commands.outline}
+        >
+          Add outline <i style={{ background: project.palette[color] }} />
+        </button>
+        <button
+          title="Replace the primary color with the secondary color (Shift R)"
+          aria-label="Replace primary color with secondary color"
+          disabled={disabled || color === secondary}
+          onClick={commands.replacePrimary}
+        >
+          Replace <i style={{ background: project.palette[color] }} /> with{" "}
+          <i style={{ background: project.palette[secondary] }} />
+        </button>
+      </div>
+      <p className="ps-small">
+        Commands change the selection, or the whole {part ? "part" : "cel"} when
+        nothing is selected. Shift arrows wrap pixels around the edges.
       </p>
     </section>
   );
@@ -226,7 +433,7 @@ export function PalettePanel({
         <div
           className="ps-secondary-chip"
           style={{ background: project.palette[secondary] }}
-          title="Secondary color for dither and patterns"
+          title="Secondary color for dither, patterns, and gradients"
         />
       </div>
       <label className="ps-check">
@@ -259,7 +466,8 @@ export function PalettePanel({
       )}
       <p className="ps-small">
         Choose Primary or Secondary, then a swatch. The secondary color is used
-        for dithering and patterns. Palette swaps update every frame and part.
+        for dithering, patterns, and gradients. Palette swaps update every frame
+        and part.
       </p>
       <input
         type="file"

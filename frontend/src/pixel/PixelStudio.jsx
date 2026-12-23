@@ -1,18 +1,48 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import {
   blankPixels,
   boneTransforms,
   clamp,
   clone,
+  constrainBox,
+  constrainLine,
   createProject,
+  ellipsePoints,
+  fillPoints,
+  flipPixels,
   floodFill,
   frameAt,
+  gradientPixels,
+  inSelection,
+  isCropped,
+  liftSelection,
   linePoints,
   makeCel,
   MAX_PIXELS,
   mod,
+  moveSelection,
   nearestColor,
+  outlinePixels,
   paint,
+  pixelPerfect,
+  rectanglePoints,
+  remapPixels,
+  replaceColor,
+  rotatePixels,
+  rotateSelection,
+  samePixels,
+  sameSelection,
+  selectionBetween,
+  shadePixels,
+  shadeTable,
+  shiftPixels,
+  stampPixels,
   TOOLS,
   uid,
   validateProject,
@@ -29,6 +59,7 @@ import PixelCanvas, { Thumbnail } from "./PixelCanvas";
 import { ExportDialog, Modal, NewProjectDialog } from "./Dialogs";
 import NumberField from "./NumberField";
 import {
+  EditPanel,
   LayerPanel,
   LibraryPanel,
   PalettePanel,
@@ -78,6 +109,12 @@ const chooseZoom = (width, height) =>
     Math.min(440, window.innerWidth - 56),
     Math.min(400, window.innerHeight * 0.45),
   );
+const ARROW_KEYS = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 const totalDuration = (p) => p.frames.reduce((sum, f) => sum + f.duration, 0);
 
 export default function PixelStudio({
@@ -108,6 +145,13 @@ export default function PixelStudio({
     mirrorY: false,
     pattern: "Brick",
     eraseTerrain: false,
+    shape: "square",
+    pixelPerfect: false,
+    filled: false,
+    constrain: false,
+    contiguous: true,
+    bayer: 4,
+    shade: "lighten",
   });
   const options = {
     ...brushOptions,
@@ -138,6 +182,12 @@ export default function PixelStudio({
     importInput = useRef(null),
     latest = useRef(null),
     saved = useRef(null);
+  // Selection state must not enter the project format. These maps attach it to
+  // the history snapshots (steps) and to the edited cels and parts (floats).
+  const [marquee, setMarquee] = useState(null),
+    [clipboard, setClipboard] = useState(null);
+  const steps = useRef(new WeakMap()),
+    floats = useRef(new WeakMap());
   const frame = Math.min(frameIndex, project.frames.length - 1),
     layer =
       project.layers.find((l) => l.id === layerId) || project.layers.at(-1);
@@ -154,6 +204,11 @@ export default function PixelStudio({
   const canvasWidth = part?.width || project.width,
     canvasHeight = part?.height || project.height;
   const canvasCopies = tiled && !part ? 3 : 1;
+  // Undo can return to another project or resize a part. A selection that was
+  // made on a different canvas is ignored instead of being applied to this one.
+  const canvasKey = `${project.id}/${part?.id || ""}/${canvasWidth}x${canvasHeight}`,
+    selection = marquee?.canvas === canvasKey ? marquee.rect : null,
+    previewing = playing || parallax;
   const primaryColor = Math.min(color, project.palette.length - 1),
     secondaryColor = Math.min(secondary, project.palette.length - 1);
   const animation = playing
@@ -284,8 +339,22 @@ export default function PixelStudio({
         p.wrapY = next.wrapY;
       });
   }
+  const amend = useCallback((next) => {
+    setHistory((h) => ({ ...h, present: next, future: [] }));
+    setSaveStatus("Unsaved changes");
+  }, []);
+  // Keep the marquee on its artwork, unless another area was selected since.
+  const followStep = useCallback(
+    (from, to) => {
+      if (sameSelection(marquee?.rect || null, from?.rect || null))
+        setMarquee(to);
+    },
+    [marquee],
+  );
   const undo = useCallback(() => {
     if (gesture.current) return;
+    const step = steps.current.get(history.present);
+    if (step && history.past.length) followStep(step.after, step.before);
     setHistory((h) =>
       h.past.length
         ? {
@@ -297,9 +366,11 @@ export default function PixelStudio({
     );
     setPlaying(false);
     setSaveStatus("Unsaved changes");
-  }, []);
+  }, [history, followStep]);
   const redo = useCallback(() => {
     if (gesture.current) return;
+    const step = steps.current.get(history.future[0]);
+    if (step) followStep(step.before, step.after);
     setHistory((h) =>
       h.future.length
         ? {
@@ -311,7 +382,7 @@ export default function PixelStudio({
     );
     setPlaying(false);
     setSaveStatus("Unsaved changes");
-  }, []);
+  }, [history, followStep]);
 
   useEffect(() => {
     let cancelled = false;
@@ -414,8 +485,59 @@ export default function PixelStudio({
     download(result.blob, result.name);
     notify("Editable project downloaded.");
   }, [project, backendUrl, notify]);
+  const cancelGesture = useEffectEvent(() => cancelStroke());
+  // Returns false for keys that the browser or the shortcuts below should handle.
+  const editShortcut = useEffectEvent((e) => {
+    if (workspace !== "draw" || previewing || e.altKey) return false;
+    const key = e.key.toLowerCase();
+    if (e.ctrlKey || e.metaKey) {
+      if (e.shiftKey) return false;
+      if (key === "a") selectAll();
+      else if (key === "d" && selection) select(null);
+      else if (key === "v" && clipboard) paste();
+      else if (
+        ["c", "x"].includes(key) &&
+        selection &&
+        !window.getSelection()?.toString()
+      ) {
+        if (key === "c") copy();
+        else cut();
+      } else return false;
+      return true;
+    }
+    if (selection) {
+      if (key === "escape") {
+        select(null);
+        return true;
+      }
+      if (key === "delete" || key === "backspace") {
+        clearSelected();
+        return true;
+      }
+      if (Object.hasOwn(ARROW_KEYS, e.key)) {
+        const distance = e.shiftKey ? 10 : 1,
+          [dx, dy] = ARROW_KEYS[e.key];
+        nudge(dx * distance, dy * distance, e.repeat);
+        return true;
+      }
+    }
+    const command = {
+      h: () => flip("horizontal"),
+      v: () => flip("vertical"),
+      o: outline,
+      r: replacePrimary,
+    }[key];
+    if (!e.shiftKey || !command) return false;
+    if (!e.repeat) command();
+    return true;
+  });
   useEffect(() => {
     const keydown = (e) => {
+      if (gesture.current && e.key === "Escape") {
+        e.preventDefault();
+        cancelGesture();
+        return;
+      }
       if (
         dialog ||
         e.target.closest("dialog[open], [role='dialog']") ||
@@ -441,6 +563,10 @@ export default function PixelStudio({
         saveFile();
         return;
       }
+      if (editShortcut(e)) {
+        e.preventDefault();
+        return;
+      }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (workspace !== "draw") return;
       if (e.code === "Space") {
@@ -462,6 +588,7 @@ export default function PixelStudio({
     if (flushPrevious) void cloud.flush();
     setHistory({ past: [], present: next, future: [] });
     setDraft(null);
+    setMarquee(null);
     setFrameIndex(0);
     setMobilePanel("canvas");
     setPanning(false);
@@ -649,15 +776,260 @@ export default function PixelStudio({
       );
     });
   }
-  function drawStroke(g, position) {
+  const editTarget = (p) =>
+    part
+      ? p.rig.find((r) => r.id === part.id)
+      : p.frames[frame].cels[layer.id];
+  const withPixels = (pixels) =>
+    part
+      ? {
+          ...project,
+          rig: project.rig.map((r) =>
+            r.id === part.id ? { ...r, pixels } : r,
+          ),
+        }
+      : {
+          ...project,
+          frames: project.frames.map((f, i) =>
+            i === frame
+              ? {
+                  ...f,
+                  cels: {
+                    ...f.cels,
+                    [layer.id]: { ...f.cels[layer.id], pixels },
+                  },
+                }
+              : f,
+          ),
+        };
+  function canEdit() {
+    if (previewing) return false;
+    if (part || (layer.visible && !layer.locked)) return true;
+    notify("Select a visible, unlocked layer to draw.", true);
+    return false;
+  }
+  const select = (rect) => setMarquee(rect && { canvas: canvasKey, rect });
+  const selectAll = () =>
+    select({ x: 0, y: 0, width: canvasWidth, height: canvasHeight });
+
+  // Content that was moved, pasted or turned keeps floating above the artwork
+  // until something else is edited. Otherwise the next move would also pick up
+  // the artwork below it, and pixels pushed over an edge would be lost. It
+  // belongs to one marquee object, so deselecting anchors it for good.
+  function liftContent() {
+    const target = editTarget(project),
+      float = floats.current.get(target);
+    if (float?.marquee === marquee) return float;
+    const rect = selection || {
+      x: 0,
+      y: 0,
+      width: canvasWidth,
+      height: canvasHeight,
+    };
+    return {
+      ...liftSelection(target.pixels, canvasWidth, canvasHeight, rect),
+      rect,
+    };
+  }
+  function commitPixels(
+    pixels,
+    {
+      nextSelection = selection,
+      before = marquee,
+      float = null,
+      nudged = false,
+      repeat = false,
+    } = {},
+  ) {
+    const changed = !samePixels(pixels, editTarget(project).pixels),
+      next = changed ? withPixels(pixels) : project,
+      after = sameSelection(nextSelection, selection)
+        ? marquee
+        : nextSelection && { canvas: canvasKey, rect: nextSelection };
+    if (changed) {
+      const previous = steps.current.get(project);
+      // Holding an arrow key is one gesture. A step for every repeat would push
+      // all earlier work out of the undo history.
+      const extend = repeat && previous?.nudged;
+      if (extend) amend(next);
+      else commit(next);
+      steps.current.set(next, {
+        before: extend ? previous.before : before,
+        after,
+        nudged,
+      });
+    }
+    if (float)
+      floats.current.set(editTarget(next), { ...float, marquee: after });
+    setMarquee(after);
+    return changed;
+  }
+  function placeContent(float, step) {
+    commitPixels(
+      stampPixels(
+        float.base,
+        canvasWidth,
+        canvasHeight,
+        float.content,
+        float.rect,
+      ),
+      { nextSelection: selection && float.rect, float, ...step },
+    );
+  }
+  function reportCropped(float) {
+    if (isCropped(float.content, float.rect, canvasWidth, canvasHeight))
+      notify(
+        `Some pixels are outside the ${part ? "part" : "canvas"}. Undo or bring them back before your next edit to keep them.`,
+      );
+  }
+  function copy() {
+    if (!selection) return;
+    setClipboard({
+      ...selection,
+      pixels: liftContent().content,
+      palette: project.palette,
+    });
+  }
+  function clearSelected() {
+    if (!selection || !canEdit()) return;
+    if (commitPixels(liftContent().base)) return;
+    // Content pasted over an identical copy leaves no visible change when it is
+    // dropped, so clear what the marquee shows instead of ignoring the command.
+    floats.current.delete(editTarget(project));
+    commitPixels(liftContent().base);
+  }
+  function cut() {
+    if (!selection || !canEdit()) return;
+    copy();
+    clearSelected();
+  }
+  function paste() {
+    if (!clipboard || !canEdit()) return;
+    const { width, height } = clipboard,
+      { pixels } = editTarget(project);
+    const rect = {
+      x: clamp(clipboard.x, 0, Math.max(0, canvasWidth - width)),
+      y: clamp(clipboard.y, 0, Math.max(0, canvasHeight - height)),
+      width,
+      height,
+    };
+    const float = {
+      base: pixels,
+      content: remapPixels(
+        clipboard.pixels,
+        clipboard.palette,
+        project.palette,
+      ),
+      rect,
+    };
+    commitPixels(
+      stampPixels(pixels, canvasWidth, canvasHeight, float.content, rect),
+      { nextSelection: rect, float },
+    );
+    setTool("select");
+    reportCropped(float);
+  }
+  function nudge(dx, dy, repeat) {
+    if (!selection || !canEdit()) return;
+    const float = liftContent();
+    placeContent(
+      {
+        ...float,
+        rect: moveSelection(float.rect, dx, dy, canvasWidth, canvasHeight),
+      },
+      { nudged: true, repeat },
+    );
+  }
+  function flip(axis) {
+    if (!canEdit()) return;
+    const float = liftContent(),
+      { width, height } = float.rect;
+    placeContent({
+      ...float,
+      content: flipPixels(float.content, width, height, axis),
+    });
+  }
+  function rotate(direction) {
+    if (!canEdit()) return;
+    const { base, content, rect } = liftContent();
+    const float = {
+      base,
+      content: rotatePixels(content, rect.width, rect.height, direction),
+      // A selection that hangs far over an edge can turn completely off it.
+      rect: moveSelection(
+        rotateSelection(rect),
+        0,
+        0,
+        canvasWidth,
+        canvasHeight,
+      ),
+    };
+    placeContent(float);
+    reportCropped(float);
+  }
+  function shift(dx, dy) {
+    if (!canEdit()) return;
+    if (!selection) {
+      commitPixels(
+        shiftPixels(
+          editTarget(project).pixels,
+          canvasWidth,
+          canvasHeight,
+          dx,
+          dy,
+        ),
+      );
+      return;
+    }
+    const float = liftContent(),
+      { width, height } = float.rect;
+    placeContent({
+      ...float,
+      content: shiftPixels(float.content, width, height, dx, dy),
+    });
+  }
+  function outline() {
+    if (canEdit())
+      commitPixels(
+        outlinePixels(
+          editTarget(project).pixels,
+          canvasWidth,
+          canvasHeight,
+          primaryColor,
+          { selection, wrapX: options.wrapX, wrapY: options.wrapY },
+        ),
+      );
+  }
+  function replacePrimary() {
+    if (!canEdit()) return;
+    const changed = commitPixels(
+      replaceColor(
+        editTarget(project).pixels,
+        canvasWidth,
+        primaryColor,
+        secondaryColor,
+        selection,
+      ),
+    );
+    if (!changed && primaryColor !== secondaryColor)
+      notify(
+        `The primary color is not used in this ${selection ? "selection" : part ? "part" : "cel"}.`,
+      );
+  }
+
+  function drawStroke(g, pointer, constrain) {
     const p = g.working,
-      target = editingPart
-        ? p.rig.find((r) => r.id === editingPart)
-        : p.frames[frame].cels[layer.id];
+      target = editTarget(p);
     const w = part?.width || p.width,
       h = part?.height || p.height;
+    let position = pointer;
+    if (constrain && ["line", "gradient"].includes(tool))
+      position = constrainLine(g.start, pointer);
+    if (constrain && ["rectangle", "ellipse"].includes(tool))
+      position = constrainBox(g.start, pointer);
     const drawOptions = {
       ...options,
+      selection,
       color: g.erase ? -1 : primaryColor,
       secondary: secondaryColor,
       dither: tool === "dither" && !g.erase,
@@ -679,6 +1051,7 @@ export default function PixelStudio({
             : []),
         ];
         locations.forEach(([px, py]) => {
+          if (!inSelection(selection, px, py)) return;
           const key = `${Math.floor(px / p.tileSize)},${Math.floor(py / p.tileSize)}`;
           if (g.erase) delete target.tiles[key];
           else target.tiles[key] = 1;
@@ -696,28 +1069,122 @@ export default function PixelStudio({
         );
         g.filled = true;
       }
-    } else if (tool === "line" || tool === "rectangle") {
+    } else if (["line", "rectangle", "ellipse"].includes(tool)) {
       target.pixels = [...g.originalPixels];
-      const [x1, y1] = g.start,
-        [x2, y2] = position;
-      const points =
+      const points = (
         tool === "line"
-          ? linePoints(g.start, position)
-          : [
-              ...linePoints([x1, y1], [x2, y1]),
-              ...linePoints([x2, y1], [x2, y2]),
-              ...linePoints([x2, y2], [x1, y2]),
-              ...linePoints([x1, y2], [x1, y1]),
-            ];
+          ? linePoints
+          : tool === "rectangle"
+            ? rectanglePoints
+            : ellipsePoints
+      )(g.start, position);
+      if (options.filled && tool !== "line")
+        paint(target.pixels, w, h, fillPoints(points, w, h, options), {
+          ...drawOptions,
+          size: 1,
+        });
       paint(target.pixels, w, h, points, drawOptions);
-    } else
-      paint(target.pixels, w, h, linePoints(g.last, position), {
-        ...drawOptions,
-        color: tool === "eraser" ? -1 : drawOptions.color,
-      });
+    } else if (tool === "gradient") {
+      const colors = [primaryColor, secondaryColor];
+      if (g.erase) colors.reverse();
+      target.pixels = gradientPixels(
+        g.originalPixels,
+        w,
+        h,
+        g.start,
+        position,
+        { ...drawOptions, color: colors[0], secondary: colors[1] },
+      );
+    } else {
+      const perfect = options.pixelPerfect && options.size === 1;
+      let points = linePoints(g.last, position);
+      // A later point can turn an earlier one into a corner, so the stroke is
+      // redrawn from the original artwork instead of being extended.
+      if (perfect) points = g.points = pixelPerfect([...g.points, ...points]);
+      if (tool === "shade") {
+        if (perfect) g.mask = blankPixels(w, h);
+        paint(g.mask, w, h, points, { ...drawOptions, color: 0 });
+        target.pixels = shadePixels(g.originalPixels, g.mask, g.shades);
+      } else {
+        if (perfect) target.pixels = [...g.originalPixels];
+        paint(target.pixels, w, h, points, {
+          ...drawOptions,
+          color: tool === "eraser" ? -1 : drawOptions.color,
+        });
+      }
+    }
     g.last = position;
     g.changed = true;
     setDraft({ ...p });
+  }
+  // The tiled preview shows nine copies. Selections and gradients can start on
+  // any of them, but they always apply to the original in the middle.
+  const homeOffset = ([x, y]) =>
+    canvasCopies === 1
+      ? [0, 0]
+      : [x - mod(x, canvasWidth), y - mod(y, canvasHeight)];
+  const fromOffset = ([x, y], [left, top]) => [x - left, y - top];
+  function startSelecting(e, pointer) {
+    const offset = homeOffset(pointer),
+      start = fromOffset(pointer, offset);
+    const g = { selecting: true, offset, start, previous: marquee };
+    if (selection && inSelection(selection, ...start)) {
+      if (!canEdit()) return;
+      g.origin = selection;
+      g.float = liftContent();
+    } else select(null);
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    gesture.current = { ...g, pointerId: e.pointerId };
+  }
+  function dragSelection(g, pointer, constrain) {
+    const position = fromOffset(pointer, g.offset);
+    if (!g.origin) {
+      // A click deselects. Only a drag to another pixel starts a new selection.
+      g.dragged ||= position.some((n, i) => n !== g.start[i]);
+      if (g.dragged)
+        select(
+          selectionBetween(
+            g.start,
+            position,
+            canvasWidth,
+            canvasHeight,
+            constrain,
+          ),
+        );
+      return;
+    }
+    const [x, y] = constrain ? constrainLine(g.start, position) : position;
+    const rect = moveSelection(
+      g.origin,
+      x - g.start[0],
+      y - g.start[1],
+      canvasWidth,
+      canvasHeight,
+    );
+    g.float = { ...g.float, rect };
+    g.pixels = stampPixels(
+      g.float.base,
+      canvasWidth,
+      canvasHeight,
+      g.float.content,
+      rect,
+    );
+    setDraft(withPixels(g.pixels));
+    select(rect);
+  }
+  function finishSelecting(g) {
+    if (!g.pixels) return;
+    if (sameSelection(g.origin, g.float.rect)) {
+      setMarquee(g.previous);
+      return;
+    }
+    // The marquee state already follows the drag, so pass on where it started.
+    commitPixels(g.pixels, {
+      nextSelection: g.float.rect,
+      before: g.previous,
+      float: g.float,
+    });
   }
   function onPointerDown(e) {
     if (
@@ -754,17 +1221,21 @@ export default function PixelStudio({
       }
       return;
     }
-    if (tool !== "pose" && !part && (layer.locked || !layer.visible)) {
-      notify("Select a visible, unlocked layer to draw.", true);
+    if (tool === "select") {
+      if (e.button === 0) startSelecting(e, position);
       return;
     }
+    if (tool !== "pose" && !canEdit()) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const working = clone(project),
+      offset = tool === "gradient" ? homeOffset(position) : [0, 0],
+      start = fromOffset(position, offset),
       g = {
         working,
-        start: position,
-        last: position,
+        offset,
+        start,
+        last: start,
         erase: e.button === 2 || (tool === "terrain" && options.eraseTerrain),
         changed: false,
         pointerId: e.pointerId,
@@ -785,11 +1256,18 @@ export default function PixelStudio({
       );
       g.rotation = project.frames[frame].pose[hit.id] || 0;
     } else {
-      const target = part
-        ? working.rig.find((p) => p.id === editingPart)
-        : working.frames[frame].cels[layer.id];
+      const target = editTarget(working);
       g.originalPixels = [...target.pixels];
-      drawStroke(g, position);
+      g.originalTiles = JSON.stringify(target.tiles);
+      if (options.pixelPerfect) g.points = [];
+      if (tool === "shade") {
+        g.mask = blankPixels(canvasWidth, canvasHeight);
+        g.shades = shadeTable(
+          project.palette,
+          (options.shade === "darken") === g.erase ? "lighten" : "darken",
+        );
+      }
+      drawStroke(g, start, e.shiftKey || options.constrain);
     }
     gesture.current = g;
   }
@@ -798,6 +1276,11 @@ export default function PixelStudio({
     setCursor(position);
     const g = gesture.current;
     if (!g || g.pointerId !== e.pointerId) return;
+    const constrain = e.shiftKey || options.constrain;
+    if (g.selecting) {
+      dragSelection(g, position, constrain);
+      return;
+    }
     if (g.bone) {
       const angle = Math.atan2(
         position[1] - g.origin.y,
@@ -808,19 +1291,37 @@ export default function PixelStudio({
         mod(Math.round(value) + 180, 360) - 180;
       g.changed = true;
       setDraft({ ...g.working });
-    } else drawStroke(g, position);
+    } else drawStroke(g, fromOffset(position, g.offset), constrain);
+  }
+  // A stroke that changed nothing, such as one outside the selection, should not
+  // leave an undo step behind.
+  function hasChanges(g) {
+    if (!g.changed || g.bone) return g.changed;
+    const target = editTarget(g.working);
+    return (
+      !samePixels(target.pixels, g.originalPixels) ||
+      JSON.stringify(target.tiles) !== g.originalTiles
+    );
   }
   function onPointerUp(e) {
     const g = gesture.current;
     if (!g || g.pointerId !== e.pointerId) return;
     gesture.current = null;
-    if (g.changed) commit(g.working);
+    if (g.selecting) finishSelecting(g);
+    else if (hasChanges(g)) commit(g.working);
     setDraft(null);
+    // Release the last used field and any highlighted page text so that arrow
+    // keys, Delete and copy reach the selection. This follows the commit because
+    // a field can save on blur.
+    window.getSelection()?.removeAllRanges();
+    if (document.activeElement?.matches("input, select, textarea"))
+      document.activeElement.blur();
     if (e.currentTarget.hasPointerCapture(e.pointerId))
       e.currentTarget.releasePointerCapture(e.pointerId);
   }
   function cancelStroke() {
     if (gesture.current) {
+      if (gesture.current.selecting) setMarquee(gesture.current.previous);
       gesture.current = null;
       setDraft(null);
     }
@@ -1083,6 +1584,28 @@ export default function PixelStudio({
             setOptions={setOptions}
             part={part}
           />
+          <EditPanel
+            project={project}
+            part={part}
+            selection={selection}
+            clipboard={clipboard}
+            disabled={previewing}
+            color={primaryColor}
+            secondary={secondaryColor}
+            commands={{
+              selectAll,
+              deselect: () => select(null),
+              copy,
+              cut,
+              paste,
+              clearSelected,
+              flip,
+              rotate,
+              shift,
+              outline,
+              replacePrimary,
+            }}
+          />
           {project.mode !== "sprite" && (
             <div className="ps-mobile-tool-settings">
               <button onClick={() => showMobilePanel("library")}>
@@ -1200,6 +1723,16 @@ export default function PixelStudio({
               part={part}
               selectedPart={selectedPart?.id}
               tool={tool}
+              selection={previewing ? null : selection}
+              movable={
+                tool === "select" &&
+                !!selection &&
+                !!cursor &&
+                inSelection(
+                  selection,
+                  ...fromOffset(cursor, homeOffset(cursor)),
+                )
+              }
               panning={panning}
               viewportRef={canvasViewport}
               onPointerDown={onPointerDown}
@@ -1221,7 +1754,15 @@ export default function PixelStudio({
                     ? "Preview playing · pause to edit"
                     : tool === "pose"
                       ? "Drag a limb to rotate · edit its pixels in Rig"
-                      : "One pixel at a time."}
+                      : selection
+                        ? `${selection.width} × ${selection.height} px selected · ${
+                            tool === "select"
+                              ? "drag inside to move it"
+                              : "drawing stays inside"
+                          }`
+                        : tool === "select"
+                          ? "Drag to select an area."
+                          : "One pixel at a time."}
               </span>
               <span>{cursor ? `${cursor[0]}, ${cursor[1]}` : "x, y"} px</span>
             </div>
@@ -1269,6 +1810,11 @@ export default function PixelStudio({
                   ▶ Parallax
                 </button>
               </>
+            )}
+            {selection && (
+              <button disabled={previewing} onClick={() => select(null)}>
+                ⬚ Deselect
+              </button>
             )}
             <button
               className="ps-clear"
@@ -1740,6 +2286,15 @@ export default function PixelStudio({
               ["A", "Autotile terrain"],
               ["G", "Toggle grid"],
               ["Space", "Play / pause"],
+              ["Shift while dragging", "Square, circle or 45° line"],
+              ["Ctrl / ⌘ A", "Select all"],
+              ["Esc / Ctrl / ⌘ D", "Deselect · Esc also cancels a drag"],
+              ["Ctrl / ⌘ C, X, V", "Copy, cut, paste"],
+              ["Delete", "Clear the selected pixels"],
+              ["Arrow keys", "Move the selection · Shift moves 10 px"],
+              ["Shift H / Shift V", "Flip horizontal / vertical"],
+              ["Shift O", "Add outline"],
+              ["Shift R", "Replace primary with secondary color"],
               ["Ctrl / ⌘ Z", "Undo"],
               ["Ctrl / ⌘ Shift Z", "Redo"],
               ["Ctrl / ⌘ S", "Download editable project"],
