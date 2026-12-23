@@ -1,9 +1,13 @@
 // Deterministic structural and geometric quality checks for generated anime
 // characters. Scores are transparent heuristics, not a claim of objective
 // artistic quality; structural errors are what make a result fail.
-import { makePaletteContext, luminance } from "../generators/core/color.js";
+import { luminance } from "../generators/core/color.js";
+import { rasterizeRig } from "../generators/animation/keyframes.js";
 import { faceMetrics } from "../generators/characters/face.js";
 import { resolvedHairStyle } from "../generators/characters/hair.js";
+import { bodyLayout } from "../generators/characters/proportions.js";
+import { contractIssues, limitedParameters } from "./contract.js";
+import { AGE_PROFILES, resolveEffectiveConfig } from "./profiles.js";
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -41,27 +45,104 @@ function scoreRange(value, min, max, falloff = 1) {
   return clamp(Math.round(100 - distance * falloff), 0, 100);
 }
 
-function opaqueCount(parts) {
+// Measures the finished first frame, so overlapping parts count once and
+// children sit where their parents put them. Auras are effects, not silhouette.
+function occupiedFrame(result) {
+  const { width, height } = result;
+  const parts = result.rig.filter((part) => part.id !== "aura");
+  const pixels = rasterizeRig(parts, result.frames?.[0]?.pose || {}, width, height, { pixelSnap: true });
+  const at = (x, y) => (x < 0 || y < 0 || x >= width || y >= height ? -1 : pixels[y * width + x]);
   let count = 0;
+  let edges = 0;
+  let strays = 0;
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;
   let maxY = -Infinity;
-  for (const part of parts) {
-    for (let index = 0; index < part.pixels.length; index++) {
-      if (part.pixels[index] < 0) continue;
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      if (at(x, y) < 0) continue;
       count++;
-      const x = part.x + index % part.width - part.pivotX;
-      const y = part.y + Math.floor(index / part.width) - part.pivotY;
+      const straight = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].filter((value) => value >= 0).length;
+      if (straight < 4) edges++;
+      if (!straight && [at(x - 1, y - 1), at(x + 1, y - 1), at(x - 1, y + 1), at(x + 1, y + 1)].every((value) => value < 0)) strays++;
       if (x < minX) minX = x;
       if (y < minY) minY = y;
       if (x > maxX) maxX = x;
       if (y > maxY) maxY = y;
     }
-  }
   return {
     count,
+    edges,
+    strays,
     bounds: count ? { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 } : null,
+  };
+}
+
+// Gear is allowed to run off the canvas a little; a cut-off body never is.
+const LOOSE_PARTS = new Set(["aura", "wings", "cape", "weapon", "tail", "hair-tails", "hair-back"]);
+
+function clippedPixels(result) {
+  const pad = Math.max(8, Math.round(Math.max(result.width, result.height) * 0.3));
+  const width = result.width + pad * 2;
+  const height = result.height + pad * 2;
+  const pose = result.frames?.[0]?.pose || {};
+  const count = (parts) => {
+    if (!parts.length) return 0;
+    const pixels = rasterizeRig(parts, pose, width, height, { pixelSnap: true });
+    let outside = 0;
+    for (let index = 0; index < pixels.length; index++) {
+      if (pixels[index] < 0) continue;
+      const x = (index % width) - pad;
+      const y = Math.floor(index / width) - pad;
+      if (x < 0 || y < 0 || x >= result.width || y >= result.height) outside++;
+    }
+    return outside;
+  };
+  // Only root parts carry canvas coordinates; children follow their parent.
+  const shifted = result.rig.map((part) => (part.parent ? part : { ...part, x: part.x + pad, y: part.y + pad }));
+  const body = count(shifted.filter((part) => !LOOSE_PARTS.has(part.id)));
+  return { body, gear: Math.max(0, count(shifted.filter((part) => part.id !== "aura")) - body) };
+}
+
+// How far the presentation profile moves the outline at this resolution, in
+// pixels summed over shoulders, waist, hips, neck and limbs.
+function presentationShift(result) {
+  const { values, layout } = result;
+  if (!values?.genderPresentation || !layout?.shoulderW) return null;
+  const options = { ageScale: AGE_PROFILES[values.ageCategory]?.scale ?? 1 };
+  const measure = (genderPresentation) => {
+    const { effective } = resolveEffectiveConfig(values, { genderPresentation });
+    const body = bodyLayout(effective, layout.width, layout.height, options);
+    return [body.shoulderW, body.chestW, body.waistW, body.hipW, body.neckW, body.arm.thickness, body.leg.thickness, body.leg.thighLen + body.leg.shinLen];
+  };
+  const base = measure("neutral");
+  return measure(values.genderPresentation).reduce((sum, value, index) => sum + Math.abs((value || 0) - (base[index] || 0)), 0);
+}
+
+// Integrity checks are separate from the seven scores: they answer "does every
+// control do something here", not "does it look good".
+export function characterIntegrity(result) {
+  const warnings = [];
+  const schemaIssues = contractIssues(result.values || {});
+  if (schemaIssues.length) warnings.push(`Parameter contract is incomplete: ${schemaIssues.join(", ")}.`);
+  const limited = limitedParameters(result.values || {}, Math.min(result.width, result.height));
+  if (limited.length)
+    warnings.push(`${limited.length} active ${limited.length === 1 ? "detail is" : "details are"} too small to show at ${result.width}px: ${limited.slice(0, 5).map((entry) => entry.label).join(", ")}${limited.length > 5 ? "…" : ""}.`);
+  const clipping = clippedPixels(result);
+  if (clipping.body > 0) warnings.push(`${clipping.body} body pixels fall outside the canvas in this pose.`);
+  if (clipping.gear > Math.max(6, result.width * 0.4)) warnings.push("Gear is cut off by the canvas edge. Shrink the figure with Height or use a larger canvas.");
+  const shift = presentationShift(result);
+  const strength = Number(result.values?.presentationStrength ?? 0);
+  if (shift !== null && result.values.genderPresentation !== "neutral" && strength > 0 && result.values.bodyFrame !== "custom" && shift < 1.5)
+    warnings.push("Presentation changes less than two pixels here. Raise its strength or use a larger canvas.");
+  return {
+    schemaComplete: schemaIssues.length === 0,
+    limitedParameters: limited.map((entry) => entry.key),
+    clippedBodyPixels: clipping.body,
+    clippedGearPixels: clipping.gear,
+    presentationShift: shift === null ? null : Math.round(shift * 10) / 10,
+    warnings,
   };
 }
 
@@ -126,11 +207,10 @@ export function validateCharacterStructure(result) {
 }
 
 export function scoreCharacter(result) {
-  const values = result?.values || {};
+  const values = result?.effective || result?.values || {};
   const layout = result?.layout || {};
   const palette = result?.palette || [];
   const rig = result?.rig || [];
-  const context = makePaletteContext(palette.length ? palette : ["#000000"]);
   const metrics = [];
   const push = (key, score, detail) => metrics.push({ key, label: METRIC_LABELS[key], score: clamp(Math.round(score), 0, 100), detail });
 
@@ -161,19 +241,23 @@ export function scoreCharacter(result) {
   if (hairStyle.definition.none && values.facialHair === "none") face -= 20;
   push("face", face, "Eye placement, spacing and native-resolution readability");
 
-  const opaque = opaqueCount(rig);
+  const opaque = occupiedFrame(result);
   let silhouette = 55;
   if (opaque.bounds) {
     const fill = opaque.count / Math.max(1, layout.width * layout.height);
     const aspect = opaque.bounds.width / Math.max(1, opaque.bounds.height);
-    silhouette = (scoreRange(fill, 0.16, 0.62, 120) + scoreRange(aspect, 0.3, 0.72, 130)) / 2;
+    // Children fill little of the canvas; wide hats, capes and wings are fine.
+    silhouette = (scoreRange(fill, 0.1, 0.62, 400) + scoreRange(aspect, 0.25, 1.05, 130)) / 2;
+    // A two-heads-tall chibi is meant to have a head wider than its shoulders.
     const headToShoulder = (layout.headW || 0) / Math.max(1, layout.shoulderW || 1);
-    silhouette = (silhouette + scoreRange(headToShoulder, 0.55, 1.5, 65)) / 2;
+    const widest = 1.5 * Math.max(1, 4.2 / (layout.bodyHeads || 4.2));
+    silhouette = (silhouette + scoreRange(headToShoulder, 0.55, widest, 65)) / 2;
   }
   push("silhouette", silhouette, opaque.bounds ? `${opaque.bounds.width}×${opaque.bounds.height}px occupied silhouette` : "No visible silhouette");
 
   // Clothing coverage: count non-skin pixels on torso and limbs.
-  const skin = new Set(context.ramp(values.skinTone || "#f0c9a5", 7));
+  const skinHexes = new Set(result?.skinColors || []);
+  const skin = new Set(palette.flatMap((hex, index) => (skinHexes.has(hex) ? [index] : [])));
   let bodyPixels = 0;
   let clothed = 0;
   for (const id of ["torso", "left-upper-arm", "right-upper-arm", "left-forearm", "right-forearm", "left-thigh", "right-thigh", "left-shin", "right-shin"]) {
@@ -197,27 +281,13 @@ export function scoreCharacter(result) {
   const paletteScore = (scoreRange(unique.size, 5, 64, 3) + scoreRange(contrast, 0.04, 0.7, 180) + scoreRange(outfitContrast, 0.02, 0.6, 180)) / 3;
   push("palette", paletteScore, `${unique.size} used colors · ${contrast.toFixed(2)} hair/skin luminance delta`);
 
-  // Pixel quality: density and outline presence.
-  let outlinePixels = 0;
-  for (const part of rig) {
-    if (!part.name || /Hair|Head|Skin|Torso|Arm|Leg|Hand|Foot|Neck/i.test(part.name)) {
-      for (let index = 0; index < part.pixels.length; index++) {
-        const value = part.pixels[index];
-        if (value < 0) continue;
-        const x = index % part.width;
-        const y = Math.floor(index / part.width);
-        if (
-          (x > 0 && part.pixels[index - 1] < 0) ||
-          (x < part.width - 1 && part.pixels[index + 1] < 0) ||
-          (y > 0 && part.pixels[index - part.width] < 0) ||
-          (y < part.height - 1 && part.pixels[index + part.width] < 0)
-        )
-          outlinePixels++;
-      }
-    }
-  }
-  const pixelScore = (scoreRange(opaque.count, 40, 6500, 8) + scoreRange(outlinePixels, 10, 4000, 4)) / 2;
-  push("pixel", pixelScore, `${opaque.count} opaque pixels, ${outlinePixels} silhouette edge pixels`);
+  // Pixel quality: density, outline presence and stray pixels. The limits are
+  // shares, because fixed counts failed every large sprite.
+  const filled = (opaque.count / Math.max(1, result.width * result.height)) * 100;
+  const edgeShare = (opaque.edges / Math.max(1, opaque.count)) * 100;
+  const pixelScore =
+    (scoreRange(filled, 8, 70, 6) + scoreRange(edgeShare, 4, 62, 4) + scoreRange(opaque.strays, 0, 1, 20)) / 3;
+  push("pixel", pixelScore, `${opaque.count} opaque pixels, ${opaque.edges} silhouette edge pixels, ${opaque.strays} stray pixels`);
 
   // Rig integrity and part economy.
   const ids = new Set(rig.map((part) => part.id));
@@ -241,11 +311,14 @@ export function scoreCharacter(result) {
 export function evaluateCharacterQuality(result) {
   const { errors, warnings } = validateCharacterStructure(result);
   const report = scoreCharacter(result);
+  // A broken rig cannot be posed, so the integrity pass only runs on a sound one.
+  const integrity = errors.length ? null : characterIntegrity(result);
   return {
     ...report,
     passed: errors.length === 0,
     errors,
-    warnings,
+    warnings: [...warnings, ...(integrity?.warnings || [])],
+    integrity,
   };
 }
 

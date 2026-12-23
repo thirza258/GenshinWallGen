@@ -8,10 +8,10 @@
       "width": 128,
       "height": 128,
       "params": {},
-      "hash": "aa6005b7",
-      "opaquePixels": 3995,
-      "colorsUsed": 23,
-      "quality": 100
+      "hash": "6079fcb8",
+      "opaquePixels": 5508,
+      "colorsUsed": 56,
+      "quality": 99
     },
     {
       "name": "mage-128",
@@ -20,9 +20,9 @@
       "width": 128,
       "height": 128,
       "params": {},
-      "hash": "b1b8c266",
-      "opaquePixels": 3763,
-      "colorsUsed": 18,
+      "hash": "92b933f8",
+      "opaquePixels": 4194,
+      "colorsUsed": 60,
       "quality": 100
     },
     {
@@ -32,9 +32,9 @@
       "width": 64,
       "height": 64,
       "params": {},
-      "hash": "196153aa",
-      "opaquePixels": 965,
-      "colorsUsed": 18,
+      "hash": "4cc1b717",
+      "opaquePixels": 875,
+      "colorsUsed": 48,
       "quality": 99
     },
     {
@@ -44,9 +44,9 @@
       "width": 128,
       "height": 128,
       "params": {},
-      "hash": "7a33b6d6",
-      "opaquePixels": 3379,
-      "colorsUsed": 18,
+      "hash": "c83e6716",
+      "opaquePixels": 4734,
+      "colorsUsed": 49,
       "quality": 100
     },
     {
@@ -56,10 +56,10 @@
       "width": 64,
       "height": 64,
       "params": {},
-      "hash": "05865927",
-      "opaquePixels": 821,
-      "colorsUsed": 15,
-      "quality": 96
+      "hash": "eea4948b",
+      "opaquePixels": 945,
+      "colorsUsed": 41,
+      "quality": 98
     },
     {
       "name": "cyberpunk-128",
@@ -68,9 +68,9 @@
       "width": 128,
       "height": 128,
       "params": {},
-      "hash": "04ffc268",
-      "opaquePixels": 3136,
-      "colorsUsed": 21,
+      "hash": "e78d9cca",
+      "opaquePixels": 4267,
+      "colorsUsed": 47,
       "quality": 99
     },
     {
@@ -82,9 +82,9 @@
       "params": {
         "view": "side"
       },
-      "hash": "de179d09",
-      "opaquePixels": 3054,
-      "colorsUsed": 20,
+      "hash": "eb7c83fd",
+      "opaquePixels": 2576,
+      "colorsUsed": 55,
       "quality": 99
     },
     {
@@ -96,9 +96,9 @@
       "params": {
         "view": "back"
       },
-      "hash": "ebb3c40f",
-      "opaquePixels": 3326,
-      "colorsUsed": 19,
+      "hash": "5a05a020",
+      "opaquePixels": 3270,
+      "colorsUsed": 41,
       "quality": 99
     }
   ]

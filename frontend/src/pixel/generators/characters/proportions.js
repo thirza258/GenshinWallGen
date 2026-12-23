@@ -4,93 +4,93 @@
 export const PROPORTION_PRESETS = {
   chibi: {
     label: "Chibi",
-    headBodyRatio: 2.7,
-    headWidth: 64,
-    headHeight: 60,
-    neckLength: 18,
+    headBodyRatio: 2.4,
+    headWidth: 66,
+    headHeight: 54,
+    neckLength: 10,
     shoulderWidth: 46,
     chestWidth: 48,
-    waistWidth: 44,
-    hipWidth: 48,
-    torsoLength: 44,
+    waistWidth: 50,
+    hipWidth: 52,
+    torsoLength: 54,
     armLength: 42,
     legLength: 38,
-    handSize: 54,
-    footSize: 54,
+    handSize: 58,
+    footSize: 60,
   },
   "super-deformed": {
     label: "Super-deformed",
-    headBodyRatio: 3.5,
+    headBodyRatio: 3.2,
     headWidth: 60,
-    headHeight: 57,
-    neckLength: 26,
+    headHeight: 54,
+    neckLength: 20,
     shoulderWidth: 48,
     chestWidth: 50,
-    waistWidth: 46,
-    hipWidth: 50,
-    torsoLength: 46,
-    armLength: 44,
-    legLength: 42,
-    handSize: 50,
-    footSize: 50,
+    waistWidth: 48,
+    hipWidth: 52,
+    torsoLength: 52,
+    armLength: 46,
+    legLength: 44,
+    handSize: 52,
+    footSize: 54,
   },
   "anime-rpg": {
     label: "Anime RPG",
-    headBodyRatio: 5.7,
+    headBodyRatio: 4.2,
     headWidth: 55,
     headHeight: 52,
-    neckLength: 36,
+    neckLength: 34,
     shoulderWidth: 52,
     chestWidth: 52,
     waistWidth: 46,
     hipWidth: 52,
     torsoLength: 50,
-    armLength: 52,
+    armLength: 50,
     legLength: 52,
-    handSize: 45,
-    footSize: 46,
+    handSize: 46,
+    footSize: 48,
   },
   "standard-anime": {
     label: "Standard anime",
-    headBodyRatio: 6.7,
-    headWidth: 51,
-    headHeight: 49,
-    neckLength: 42,
-    shoulderWidth: 54,
+    headBodyRatio: 5.8,
+    headWidth: 50,
+    headHeight: 50,
+    neckLength: 44,
+    shoulderWidth: 55,
     chestWidth: 53,
-    waistWidth: 45,
-    hipWidth: 52,
-    torsoLength: 51,
-    armLength: 55,
-    legLength: 56,
+    waistWidth: 43,
+    hipWidth: 51,
+    torsoLength: 46,
+    armLength: 54,
+    legLength: 62,
     handSize: 44,
-    footSize: 46,
+    footSize: 45,
   },
   "tall-anime": {
     label: "Tall anime",
-    headBodyRatio: 7.6,
-    headWidth: 48,
-    headHeight: 47,
-    neckLength: 48,
-    shoulderWidth: 56,
+    headBodyRatio: 7.4,
+    headWidth: 46,
+    headHeight: 48,
+    neckLength: 54,
+    shoulderWidth: 58,
     chestWidth: 54,
-    waistWidth: 44,
-    hipWidth: 51,
-    torsoLength: 52,
+    waistWidth: 40,
+    hipWidth: 49,
+    torsoLength: 42,
     armLength: 58,
-    legLength: 60,
+    legLength: 72,
     handSize: 42,
-    footSize: 45,
+    footSize: 44,
   },
 };
 
 export const PROPORTION_SCHEMA = [
   { key: "proportionPreset", label: "Proportion preset", type: "select", options: ["custom", ...Object.keys(PROPORTION_PRESETS)], default: "anime-rpg", group: "Proportions", tier: "basic" },
-  { key: "headBodyRatio", label: "Head-to-body ratio", type: "range", min: 2, max: 8, step: 0.1, default: 5.7, unit: " heads", group: "Proportions", tier: "basic" },
+  { key: "headBodyRatio", label: "Head-to-body ratio", type: "range", min: 2, max: 8, step: 0.1, default: 4.2, unit: " heads", group: "Proportions", tier: "basic" },
   { key: "headWidth", label: "Head width", type: "range", min: 0, max: 100, step: 1, default: 55, group: "Proportions", tier: "basic" },
   { key: "headHeight", label: "Head height", type: "range", min: 0, max: 100, step: 1, default: 52, group: "Proportions", tier: "advanced" },
   { key: "height", label: "Overall height", type: "range", min: 0, max: 100, step: 1, default: 58, group: "Proportions", tier: "basic" },
-  { key: "neckLength", label: "Neck length", type: "range", min: 0, max: 100, step: 1, default: 36, group: "Proportions", tier: "advanced" },
+  { key: "neckLength", label: "Neck length", type: "range", min: 0, max: 100, step: 1, default: 34, group: "Proportions", tier: "advanced" },
   { key: "neckWidth", label: "Neck thickness", type: "range", min: 0, max: 100, step: 1, default: 44, group: "Proportions", tier: "advanced" },
   { key: "shoulderWidth", label: "Shoulder width", type: "range", min: 0, max: 100, step: 1, default: 52, group: "Proportions", tier: "basic" },
   { key: "shoulderSlope", label: "Shoulder slope", type: "range", min: 0, max: 100, step: 1, default: 48, group: "Proportions", tier: "expert" },
@@ -98,16 +98,17 @@ export const PROPORTION_SCHEMA = [
   { key: "waistWidth", label: "Waist proportions", type: "range", min: 0, max: 100, step: 1, default: 46, group: "Proportions", tier: "advanced" },
   { key: "hipWidth", label: "Hip width", type: "range", min: 0, max: 100, step: 1, default: 52, group: "Proportions", tier: "advanced" },
   { key: "torsoLength", label: "Torso length", type: "range", min: 0, max: 100, step: 1, default: 50, group: "Proportions", tier: "advanced" },
-  { key: "armLength", label: "Arm length", type: "range", min: 0, max: 100, step: 1, default: 52, group: "Proportions", tier: "basic" },
+  { key: "armLength", label: "Arm length", type: "range", min: 0, max: 100, step: 1, default: 50, group: "Proportions", tier: "basic" },
   { key: "armThickness", label: "Arm thickness", type: "range", min: 0, max: 100, step: 1, default: 44, group: "Proportions", tier: "advanced" },
   { key: "legLength", label: "Leg length", type: "range", min: 0, max: 100, step: 1, default: 52, group: "Proportions", tier: "basic" },
   { key: "legThickness", label: "Leg thickness", type: "range", min: 0, max: 100, step: 1, default: 48, group: "Proportions", tier: "advanced" },
-  { key: "handSize", label: "Hand size", type: "range", min: 0, max: 100, step: 1, default: 45, group: "Proportions", tier: "advanced" },
-  { key: "footSize", label: "Foot size", type: "range", min: 0, max: 100, step: 1, default: 46, group: "Proportions", tier: "advanced" },
+  { key: "handSize", label: "Hand size", type: "range", min: 0, max: 100, step: 1, default: 46, group: "Proportions", tier: "advanced" },
+  { key: "footSize", label: "Foot size", type: "range", min: 0, max: 100, step: 1, default: 48, group: "Proportions", tier: "advanced" },
   { key: "muscle", label: "Muscle definition", type: "range", min: 0, max: 100, step: 1, default: 35, group: "Proportions", tier: "advanced" },
   { key: "softness", label: "Body softness", type: "range", min: 0, max: 100, step: 1, default: 55, group: "Proportions", tier: "advanced" },
   { key: "headSize", label: "Head size (legacy)", type: "range", min: 0, max: 100, step: 1, default: 38, group: "Proportions", tier: "expert" },
   { key: "limbProportion", label: "Limb proportions", type: "range", min: 0, max: 100, step: 1, default: 50, group: "Proportions", tier: "expert" },
+  { key: "stanceWidth", label: "Stance width", type: "range", min: 0, max: 100, step: 1, default: 34, group: "Proportions", tier: "advanced" },
   { key: "leftArmLength", label: "Left arm length", type: "range", min: 0, max: 100, step: 1, default: 50, group: "Left / right", tier: "expert" },
   { key: "rightArmLength", label: "Right arm length", type: "range", min: 0, max: 100, step: 1, default: 50, group: "Left / right", tier: "expert" },
   { key: "leftArmThickness", label: "Left arm thickness", type: "range", min: 0, max: 100, step: 1, default: 50, group: "Left / right", tier: "expert" },
@@ -121,307 +122,232 @@ export const PROPORTION_SCHEMA = [
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export function proportionPresetValues(name) {
-  return PROPORTION_PRESETS[name] ? { ...PROPORTION_PRESETS[name] } : null;
+  if (!PROPORTION_PRESETS[name]) return null;
+  const { label, ...measurements } = PROPORTION_PRESETS[name];
+  void label;
+  return measurements;
 }
 
+// The one canonical anatomy layout. Skin, garments, hair, accessories and rig
+// joints all read these numbers; nothing downstream recomputes them. Joints are
+// whole pixels, so parts meet exactly instead of leaving rounding gaps.
 export function bodyLayout(values, width, height, options = {}) {
-  const { age = "young-adult" } = options;
-  const ageScale = {
-    child: 0.66,
-    teen: 0.86,
-    "young-adult": 1,
-    adult: 1,
-    elder: 0.94,
-  }[age] || 1;
-  const available = Math.max(6, height - 4);
-  const targetH = Math.max(
-    5,
-    Math.min(available, available * (0.84 + (values.height / 100) * 0.12) * ageScale),
-  );
+  const ageScale = options.ageScale ?? 1;
+  const side = values.view === "side";
+  const facing = values.facing === "right" ? 1 : -1;
+  const n = (key, fallback = 50) => Number(values[key] ?? fallback) / 100;
+  const groundY = Math.max(6, height - Math.max(2, Math.round(height * 0.025)));
+  const available = Math.max(6, groundY - 1);
   // The legacy headSize slider nudges the ratio without overriding the explicit
   // head-to-body control. This keeps old presets visually familiar.
-  const headSizeBias = ((Number(values.headSize ?? 38) - 38) / 100) * 0.9;
   const bodyHeads = clamp(
-    Number(values.headBodyRatio ?? 5.7) - headSizeBias,
+    Number(values.headBodyRatio ?? 4.2) - ((Number(values.headSize ?? 38) - 38) / 100) * 1.4,
     2,
     8,
   );
-  const headShape = 0.94 + (Number(values.headHeight ?? 52) / 100) * 0.12;
-  const rawHeadH = (targetH / bodyHeads) * headShape;
-  const headH = Math.max(2, Math.min(targetH * 0.64, rawHeadH));
-  const neckH = Math.max(
-    0,
-    Math.min(targetH - headH - 3, targetH * (0.012 + (values.neckLength / 100) * 0.032)),
+  // Tall hats, buns and afros need room above the skull. The figure only gives
+  // way when its height would push them off the canvas.
+  const headroom = Math.max(0, Number(options.headroom) || 0);
+  const targetH = clamp(
+    Math.min(available * (0.76 + n("height") * 0.17) * ageScale, available / (1 + headroom / bodyHeads)),
+    6,
+    available,
   );
-  const remaining = Math.max(4, targetH - headH - neckH);
-  const torsoShare = clamp(0.4 + (Number(values.torsoLength) / 100) * 0.16, 0.38, 0.58);
-  const torsoH = Math.max(2, remaining * torsoShare);
-  const legH = Math.max(2, remaining - torsoH);
-  const headW = Math.max(
-    2,
-    Math.min(width * 0.76, headH * (0.78 + (Number(values.headWidth ?? 55) / 100) * 0.24)),
-  );
-  // Anime heroes read better with shoulders roughly 1.4–1.7 head widths wide.
-  const shoulderBias = 0.16 + (Number(values.shoulderWidth) / 100) * 0.16;
-  const shoulderW = Math.max(
-    3,
-    Math.min(width * 0.86, targetH * shoulderBias),
-  );
-  const chestW = Math.max(
-    2,
-    Math.min(shoulderW, targetH * (0.12 + (Number(values.chestWidth) / 100) * 0.12)),
-  );
-  const hipW = Math.max(
-    2,
-    Math.min(width * 0.78, targetH * (0.12 + (Number(values.hipWidth) / 100) * 0.11)),
-  );
+  // The part format stops at 256 px, which must also hold hats and tall hair.
+  const headH = Math.max(3, Math.round(Math.min(160, (targetH / bodyHeads) * (0.86 + n("headHeight", 52) * 0.27))));
+  const headW = even(clamp(headH * (0.74 + n("headWidth", 55) * 0.4), 4, Math.min(160, width * 0.8)));
+  const headTop = Math.round(groundY - targetH);
+  const chinY = headTop + headH;
+  const bodyH = Math.max(3, groundY - chinY);
+  const neckH = Math.min(Math.floor(bodyH * 0.2), Math.max(0, Math.round(headH * (0.01 + n("neckLength", 34) * 0.24))));
+  const torsoTop = chinY + neckH;
+  const remaining = groundY - torsoTop;
+  const torsoShare = clamp(0.43 + (n("torsoLength") - 0.5) * 0.3 - (n("legLength", 52) - 0.52) * 0.3, 0.26, 0.62);
+  const torsoH = Math.max(2, Math.round(remaining * torsoShare));
+  const hipY = torsoTop + torsoH;
+
+  const muscle = n("muscle", 35);
+  const softness = n("softness", 55);
+  const shoulderW = Math.max(3, Math.min(width * 0.6, bodyH * (0.2 + n("shoulderWidth", 52) * 0.24)));
+  const chestW = Math.max(3, Math.min(shoulderW * 1.26, bodyH * (0.128 + n("chestWidth", 52) * 0.32 + (muscle - 0.35) * 0.03)));
+  const hipW = Math.max(3, Math.min(width * 0.6, bodyH * (0.12 + n("hipWidth", 52) * 0.3)));
+  // The floor keeps an extreme hourglass from pinching the figure in two.
   const waistW = Math.max(
     2,
-    Math.min(chestW, hipW, targetH * (0.102 + (Number(values.waistWidth) / 100) * 0.088)),
+    Math.min(chestW, hipW) * 0.54,
+    Math.min(
+      Math.max(chestW, hipW) * 1.2,
+      bodyH * (0.087 + n("waistWidth", 46) * 0.3 + (softness - 0.55) * 0.05),
+    ),
   );
-  const neckW = Math.max(
-    1,
-    Math.min(shoulderW * 0.26, targetH * (0.018 + (Number(values.neckWidth) / 100) * 0.026)),
-  );
-  const armTotal = Math.max(
-    3,
-    targetH * (0.285 + (Number(values.armLength) / 100) * 0.145),
-  );
-  const armThickness = Math.max(
-    1,
-    Math.min(shoulderW * 0.3, targetH * (0.021 + (Number(values.armThickness) / 100) * 0.035)),
-  );
-  const handSize = Math.max(
-    1,
-    targetH * (0.016 + (Number(values.handSize) / 100) * 0.027),
-  );
-  const upperArmLen = Math.max(1, armTotal * 0.46);
-  const forearmLen = Math.max(1, armTotal * 0.38);
-  const legThickness = Math.max(
-    1,
-    Math.min(hipW * 0.35, targetH * (0.027 + (Number(values.legThickness) / 100) * 0.039)),
-  );
-  const footH = Math.max(
-    1,
-    legH * 0.072 + (Number(values.footSize) / 100) * targetH * 0.014,
-  );
-  const footLen = Math.max(2, targetH * (0.035 + (Number(values.footSize) / 100) * 0.038));
-  const thighLen = Math.max(1, (legH - footH) * 0.52);
-  const shinLen = Math.max(1, legH - footH - thighLen);
-  // Leave a little breathing room beneath the soles instead of clipping them
-// against the canvas edge.
-  const groundY = Math.max(4, height - 3);
-  const headTop = groundY - targetH;
-  const torsoTop = headTop + headH + neckH;
-  const torsoBottom = torsoTop + torsoH;
-  const hipY = torsoBottom;
-  const shoulderSlope = 0.08 + (Number(values.shoulderSlope ?? 48) / 100) * 0.09;
-  const shoulderY = torsoTop + torsoH * shoulderSlope;
+  const neckW = Math.max(2, Math.min(shoulderW * 0.44, headW * (0.2 + n("neckWidth", 44) * 0.34)));
+
+  const limb = n("limbProportion");
+  const upperShare = 0.52 + (limb - 0.5) * 0.18;
+  const armTotal = Math.max(2, bodyH * (0.29 + n("armLength", 50) * 0.21));
+  const armThickness = Math.max(1.6, bodyH * (0.04 + n("armThickness", 44) * 0.085));
+  const legThickness = Math.max(1.8, Math.min(hipW * 0.56, bodyH * (0.058 + n("legThickness", 48) * 0.095)));
+  const handSize = Math.max(1.6, bodyH * (0.036 + n("handSize", 46) * 0.075));
+  const footH = Math.max(1, Math.round(bodyH * (0.034 + n("footSize", 48) * 0.036)));
+  const footLen = Math.max(2, bodyH * (0.06 + n("footSize", 48) * 0.12));
   const centerX = Math.round(width / 2);
-  // Arms hang from the outer shoulder rim, not across the middle of the chest.
-  // The slight overlap keeps the joint connected at every resolution.
-  const shoulderOuter = Math.max(1, shoulderW * 0.5 + armThickness * 0.32);
-  const sideFactor = (value) => 0.8 + (Number(value ?? 50) / 100) * 0.4;
-  const leftUpper = upperArmLen * sideFactor(values.leftArmLength);
-  const rightUpper = upperArmLen * sideFactor(values.rightArmLength);
-  const leftFore = forearmLen * sideFactor(values.leftArmLength);
-  const rightFore = forearmLen * sideFactor(values.rightArmLength);
-  const leftArmThickness = armThickness * sideFactor(values.leftArmThickness);
-  const rightArmThickness = armThickness * sideFactor(values.rightArmThickness);
-  const leftLegThickness = legThickness * sideFactor(values.leftLegThickness);
-  const rightLegThickness = legThickness * sideFactor(values.rightLegThickness);
+  const slope = n("shoulderSlope", 48);
+  const slopeRows = torsoH * (0.045 + slope * 0.2);
+  const shoulderY = Math.round(torsoTop + slopeRows + armThickness * 0.42);
+
+  const depth = side ? 0.7 : 1;
+  const sideFactor = (key) => 0.8 + n(key) * 0.4;
+  const arm = { thickness: armThickness, length: armTotal, handSize };
+  const leg = { thickness: legThickness, footH, footLen };
   const ankleY = groundY - footH;
-  const maxThigh = Math.max(1, ankleY - hipY - 1);
-  const leftThigh = Math.min(maxThigh, thighLen * sideFactor(values.leftLegLength));
-  const rightThigh = Math.min(maxThigh, thighLen * sideFactor(values.rightLegLength));
-  const leftShin = Math.max(1, ankleY - (hipY + leftThigh));
-  const rightShin = Math.max(1, ankleY - (hipY + rightThigh));
-  const viewScale = values.view === "side" ? 0.86 : 1;
+  const stance = n("stanceWidth", 34);
+  for (const [name, sign] of [["left", -1], ["right", 1]]) {
+    const total = armTotal * sideFactor(`${name}ArmLength`);
+    const elbowY = shoulderY + Math.max(1, Math.round(total * upperShare));
+    const wristY = Math.max(elbowY + 1, shoulderY + Math.round(total));
+    const thickness = armThickness * sideFactor(`${name}ArmThickness`);
+    const near = side && sign === facing;
+    // Arms pivot inside the shoulder so sleeve and torso overlap in any pose.
+    // A ribcage wider than the shoulders pushes them out instead of hiding.
+    const armX = side
+      ? centerX - facing + (near ? 0 : facing * 2)
+      : Math.round(centerX + sign * (Math.max(shoulderW, chestW * 0.97) / 2 - thickness * 0.24));
+    arm[name] = {
+      x: armX, shoulderY, elbowY, wristY, thickness, near,
+      upperLen: elbowY - shoulderY,
+      foreLen: wristY - elbowY,
+    };
+    const legThick = legThickness * sideFactor(`${name}LegThickness`);
+    const legX = side
+      ? centerX + (near ? facing : -facing) * Math.round(legThick * 0.12)
+      : Math.round(centerX + sign * Math.max(legThick * 0.5, hipW * (0.17 + stance * 0.17)));
+    const legRoom = ankleY - hipY;
+    // Unequal leg settings move the knee and shorten the free leg slightly, so
+    // the character still stands on the ground line.
+    const kneeY = hipY + clamp(Math.round(legRoom * (upperShare - 0.01) * sideFactor(`${name}LegLength`)), 1, Math.max(1, legRoom - 1));
+    leg[name] = {
+      x: legX, hipY, kneeY, ankleY, thickness: legThick, near,
+      thighLen: Math.max(1, kneeY - hipY),
+      shinLen: Math.max(1, ankleY - kneeY),
+    };
+  }
   return {
     width,
     height,
     canvasW: width,
     canvasH: height,
+    view: values.view || "front",
+    facing,
     groundY,
     targetH,
+    bodyH,
     bodyHeads,
     headRatioActual: headH / Math.max(1, targetH),
     headTop,
     headH,
-    headW: headW * viewScale,
+    headW,
     neckH,
-    neckW: Math.max(1, neckW * viewScale),
+    neckW: neckW * (side ? 0.9 : 1),
+    chinY,
     torsoTop,
-    torsoBottom,
+    torsoBottom: hipY,
     torsoH,
-    shoulderW: shoulderW * viewScale,
-    chestW: chestW * viewScale,
-    waistW: waistW * viewScale,
-    hipW: hipW * viewScale,
+    slopeRows,
+    shoulderW: shoulderW * depth,
+    chestW: chestW * (side ? 0.78 : 1),
+    waistW: waistW * (side ? 0.8 : 1),
+    hipW: hipW * (side ? 0.8 : 1),
     hipY,
     shoulderY,
     centerX,
-    arm: {
-      thickness: armThickness,
-      upperLen: upperArmLen,
-      foreLen: forearmLen,
-      handSize,
-      length: armTotal,
-      left: {
-        x: Math.max(1, Math.round(centerX - shoulderOuter * viewScale)),
-        shoulderY,
-        thickness: leftArmThickness,
-        upperLen: leftUpper,
-        foreLen: leftFore,
-        elbowY: shoulderY + leftUpper,
-        wristY: shoulderY + leftUpper + leftFore,
-      },
-      right: {
-        x: Math.min(width - 1, Math.round(centerX + shoulderOuter * viewScale)),
-        shoulderY,
-        thickness: rightArmThickness,
-        upperLen: rightUpper,
-        foreLen: rightFore,
-        elbowY: shoulderY + rightUpper,
-        wristY: shoulderY + rightUpper + rightFore,
-      },
-    },
-    leg: {
-      thickness: legThickness,
-      thighLen,
-      shinLen,
-      footH,
-      footLen,
-      left: {
-        x: Math.max(1, Math.round(centerX - hipW * 0.28 * viewScale)),
-        hipY,
-        thickness: leftLegThickness,
-        thighLen: leftThigh,
-        shinLen: leftShin,
-        kneeY: hipY + leftThigh,
-        ankleY,
-      },
-      right: {
-        x: Math.min(width - 1, Math.round(centerX + hipW * 0.28 * viewScale)),
-        hipY,
-        thickness: rightLegThickness,
-        thighLen: rightThigh,
-        shinLen: rightShin,
-        kneeY: hipY + rightThigh,
-        ankleY,
-      },
-    },
+    arm: { ...arm, upperLen: arm.left.upperLen, foreLen: arm.left.foreLen },
+    leg: { ...leg, thighLen: leg.left.thighLen, shinLen: leg.left.shinLen },
     ageScale,
-    shoulders: values.shoulderWidth / 100,
-    hipBalance: values.hipWidth / 100,
-    muscle: values.muscle / 100,
-    softness: values.softness / 100,
-    limbProportion: values.limbProportion / 100,
-    faceWidth: clamp(0.8 + (values.chestWidth / 100) * 0.1, 0.75, 0.95),
+    muscle,
+    softness,
+    limbProportion: limb,
+    upperShare,
   };
 }
 
-export function torsoProfile(layout, rows = null) {
-  const count = Math.max(2, Math.round(rows ?? layout.torsoH));
-  const profile = [];
-  for (let i = 0; i < count; i++) {
-    const t = i / Math.max(1, count - 1);
-    let width;
-    if (t < 0.16)
-      width = layout.shoulderW + (layout.chestW - layout.shoulderW) * (t / 0.16);
-    else if (t < 0.58) {
-      const waistT = (t - 0.16) / 0.42;
-      width = layout.chestW + (layout.waistW - layout.chestW) * Math.pow(waistT, 0.82);
-    } else {
-      const hipT = (t - 0.58) / 0.36;
-      width = layout.waistW + (layout.hipW - layout.waistW) * (1 - Math.pow(1 - hipT, 1.45));
-    }
-    width *= 1 + (layout.muscle - 0.5) * (t < 0.25 ? 0.14 : -0.04);
-    width *= 1 + (layout.softness - 0.5) * (t > 0.55 ? 0.1 : 0);
-    // Slightly narrow the waist visual line and widen the shoulder cap.
-    if (t < 0.08) width *= 1.03;
-    profile.push(Math.max(2, width));
+const smooth = (t) => t * t * (3 - 2 * t);
+const even = (value) => Math.max(4, Math.round(value / 2) * 2);
+
+// Half-width of the torso at t = 0 (neck base) … 1 (hip line).
+export function torsoHalf(layout, t) {
+  const shoulderT = layout.slopeRows / Math.max(1, layout.torsoH);
+  const neck = layout.neckW * 0.62;
+  const stops = [
+    [0, Math.min(layout.shoulderW / 2, neck + layout.shoulderW * 0.06)],
+    [Math.max(0.02, shoulderT), layout.shoulderW / 2],
+    [Math.max(0.3, shoulderT + 0.1), layout.chestW / 2],
+    [0.66, layout.waistW / 2],
+    [0.94, layout.hipW / 2],
+    [1.2, layout.hipW / 2],
+  ];
+  const at = clamp(t, 0, 1.2);
+  for (let i = 1; i < stops.length; i++) {
+    if (at > stops[i][0]) continue;
+    const [t0, w0] = stops[i - 1];
+    const [t1, w1] = stops[i];
+    const local = (at - t0) / Math.max(0.001, t1 - t0);
+    // The shoulder line is a straight slope; everything below it curves.
+    return w0 + (w1 - w0) * (i === 1 ? Math.pow(local, 0.72) : smooth(local));
   }
-  return profile;
+  return layout.hipW / 2;
 }
 
-export function limbProfile(length, thickness, { muscle = 0.4, top = 1, bottom = 0.72 } = {}) {
-  const count = Math.max(1, Math.round(length));
-  return Array.from({ length: count }, (_, i) => {
-    const t = count === 1 ? 0.5 : i / (count - 1);
-    const bulge = Math.sin(t * Math.PI) * muscle * 0.2;
-    const taper = top + (bottom - top) * t;
-    return Math.max(1, thickness * (taper + bulge));
-  });
+// Half-thickness along a whole arm (0 shoulder … 1 wrist).
+export function armHalf(layout, side, s) {
+  const thickness = (layout.arm[side] || layout.arm).thickness;
+  const taper = 1.06 - s * (0.36 + (layout.limbProportion - 0.5) * 0.24);
+  const deltoid = Math.exp(-(((s - 0.13) / 0.13) ** 2)) * (0.05 + layout.muscle * 0.3);
+  const forearm = Math.exp(-(((s - 0.64) / 0.13) ** 2)) * (0.03 + layout.muscle * 0.2);
+  return Math.max(0.8, (thickness / 2) * (taper + deltoid + forearm));
 }
+
+// Half-thickness along a whole leg (0 hip … 1 ankle).
+export function legHalf(layout, side, s) {
+  const thickness = (layout.leg[side] || layout.leg).thickness;
+  const taper = 1.08 - s * (0.52 + (layout.limbProportion - 0.5) * 0.26);
+  const thigh = Math.exp(-(((s - 0.18) / 0.2) ** 2)) * (0.04 + layout.softness * 0.1 + layout.muscle * 0.1);
+  const calf = Math.exp(-(((s - 0.68) / 0.12) ** 2)) * (0.08 + layout.muscle * 0.16);
+  return Math.max(0.9, (thickness / 2) * (taper + thigh + calf));
+}
+
+const FACE_SHAPES = {
+  // cheek row, cheek width, jaw row, chin width, taper exponent
+  oval: { jaw: 0.63, chin: 0.3, power: 1.55, brow: 1, cheek: 1 },
+  round: { jaw: 0.7, chin: 0.46, power: 2.5, brow: 1.02, cheek: 1.06 },
+  square: { jaw: 0.84, chin: 0.64, power: 2.4, brow: 0.99, cheek: 1 },
+  heart: { jaw: 0.55, chin: 0.12, power: 1.06, brow: 1.06, cheek: 0.98 },
+  diamond: { jaw: 0.61, chin: 0.16, power: 0.94, brow: 0.86, cheek: 1.08 },
+  soft: { jaw: 0.66, chin: 0.4, power: 1.95, brow: 0.98, cheek: 1.02 },
+};
 
 export function headProfile(layout, face = {}) {
-  const { faceShape = "oval", jawWidth = 50, chinLength = 50, cheeks = 50 } = face;
-  const count = Math.max(2, Math.round(layout.headH));
+  const shape = FACE_SHAPES[face.faceShape] || FACE_SHAPES.oval;
+  const jawBias = (Number(face.jawWidth ?? 50) - 50) / 50;
+  const chinBias = (Number(face.chinLength ?? 50) - 50) / 50;
+  const cheekBias = (Number(face.cheeks ?? 50) - 50) / 50;
+  const rows = Math.max(3, Math.round(layout.headH));
   const half = layout.headW / 2;
-  return Array.from({ length: count }, (_, i) => {
-    const t = i / Math.max(1, count - 1);
-    let factor;
-    if (faceShape === "round") factor = Math.pow(Math.sin(Math.PI * t), 0.5);
-    else if (faceShape === "square")
-      factor = Math.min(1, Math.sin(Math.PI * t) * 1.65 + 0.28);
-    else if (faceShape === "heart")
-      factor =
-        Math.sin(Math.PI * Math.min(1, t * 1.5)) *
-        (t > 0.6 ? 1 - (t - 0.6) * (0.6 + (60 - chinLength) / 150) : 1);
-    else if (faceShape === "diamond")
-      factor =
-        Math.sin(Math.PI * t) * (0.66 + Math.abs(t - 0.5) * 0.5) *
-        (t > 0.64 ? 1 - (t - 0.64) * 0.9 : 1);
-    else if (faceShape === "soft")
-      factor = Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.02)), 0.6);
-    else factor = Math.pow(Math.sin(Math.PI * t), 0.72);
-    // Adult anime faces taper toward a small chin; jawWidth controls how much.
-    if (t > 0.53) factor *= 0.74 + (jawWidth / 100) * 0.36;
-    if (t > 0.6)
-      factor *= 1 - ((t - 0.6) / 0.4) * (0.42 + (1 - chinLength / 100) * 0.22);
-    if (t > 0.26 && t < 0.76) factor *= 1 + (cheeks / 100 - 0.5) * 0.14;
-    // A narrow crown reads as a designed head rather than a circle.
-    if (t < 0.2) factor *= 0.82 + t * 0.9;
-    return Math.max(1, half * factor);
+  const jaw = clamp(shape.jaw + jawBias * 0.11 - chinBias * 0.05, 0.46, 0.92);
+  const chin = clamp(shape.chin + jawBias * 0.2 - Math.max(0, chinBias) * 0.1, 0.08, 0.86);
+  const power = Math.max(0.7, shape.power - chinBias * 0.5);
+  // A short chin ends early; a long one uses the full head height.
+  const end = clamp(1 - Math.max(0, -chinBias) * 0.09, 0.88, 1);
+  return Array.from({ length: rows }, (_, i) => {
+    const t = (i + 0.5) / rows;
+    if (t > end) return 0;
+    if (t < 0.46) {
+      const dome = Math.sqrt(Math.max(0, 1 - ((0.46 - t) / 0.46) ** 2));
+      const brow = 1 + (shape.brow - 1) * Math.sin((t / 0.46) * Math.PI * 0.5);
+      return Math.max(1, half * Math.pow(dome, 0.86) * brow);
+    }
+    const cheek = 1 + (shape.cheek - 1 + cheekBias * 0.09) * Math.exp(-(((t - 0.62) / 0.12) ** 2));
+    if (t <= jaw) return half * (shape.brow + (1 - shape.brow) * Math.min(1, (t - 0.46) / 0.12)) * cheek;
+    const local = clamp((t - jaw) / Math.max(0.04, end - jaw), 0, 1);
+    return Math.max(1, half * (chin + (1 - chin) * (1 - Math.pow(local, power))) * (1 + (cheek - 1) * (1 - local)));
   });
-}
-
-export function anchorFor(layout, name) {
-  switch (name) {
-    case "head":
-      return { x: layout.centerX, y: layout.torsoTop - layout.neckH };
-    case "neck":
-      return { x: layout.centerX, y: layout.torsoTop - layout.neckH };
-    case "shoulder-left":
-      return { x: layout.arm.left.x, y: layout.arm.left.shoulderY };
-    case "shoulder-right":
-      return { x: layout.arm.right.x, y: layout.arm.right.shoulderY };
-    case "elbow-left":
-      return { x: layout.arm.left.x, y: layout.arm.left.elbowY };
-    case "elbow-right":
-      return { x: layout.arm.right.x, y: layout.arm.right.elbowY };
-    case "wrist-left":
-      return { x: layout.arm.left.x, y: layout.arm.left.wristY };
-    case "wrist-right":
-      return { x: layout.arm.right.x, y: layout.arm.right.wristY };
-    case "hip-left":
-      return { x: layout.leg.left.x, y: layout.leg.left.hipY };
-    case "hip-right":
-      return { x: layout.leg.right.x, y: layout.leg.right.hipY };
-    case "knee-left":
-      return { x: layout.leg.left.x, y: layout.leg.left.kneeY };
-    case "knee-right":
-      return { x: layout.leg.right.x, y: layout.leg.right.kneeY };
-    case "ankle-left":
-      return { x: layout.leg.left.x, y: layout.leg.left.ankleY };
-    case "ankle-right":
-      return { x: layout.leg.right.x, y: layout.leg.right.ankleY };
-    case "torso-top":
-      return { x: layout.centerX, y: layout.torsoTop };
-    case "torso-bottom":
-      return { x: layout.centerX, y: layout.torsoBottom };
-    default:
-      return { x: layout.centerX, y: layout.torsoTop };
-  }
 }

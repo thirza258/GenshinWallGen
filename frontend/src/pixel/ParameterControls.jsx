@@ -167,6 +167,8 @@ export default function ParameterControls({
   onReset,
   onVariation,
   tier = "basic",
+  // Optional per-parameter hints: { title, disabled, note, effective, sources }.
+  describe = null,
 }) {
   const [expandedVariation, setExpandedVariation] = useState(null);
   const groups = groupedSchema(schema, tier);
@@ -186,10 +188,15 @@ export default function ParameterControls({
           {group.parameters.map((descriptor) => {
             const value = values[descriptor.key];
             const locked = lockSet.has(descriptor.key);
+            const hint = describe?.(descriptor) || {};
+            const disabled = !!hint.disabled;
             return (
-              <div className={`pg-param ${locked ? "locked" : ""}`} key={descriptor.key}>
+              <div
+                className={`pg-param ${locked ? "locked" : ""} ${disabled ? "inactive" : ""}`}
+                key={descriptor.key}
+              >
                 <div className="pg-param-label">
-                  <span title={descriptor.help || ""}>{descriptor.label}</span>
+                  <span title={hint.title || descriptor.help || ""}>{descriptor.label}</span>
                   <div className="pg-param-actions">
                     <button
                       type="button"
@@ -203,6 +210,7 @@ export default function ParameterControls({
                     <button
                       type="button"
                       title="Randomize this parameter"
+                      disabled={disabled}
                       onClick={() => onRandomize(descriptor.key)}
                     >
                       ⚄
@@ -234,6 +242,7 @@ export default function ParameterControls({
                   <div className="pg-range-row">
                     <input
                       type="range"
+                      disabled={disabled}
                       min={descriptor.min}
                       max={descriptor.max}
                       step={descriptor.step}
@@ -246,6 +255,7 @@ export default function ParameterControls({
                     <input
                       type="number"
                       className="pg-number"
+                      disabled={disabled}
                       min={descriptor.min}
                       max={descriptor.max}
                       step={descriptor.step}
@@ -261,6 +271,7 @@ export default function ParameterControls({
                 {descriptor.type === "number" && (
                   <input
                     type="number"
+                    disabled={disabled}
                     min={descriptor.min}
                     max={descriptor.max}
                     step={descriptor.step}
@@ -271,13 +282,14 @@ export default function ParameterControls({
                 )}
                 {descriptor.type === "select" && (
                   <select
+                    disabled={disabled}
                     value={value ?? descriptor.default}
                     onChange={(e) => onChange(descriptor.key, e.target.value)}
                     aria-label={descriptor.label}
                   >
-                    {descriptor.options.map((option) => (
+                    {descriptor.options.filter((option) => !descriptor.aliases?.[option] || option === value).map((option) => (
                       <option key={option} value={option}>
-                        {option}
+                        {descriptor.aliases?.[option] ? `${option} (same as ${descriptor.aliases[option]})` : option}
                       </option>
                     ))}
                   </select>
@@ -286,6 +298,7 @@ export default function ParameterControls({
                   <label className="pg-check">
                     <input
                       type="checkbox"
+                      disabled={disabled}
                       checked={!!value}
                       onChange={(e) => onChange(descriptor.key, e.target.checked)}
                     />
@@ -296,6 +309,7 @@ export default function ParameterControls({
                   <div className="pg-color-row">
                     <input
                       type="color"
+                      disabled={disabled}
                       value={value || descriptor.default}
                       onChange={(e) => onChange(descriptor.key, e.target.value)}
                       aria-label={descriptor.label}
@@ -317,6 +331,12 @@ export default function ParameterControls({
                     onChange={(stops) => onChange(descriptor.key, stops)}
                   />
                 )}
+                {hint.effective !== undefined && (
+                  <p className="pg-param-effective" title={hint.sources}>
+                    Drawn as <strong>{hint.effective}</strong> <span>{hint.sources}</span>
+                  </p>
+                )}
+                {hint.note && <p className="pg-param-note">{hint.note}</p>}
                 {expandedVariation === descriptor.key && (
                   <VariationEditor
                     descriptor={descriptor}

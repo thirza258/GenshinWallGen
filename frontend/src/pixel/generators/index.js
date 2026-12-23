@@ -1,6 +1,7 @@
 // Unified generator catalog, schema lookup, dispatch, batching and variation.
 import { createRandom, normalizeSeed } from "./core/seed.js";
 import { randomizeOne, randomizeValues } from "./core/parameters.js";
+import { rollCharacterDesign, rollCharacterValues } from "../character-engine/variation.js";
 import {
   maxBatchFor,
   normalizeConfig,
@@ -27,6 +28,7 @@ import {
   characterSchemaFor,
   generateCharacter,
 } from "./characters/index.js";
+import { proportionPresetValues } from "./characters/proportions.js";
 import {
   CREATURE_TEMPLATES,
   creatureDefaults,
@@ -125,6 +127,16 @@ export function templateIsCreature(kind, template) {
   return kind === "creature" || (kind === "character" && String(template).startsWith("creature-"));
 }
 
+export function isHumanTemplate(kind, template) {
+  return kind === "character" && !templateIsCreature(kind, template);
+}
+
+// People are rolled as coherent designs; everything else is rolled per value.
+function rollParams(config, schema, options) {
+  const roll = isHumanTemplate(config.kind, config.template) ? rollCharacterDesign : randomizeValues;
+  return roll(schema, config.params, options);
+}
+
 export function schemaFor(kind, template) {
   if (kind === "background") return backgroundSchemaFor(template);
   if (kind === "object") return objectSchemaFor(template);
@@ -157,12 +169,19 @@ export function defaultConfig(kind, template, options = {}) {
   const defaults = defaultsFor(kind, template);
   const isBackground = kind === "background";
   const isEffect = kind === "effect";
+  const isHuman = isHumanTemplate(kind, template);
+  // A proportion preset is a whole set of measurements. Naming one without
+  // spelling them out must not leave the template's own proportions in place.
+  const preset =
+    isHuman && options.params?.proportionPreset
+      ? proportionPresetValues(options.params.proportionPreset)
+      : null;
   const width =
     options.width ??
-    (isBackground ? 256 : isEffect ? 32 : kind === "ui" ? 64 : kind === "tilemap" ? 64 : 64);
+    (isBackground ? 256 : isEffect ? 32 : kind === "ui" ? 64 : kind === "tilemap" ? 64 : isHuman ? 128 : 64);
   const height =
     options.height ??
-    (isBackground ? Math.round((width * 9) / 16) : isEffect ? 32 : kind === "ui" ? 24 : 64);
+    (isBackground ? Math.round((width * 9) / 16) : isEffect ? 32 : kind === "ui" ? 24 : isHuman ? 128 : 64);
   const configKind = kind === "creature" ? "character" : kind;
   return normalizeConfig(configKind, template, {
     seed: options.seed ?? 1,
@@ -175,7 +194,7 @@ export function defaultConfig(kind, template, options = {}) {
     background: options.background || "#000000",
     export: options.export || {},
     constraints: options.constraints || [],
-    params: { ...defaults, ...(options.params || {}) },
+    params: { ...defaults, ...(preset || {}), ...(options.params || {}) },
     locked: options.locked || [],
     variations: options.variations || {},
     variationStrength: options.variationStrength ?? 100,
@@ -242,7 +261,7 @@ export function randomizeConfig(config, options = {}) {
     options.seed ?? config.seed,
     `randomize:${config.kind}:${config.template}`,
   );
-  const params = randomizeValues(schema, config.params, {
+  const params = rollParams(config, schema, {
     locked: options.locked ?? config.locked,
     variations: options.variations ?? config.variations,
     strength: options.strength ?? config.variationStrength,
@@ -261,10 +280,18 @@ export function randomizeParameter(config, key, options = {}) {
     options.seed ?? config.seed,
     `parameter:${config.kind}:${config.template}:${key}`,
   );
-  const params = randomizeOne(schema, config.params, key, rng, {
+  const rollOptions = {
     variations: config.variations,
     strength: options.strength ?? 100,
-  });
+  };
+  let params = config.params;
+  // A single roll that lands on the current value looks like a dead button.
+  for (let attempt = 0; attempt < 8 && params[key] === config.params[key]; attempt++) {
+    const stream = attempt ? rng.fork(`attempt:${attempt}`) : rng;
+    params = isHumanTemplate(config.kind, config.template)
+      ? rollCharacterValues(schema, config.params, { ...rollOptions, keys: [key], rng: stream })
+      : randomizeOne(schema, config.params, key, stream, rollOptions);
+  }
   return validateGeneratorConfig({ ...config, params });
 }
 
@@ -307,7 +334,7 @@ export async function generateBatch(
     const schema = schemaFor(config.kind, config.template);
     const params =
       config.variationStrength > 0
-        ? randomizeValues(schema, config.params, {
+        ? rollParams(config, schema, {
             locked: config.locked,
             variations: config.variations,
             strength: config.variationStrength,

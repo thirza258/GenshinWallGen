@@ -1,100 +1,144 @@
 // Pose presets, procedural animation clips and deterministic secondary motion.
+//
+// Angles are degrees relative to the parent part. A positive angle swings a
+// hanging limb toward the left edge of the screen. Front-view poses therefore
+// mirror left and right, while side-view poses are written as "forward" angles
+// and signed by the facing direction, so a character always walks forwards.
 import { createRandom } from "../core/seed.js";
+
+// Shorthand for mirrored front poses: positive values open the limb outward.
+const mirrored = ({ arm = 0, forearm = 0, thigh = 0, shin = 0, foot = 0, ...rest }) => ({
+  ...rest,
+  "left-upper-arm": arm,
+  "right-upper-arm": -arm,
+  "left-forearm": forearm,
+  "right-forearm": -forearm,
+  "left-thigh": thigh,
+  "right-thigh": -thigh,
+  "left-shin": shin,
+  "right-shin": -shin,
+  "left-foot": foot,
+  "right-foot": -foot,
+});
 
 export const POSE_PRESETS = {
   // A relaxed A-pose. Straight vertical arms make even good anatomy read as a
   // mannequin, so the default stance opens the silhouette slightly.
-  standing: {
-    torso: 0,
-    head: 0.8,
-    "left-upper-arm": 8,
-    "right-upper-arm": -8,
-    "left-forearm": -5,
-    "right-forearm": 5,
-    "left-thigh": 2.5,
-    "right-thigh": -2.5,
-    "left-shin": -1.5,
-    "right-shin": 1.5,
+  standing: mirrored({ arm: 13, forearm: -5 }),
+  relaxed: {
+    ...mirrored({ arm: 12, forearm: -6 }),
+    head: 2,
+    "right-upper-arm": -20,
+    "right-forearm": 34,
+    "left-thigh": 6,
+    "left-shin": -5,
+    "left-foot": -1,
   },
-  sitting: {
-    torso: -3,
-    "left-thigh": 88,
-    "right-thigh": 88,
-    "left-shin": -88,
-    "right-shin": -88,
-    "left-upper-arm": -8,
-    "right-upper-arm": 8,
-    "left-forearm": -10,
-    "right-forearm": 10,
+  heroic: mirrored({ arm: 47, forearm: -84, thigh: 9, shin: -7, foot: -2 }),
+  "hand-on-hip": {
+    ...mirrored({ arm: 13, forearm: -5 }),
+    head: -2,
+    "right-upper-arm": -46,
+    "right-forearm": 86,
+    "left-thigh": 5,
+    "left-shin": -4,
+    "left-foot": -1,
   },
+  "arms-crossed": mirrored({ arm: 15, forearm: -98, thigh: 4, shin: -3, foot: -1 }),
+  guard: {
+    head: 1,
+    "left-upper-arm": 26,
+    "left-forearm": -92,
+    "right-upper-arm": -48,
+    "right-forearm": -42,
+    "left-thigh": 13,
+    "left-shin": -10,
+    "left-foot": -3,
+    "right-thigh": -13,
+    "right-shin": 10,
+    "right-foot": 3,
+  },
+  shy: { ...mirrored({ arm: 9, forearm: -48, thigh: -1, shin: 3, foot: -2 }), head: 4 },
+  waving: {
+    ...mirrored({ arm: 12, forearm: -5 }),
+    head: -3,
+    "right-upper-arm": -112,
+    "right-forearm": -52,
+  },
+  sitting: mirrored({ arm: 22, forearm: -46, thigh: 74, shin: -112, foot: 30 }),
   walking: {
-    "left-thigh": 24,
-    "right-thigh": -24,
-    "left-shin": -12,
-    "right-shin": 20,
-    "left-upper-arm": -18,
-    "right-upper-arm": 18,
-    "left-forearm": 6,
-    "right-forearm": -6,
+    "left-upper-arm": 20,
+    "right-upper-arm": -8,
+    "left-forearm": -14,
+    "right-forearm": 26,
+    "left-thigh": 3,
+    "left-shin": -3,
+    "right-thigh": -12,
+    "right-shin": 22,
+    "right-foot": -8,
     head: -1,
   },
   running: {
-    torso: 8,
-    "left-thigh": 40,
-    "right-thigh": -34,
-    "left-shin": -30,
-    "right-shin": 42,
-    "left-upper-arm": -34,
-    "right-upper-arm": 34,
-    "left-forearm": 24,
-    "right-forearm": -24,
-    head: -4,
+    "left-upper-arm": 38,
+    "left-forearm": -96,
+    "right-upper-arm": -34,
+    "right-forearm": -36,
+    "left-thigh": 24,
+    "left-shin": -46,
+    "left-foot": 14,
+    "right-thigh": -8,
+    "right-shin": 7,
+    head: -3,
   },
-  jumping: {
-    "left-thigh": 32,
-    "right-thigh": -20,
-    "left-shin": -40,
-    "right-shin": -20,
-    "left-upper-arm": 150,
-    "right-upper-arm": -150,
-    "left-forearm": 16,
-    "right-forearm": -16,
-  },
+  jumping: { ...mirrored({ arm: 138, forearm: 14, thigh: 26, shin: -52, foot: 14 }), head: -2 },
   attacking: {
-    torso: 6,
-    "right-upper-arm": 110,
-    "right-forearm": -35,
-    "left-upper-arm": -24,
     head: 2,
+    "right-upper-arm": -72,
+    "right-forearm": -26,
+    "left-upper-arm": 34,
+    "left-forearm": -62,
+    "left-thigh": 18,
+    "left-shin": -13,
+    "left-foot": -5,
+    "right-thigh": -16,
+    "right-shin": 13,
+    "right-foot": 3,
   },
   kneeling: {
-    torso: 6,
-    "left-thigh": 82,
-    "left-shin": -84,
-    "right-thigh": 20,
-    "right-shin": -70,
-    "left-upper-arm": 16,
-    "right-upper-arm": -10,
-    "left-forearm": -12,
-    "right-forearm": 12,
-    head: -2,
+    "left-upper-arm": 20,
+    "left-forearm": -50,
+    "right-upper-arm": -18,
+    "right-forearm": 24,
+    "left-thigh": 40,
+    "left-shin": -44,
+    "left-foot": 4,
+    "right-thigh": -28,
+    "right-shin": 112,
+    "right-foot": -40,
+    head: 1,
   },
-  casting: {
-    torso: -2,
-    head: -3,
-    "left-upper-arm": 92,
-    "right-upper-arm": -92,
-    "left-forearm": 38,
-    "right-forearm": -38,
-  },
-  victory: {
-    torso: -3,
-    head: -4,
-    "left-upper-arm": 138,
-    "right-upper-arm": -138,
-    "left-forearm": 26,
-    "right-forearm": -26,
-  },
+  casting: mirrored({ arm: 78, forearm: 34, thigh: 6, shin: -5, foot: -1, head: -2 }),
+  victory: mirrored({ arm: 134, forearm: 24, thigh: 7, shin: -6, foot: -1, head: -3 }),
+};
+
+// Forward-positive angles for the limb nearest to the viewer and the far one.
+const SIDE_POSES = {
+  standing: { "near-upper-arm": -3, "near-forearm": 9, "far-upper-arm": 5, "far-forearm": 8 },
+  relaxed: { "near-upper-arm": 8, "near-forearm": 26, "far-upper-arm": -6, "far-forearm": 10, "near-thigh": 5, "near-shin": -5 },
+  heroic: { "near-upper-arm": -34, "near-forearm": 78, "far-upper-arm": -20, "far-forearm": 70, "near-thigh": 10, "near-shin": -5, "far-thigh": -9, "far-shin": -2 },
+  "hand-on-hip": { "near-upper-arm": -36, "near-forearm": 80, "far-upper-arm": 4, "far-forearm": 10 },
+  "arms-crossed": { "near-upper-arm": 16, "near-forearm": 84, "far-upper-arm": 22, "far-forearm": 88 },
+  guard: { "near-upper-arm": 34, "near-forearm": 58, "far-upper-arm": 52, "far-forearm": 46, "near-thigh": -20, "near-shin": -10, "far-thigh": 24, "far-shin": -22 },
+  shy: { "near-upper-arm": 12, "near-forearm": 62, "far-upper-arm": 18, "far-forearm": 60, head: 4 },
+  waving: { "near-upper-arm": -3, "near-forearm": 9, "far-upper-arm": 132, "far-forearm": 26 },
+  sitting: { "near-upper-arm": 24, "near-forearm": 40, "far-upper-arm": 28, "far-forearm": 40, "near-thigh": 84, "near-shin": -82, "far-thigh": 80, "far-shin": -76 },
+  walking: { "near-upper-arm": -26, "near-forearm": 14, "far-upper-arm": 26, "far-forearm": 18, "near-thigh": 24, "near-shin": -7, "far-thigh": -20, "far-shin": -20 },
+  running: { torso: -9, head: 6, "near-upper-arm": -44, "near-forearm": 82, "far-upper-arm": 42, "far-forearm": 74, "near-thigh": 58, "near-shin": -52, "far-thigh": -28, "far-shin": -46 },
+  jumping: { torso: -4, "near-upper-arm": 118, "near-forearm": 16, "far-upper-arm": 134, "far-forearm": 12, "near-thigh": 52, "near-shin": -76, "far-thigh": -8, "far-shin": -46 },
+  attacking: { torso: -6, "near-upper-arm": 86, "near-forearm": 12, "far-upper-arm": -30, "far-forearm": 34, "near-thigh": 36, "near-shin": -24, "far-thigh": -30, "far-shin": -6 },
+  kneeling: { "near-upper-arm": 18, "near-forearm": 40, "far-upper-arm": 26, "far-forearm": 46, "near-thigh": 6, "near-shin": -92, "far-thigh": 86, "far-shin": -84 },
+  casting: { "near-upper-arm": 78, "near-forearm": 12, "far-upper-arm": 92, "far-forearm": 10, "near-thigh": 10, "near-shin": -6, "far-thigh": -10, "far-shin": -4 },
+  victory: { "near-upper-arm": 158, "near-forearm": 8, "far-upper-arm": 146, "far-forearm": 14, head: -4 },
 };
 
 export const ANIMATIONS = [
@@ -137,6 +181,11 @@ export const ANIMATION_TAGS = {
   emote: "emote",
 };
 
+const PARENT_CHAIN = {
+  left: ["left-hand", "left-forearm", "left-upper-arm", "torso"],
+  right: ["right-hand", "right-forearm", "right-upper-arm", "torso"],
+};
+
 function poseFor(rig, values) {
   const ids = new Set(rig.map((part) => part.id));
   const pose = {};
@@ -145,14 +194,294 @@ function poseFor(rig, values) {
   return pose;
 }
 
-export function presetPose(rig, name = "standing") {
-  return poseFor(rig, POSE_PRESETS[name] || {});
+function sidePose(angles, facing) {
+  const sign = facing === "right" ? -1 : 1;
+  const near = facing === "right" ? "right" : "left";
+  const far = near === "right" ? "left" : "right";
+  return Object.fromEntries(
+    Object.entries(angles).map(([key, angle]) => [
+      key.replace(/^near-/, `${near}-`).replace(/^far-/, `${far}-`),
+      angle * sign,
+    ]),
+  );
 }
 
-function legSwing(phase, amplitude, bend = 20) {
-  const swing = Math.sin(phase) * amplitude;
-  const bendAmount = Math.max(0, -Math.sin(phase)) * bend;
-  return { swing, bend: bendAmount };
+// `blade` is the weapon's angle on screen. The part itself is relative to the
+// hand, so everything the arm already adds has to be taken out again.
+function holdWeapon(rig, pose, blade = 0) {
+  const weapon = rig.find((part) => part.id === "weapon");
+  if (!weapon) return pose;
+  const chain = PARENT_CHAIN[weapon.parent.startsWith("left") ? "left" : "right"];
+  const held = chain.reduce((sum, id) => sum + (pose[id] || 0), 0);
+  // A blade held straight up over the head would leave the canvas. The higher
+  // the hand, the further it leans the way the arm is already pointing.
+  const lean = blade ? 0 : Math.min(1, Math.max(0, (Math.abs(held) - 95) / 55)) * 58 * -Math.sign(held);
+  return { ...pose, weapon: Math.round((blade + lean - held) * 10) / 10 };
+}
+
+// Side poses are written with the near arm striking. When the weapon is in the
+// far hand, that arm has to do the work instead.
+function strikeWithWeapon(rig, angles, facing) {
+  const weapon = rig.find((part) => part.id === "weapon");
+  const near = facing === "right" ? "right" : "left";
+  if (!weapon || weapon.parent.startsWith(near)) return angles;
+  const swapped = { ...angles };
+  for (const segment of ["upper-arm", "forearm"]) {
+    swapped[`near-${segment}`] = angles[`far-${segment}`] || 0;
+    swapped[`far-${segment}`] = angles[`near-${segment}`] || 0;
+  }
+  return swapped;
+}
+
+const viewOf = (values) => (values?.view === "side" ? "side" : "front");
+
+export function presetPose(rig, name = "standing", values = {}) {
+  const profile = SIDE_POSES[name] || SIDE_POSES.standing;
+  const angles =
+    viewOf(values) === "side"
+      ? sidePose(name === "attacking" ? strikeWithWeapon(rig, profile, values.facing) : profile, values.facing)
+      : POSE_PRESETS[name] || {};
+  if (name === "standing" && values.weaponStance) {
+    const { arms, blade } = armedStance(values.weaponStance);
+    return holdWeapon(rig, poseFor(rig, { ...angles, ...arms }), blade);
+  }
+  const raised = name === "attacking" ? 48 : 0;
+  return holdWeapon(rig, poseFor(rig, angles), viewOf(values) === "side" && values.facing !== "right" ? -raised : raised);
+}
+
+// The gear module solves how far the arm must open to keep each weapon clear
+// of the body. Its weapon angle is relative; `blade` is the angle on screen.
+function armedStance({ weapon = 0, ...arms }) {
+  return { arms, blade: weapon + Object.values(arms).reduce((sum, angle) => sum + angle, 0) };
+}
+
+const DEFAULT_FRAMES = {
+  idle: 6, walk: 8, run: 8, jump: 6, fall: 4, land: 5, attack: 6, dodge: 5, cast: 8, block: 4,
+  damage: 4, hurt: 4, victory: 7, defeat: 6, wave: 6, emote: 8, none: 1,
+};
+
+// One-shot clips as key poses. Frames are sampled along them, so any frame
+// count keeps the anticipation, hit and recovery instead of cutting them off.
+const FRONT_CLIPS = {
+  jump: [
+    mirrored({ arm: 13, forearm: -5 }),
+    mirrored({ arm: 34, forearm: -20, thigh: 30, shin: -58, foot: 26 }),
+    { ...mirrored({ arm: 146, forearm: 10, thigh: 3, shin: -4, foot: 18 }), head: -3 },
+    { ...mirrored({ arm: 120, forearm: 12, thigh: 26, shin: -52, foot: 14 }), head: -2 },
+    mirrored({ arm: 78, forearm: 10, thigh: 14, shin: -20, foot: 5 }),
+    mirrored({ arm: 30, forearm: -16, thigh: 24, shin: -46, foot: 20 }),
+  ],
+  land: [
+    mirrored({ arm: 88, forearm: 8, thigh: 8, shin: -10 }),
+    mirrored({ arm: 48, forearm: -30, thigh: 36, shin: -70, foot: 32, head: 3 }),
+    mirrored({ arm: 30, forearm: -18, thigh: 20, shin: -38, foot: 18, head: 1 }),
+    mirrored({ arm: 13, forearm: -5 }),
+  ],
+  attack: [
+    { ...mirrored({ arm: 13, forearm: -5, thigh: 8, shin: -6 }), blade: 0 },
+    { "right-upper-arm": -138, "right-forearm": -30, "left-upper-arm": 30, "left-forearm": -58, "left-thigh": 13, "left-shin": -9, "right-thigh": -10, "right-shin": 8, torso: 3, head: 3, blade: 52 },
+    { "right-upper-arm": -70, "right-forearm": -10, "left-upper-arm": 46, "left-forearm": -40, "left-thigh": 22, "left-shin": -24, "right-thigh": -18, "right-shin": 14, torso: -3, head: -2, blade: -30 },
+    { "right-upper-arm": 6, "right-forearm": 44, "left-upper-arm": 56, "left-forearm": -24, "left-thigh": 24, "left-shin": -28, "right-thigh": -20, "right-shin": 16, torso: -6, head: -3, blade: -118 },
+    { "right-upper-arm": -6, "right-forearm": 24, "left-upper-arm": 34, "left-forearm": -20, "left-thigh": 14, "left-shin": -14, "right-thigh": -12, "right-shin": 9, torso: -2, blade: -60 },
+    { ...mirrored({ arm: 13, forearm: -5, thigh: 4, shin: -3 }), blade: 0 },
+  ],
+  dodge: [
+    mirrored({ arm: 13, forearm: -5 }),
+    { ...mirrored({ arm: 48, forearm: -44, thigh: 22, shin: -36, foot: 14 }), torso: 10, head: 5 },
+    { ...mirrored({ arm: 62, forearm: -52, thigh: 30, shin: -52, foot: 20 }), torso: 18, head: 8 },
+    { ...mirrored({ arm: 34, forearm: -26, thigh: 14, shin: -20, foot: 6 }), torso: 6, head: 2 },
+    mirrored({ arm: 13, forearm: -5 }),
+  ],
+  hurt: [
+    { ...mirrored({ arm: 52, forearm: -30, thigh: 10, shin: -14 }), torso: 12, head: 14 },
+    { ...mirrored({ arm: 40, forearm: -56, thigh: 14, shin: -22 }), torso: 8, head: 9 },
+    { ...mirrored({ arm: 22, forearm: -26, thigh: 6, shin: -8 }), torso: 3, head: 3 },
+    mirrored({ arm: 13, forearm: -5 }),
+  ],
+  defeat: [
+    mirrored({ arm: 13, forearm: -5 }),
+    { ...mirrored({ arm: 30, forearm: -20, thigh: 16, shin: -30, foot: 12 }), torso: 6, head: 9 },
+    { ...mirrored({ arm: 12, forearm: -8, thigh: 32, shin: -78, foot: 36 }), torso: 4, head: 15 },
+    { ...mirrored({ arm: 6, forearm: -20, thigh: 40, shin: -112, foot: 50 }), torso: 2, head: 20 },
+  ],
+};
+FRONT_CLIPS.damage = FRONT_CLIPS.hurt;
+
+const SIDE_CLIPS = {
+  jump: [
+    SIDE_POSES.standing,
+    { torso: -12, "near-upper-arm": -48, "near-forearm": 30, "far-upper-arm": -40, "far-forearm": 30, "near-thigh": 62, "near-shin": -92, "far-thigh": 58, "far-shin": -90 },
+    { torso: -3, "near-upper-arm": 142, "near-forearm": 8, "far-upper-arm": 150, "far-forearm": 8, "near-thigh": 6, "near-shin": -10, "far-thigh": -8, "far-shin": -14 },
+    SIDE_POSES.jumping,
+    { "near-upper-arm": 70, "near-forearm": 20, "far-upper-arm": 86, "far-forearm": 18, "near-thigh": 26, "near-shin": -24, "far-thigh": 12, "far-shin": -22 },
+    { torso: -9, "near-upper-arm": 20, "near-forearm": 30, "far-upper-arm": 30, "far-forearm": 30, "near-thigh": 54, "near-shin": -80, "far-thigh": 48, "far-shin": -78 },
+  ],
+  land: [
+    { "near-upper-arm": 74, "near-forearm": 18, "far-upper-arm": 88, "far-forearm": 18, "near-thigh": 18, "near-shin": -16 },
+    { torso: -14, "near-upper-arm": 34, "near-forearm": 34, "far-upper-arm": 44, "far-forearm": 34, "near-thigh": 72, "near-shin": -106, "far-thigh": 66, "far-shin": -102 },
+    { torso: -6, "near-upper-arm": 12, "near-forearm": 24, "far-upper-arm": 20, "far-forearm": 24, "near-thigh": 36, "near-shin": -52, "far-thigh": 30, "far-shin": -50 },
+    SIDE_POSES.standing,
+  ],
+  attack: [
+    { ...SIDE_POSES.guard, blade: 20 },
+    { torso: 7, "near-upper-arm": -148, "near-forearm": 30, "far-upper-arm": 48, "far-forearm": 30, "near-thigh": 16, "near-shin": -18, "far-thigh": -14, "far-shin": -10, blade: -46 },
+    { torso: -8, "near-upper-arm": 128, "near-forearm": 10, "far-upper-arm": -24, "far-forearm": 40, "near-thigh": 38, "near-shin": -26, "far-thigh": -32, "far-shin": -6, blade: 30 },
+    { torso: -14, "near-upper-arm": 58, "near-forearm": 6, "far-upper-arm": -42, "far-forearm": 36, "near-thigh": 46, "near-shin": -32, "far-thigh": -36, "far-shin": -4, blade: 104 },
+    { torso: -7, "near-upper-arm": 34, "near-forearm": 26, "far-upper-arm": -10, "far-forearm": 30, "near-thigh": 28, "near-shin": -20, "far-thigh": -20, "far-shin": -8, blade: 70 },
+    { ...SIDE_POSES.guard, blade: 20 },
+  ],
+  dodge: [
+    SIDE_POSES.standing,
+    { torso: 14, head: -6, "near-upper-arm": 30, "near-forearm": 60, "far-upper-arm": 40, "far-forearm": 60, "near-thigh": 20, "near-shin": -40, "far-thigh": 36, "far-shin": -40 },
+    { torso: 24, head: -10, "near-upper-arm": 46, "near-forearm": 60, "far-upper-arm": 56, "far-forearm": 60, "near-thigh": 26, "near-shin": -66, "far-thigh": 50, "far-shin": -54 },
+    { torso: 8, "near-upper-arm": 20, "near-forearm": 30, "far-upper-arm": 24, "far-forearm": 30, "near-thigh": 14, "near-shin": -24, "far-thigh": 20, "far-shin": -26 },
+    SIDE_POSES.standing,
+  ],
+  hurt: [
+    { torso: 18, head: -16, "near-upper-arm": 40, "near-forearm": 20, "far-upper-arm": 52, "far-forearm": 20, "near-thigh": 10, "near-shin": -22, "far-thigh": -14, "far-shin": -10 },
+    { torso: -12, head: 12, "near-upper-arm": 30, "near-forearm": 60, "far-upper-arm": 36, "far-forearm": 64, "near-thigh": 22, "near-shin": -30, "far-thigh": 6, "far-shin": -26 },
+    { torso: -5, head: 5, "near-upper-arm": 10, "near-forearm": 30, "far-upper-arm": 14, "far-forearm": 34, "near-thigh": 10, "near-shin": -14 },
+    SIDE_POSES.standing,
+  ],
+  defeat: [
+    SIDE_POSES.standing,
+    { torso: -10, head: 12, "near-upper-arm": 14, "near-forearm": 10, "far-upper-arm": 18, "far-forearm": 10, "near-thigh": 34, "near-shin": -56, "far-thigh": 28, "far-shin": -56 },
+    { torso: -16, head: 18, "near-upper-arm": 22, "near-forearm": 8, "far-upper-arm": 26, "far-forearm": 8, "near-thigh": 22, "near-shin": -98, "far-thigh": 18, "far-shin": -98 },
+    { torso: -26, head: 24, "near-upper-arm": 34, "near-forearm": 6, "far-upper-arm": 38, "far-forearm": 6, "near-thigh": 30, "near-shin": -104, "far-thigh": 26, "far-shin": -104 },
+  ],
+};
+SIDE_CLIPS.damage = SIDE_CLIPS.hurt;
+
+function samplePoses(clip, progress) {
+  const position = Math.max(0, Math.min(1, progress)) * (clip.length - 1);
+  const index = Math.min(clip.length - 2, Math.floor(position));
+  const amount = position - index;
+  const [from, to] = [clip[index], clip[index + 1]];
+  const pose = {};
+  for (const key of new Set([...Object.keys(from), ...Object.keys(to)]))
+    pose[key] = (from[key] || 0) * (1 - amount) + (to[key] || 0) * amount;
+  return pose;
+}
+
+function frontCycle(animation, phase, emote) {
+  const wave = Math.sin(phase);
+  const beat = Math.sin(phase * 2);
+  switch (animation) {
+    case "idle":
+      return { ...mirrored({ arm: 13 + wave * 2.4, forearm: -6 - wave * 2.2 }), head: Math.sin(phase + 0.7) * 1.4 };
+    case "walk":
+    case "run": {
+      // Seen from the front a stride is foreshortened: the lifted leg folds
+      // outward while the other one carries the weight.
+      const run = animation === "run";
+      const lift = (offset) => Math.max(0, Math.sin(phase + offset));
+      const left = lift(0);
+      const right = lift(Math.PI);
+      const thigh = run ? 26 : 13;
+      const shin = run ? 50 : 25;
+      return {
+        torso: beat * (run ? 1.6 : 0.8),
+        head: -beat * (run ? 1.4 : 0.8),
+        "left-thigh": left * thigh,
+        "left-shin": -left * shin,
+        "left-foot": left * 12,
+        "right-thigh": -right * thigh,
+        "right-shin": right * shin,
+        "right-foot": -right * 12,
+        "left-upper-arm": (run ? 26 : 15) + right * (run ? 14 : 8),
+        "left-forearm": -(run ? 58 : 10) - right * (run ? 34 : 24),
+        "right-upper-arm": -(run ? 26 : 15) - left * (run ? 14 : 8),
+        "right-forearm": (run ? 58 : 10) + left * (run ? 34 : 24),
+      };
+    }
+    case "fall":
+      return { ...mirrored({ arm: 122 + wave * 9, forearm: 16 + beat * 6, thigh: 16 + wave * 5, shin: -30, foot: 12 }), torso: wave * 3, head: -3 };
+    case "cast":
+      return { ...mirrored({ arm: 74 + wave * 10, forearm: 38 + beat * 8, thigh: 7, shin: -6 }), head: -3 + wave * 1.5, blade: wave * 6 };
+    case "block":
+      return { ...POSE_PRESETS.guard, "left-forearm": -96 + wave * 4, "right-upper-arm": -30, "right-forearm": 74 + wave * 4, torso: wave * 1.5 };
+    case "victory":
+      return { ...mirrored({ arm: 128 + Math.abs(wave) * 18, forearm: 20 + beat * 8, thigh: 6 + Math.abs(wave) * 5, shin: -6 - Math.abs(wave) * 9 }), head: -3 + wave * 3 };
+    default:
+      break;
+  }
+  switch (emote) {
+    case "laugh":
+      return { ...mirrored({ arm: 26, forearm: -92 + beat * 5 }), torso: beat * 1.8, head: -4 + beat * 4 };
+    case "dance":
+      return {
+        torso: wave * 6,
+        head: -wave * 6,
+        "left-upper-arm": 74 + wave * 52,
+        "left-forearm": 26 - wave * 34,
+        "right-upper-arm": -74 + wave * 52,
+        "right-forearm": -26 - wave * 34,
+        "left-thigh": 8 + Math.max(0, wave) * 16 - wave * 6,
+        "left-shin": -6 - Math.max(0, wave) * 30,
+        "right-thigh": -8 + Math.min(0, wave) * 16 - wave * 6,
+        "right-shin": 6 - Math.min(0, wave) * 30,
+      };
+    case "salute":
+      return { ...POSE_PRESETS.standing, "right-upper-arm": -86, "right-forearm": -118 + Math.max(0, wave) * 12, "left-upper-arm": 5, "left-forearm": -2, head: -1 };
+    case "shy":
+      return { ...POSE_PRESETS.shy, "left-forearm": -56 + beat * 6, "right-forearm": 56 + beat * 6, torso: wave * 2.5, head: 5 + wave * 3 };
+    case "cheer":
+      return { ...mirrored({ arm: 146 + beat * 12, forearm: 14 - beat * 12, thigh: 5 + Math.abs(wave) * 7, shin: -5 - Math.abs(wave) * 12 }), head: -3 };
+    default:
+      return { ...POSE_PRESETS.standing, "right-upper-arm": -122, "right-forearm": -40 + wave * 26, head: -3 + wave * 1.5 };
+  }
+}
+
+function sideCycle(animation, phase, emote) {
+  const wave = Math.sin(phase);
+  const beat = Math.sin(phase * 2);
+  switch (animation) {
+    case "idle":
+      return { ...SIDE_POSES.standing, "near-upper-arm": -3 + wave * 2.4, "near-forearm": 10 + wave * 3, "far-upper-arm": 5 + wave * 2, head: Math.sin(phase + 0.7) * 1.4 };
+    case "walk":
+    case "run": {
+      const run = animation === "run";
+      const reach = run ? 46 : 25;
+      const bend = run ? 74 : 34;
+      const knee = (offset) => -Math.max(0, Math.cos(phase + offset)) * bend - (run ? 14 : 4);
+      return {
+        torso: run ? -9 + beat * 1.5 : -1 + beat,
+        head: run ? 6 : beat * 0.8,
+        "near-thigh": wave * reach + (run ? 10 : 2),
+        "near-shin": knee(0),
+        "far-thigh": -wave * reach + (run ? 10 : 2),
+        "far-shin": knee(Math.PI),
+        "near-upper-arm": -wave * (run ? 44 : 24),
+        "far-upper-arm": wave * (run ? 44 : 24),
+        "near-forearm": run ? 78 : 16 - wave * 8,
+        "far-forearm": run ? 78 : 16 + wave * 8,
+      };
+    }
+    case "fall":
+      return { torso: 6 + wave * 3, "near-upper-arm": 128 + wave * 10, "near-forearm": 10, "far-upper-arm": 146 - wave * 10, "far-forearm": 10, "near-thigh": 24 + wave * 6, "near-shin": -46, "far-thigh": -8 - wave * 6, "far-shin": -34 };
+    case "cast":
+      return { ...SIDE_POSES.casting, "near-upper-arm": 78 + wave * 10, "far-upper-arm": 94 + wave * 8, head: wave * 2, blade: wave * 6 };
+    case "block":
+      return { ...SIDE_POSES.guard, "near-forearm": 74 + wave * 4, "far-forearm": 62 + wave * 4, torso: 4 + wave * 1.5 };
+    case "victory":
+      return { ...SIDE_POSES.victory, "near-upper-arm": 146 + Math.abs(wave) * 18, "far-upper-arm": 134 + Math.abs(wave) * 18, "near-thigh": Math.abs(wave) * 8, "near-shin": -Math.abs(wave) * 14 };
+    default:
+      break;
+  }
+  switch (emote) {
+    case "laugh":
+      return { torso: beat * 2.5, head: -6 + beat * 4, "near-upper-arm": 24, "near-forearm": 86, "far-upper-arm": 28, "far-forearm": 84 };
+    case "dance":
+      return { torso: wave * 6, head: -wave * 6, "near-upper-arm": 60 + wave * 60, "near-forearm": 30, "far-upper-arm": 60 - wave * 60, "far-forearm": 30, "near-thigh": Math.max(0, wave) * 40, "near-shin": -Math.max(0, wave) * 60, "far-thigh": Math.max(0, -wave) * 40, "far-shin": -Math.max(0, -wave) * 60 };
+    case "salute":
+      return { ...SIDE_POSES.standing, "far-upper-arm": 92, "far-forearm": 118 - Math.max(0, wave) * 12 };
+    case "shy":
+      return { ...SIDE_POSES.shy, torso: wave * 2.5, head: 6 + wave * 3 };
+    case "cheer":
+      return { ...SIDE_POSES.victory, "near-forearm": 10 + beat * 14, "far-forearm": 14 - beat * 14 };
+    default:
+      return { ...SIDE_POSES.waving, "far-forearm": 26 + wave * 26, head: -2 + wave * 1.5 };
+  }
 }
 
 function secondary(pose, phase, values) {
@@ -160,257 +489,52 @@ function secondary(pose, phase, values) {
   const ids = new Set(values.rigIds);
   const torso = pose.torso || 0;
   const head = pose.head || 0;
-  const tilt = (pose["left-thigh"] || 0) - (pose["right-thigh"] || 0);
-  if (ids.has("hair-back"))
-    pose["hair-back"] = -head * 0.6 + Math.sin(phase + 0.8) * 4;
-  if (ids.has("hair-front"))
-    pose["hair-front"] = -head * 0.35 + Math.sin(phase + 0.4) * 1.5;
-  if (ids.has("hair-tails"))
-    pose["hair-tails"] = -head * 0.5 + Math.sin(phase + 0.6) * 7 - torso * 0.35;
-  if (ids.has("cape")) pose.cape = -torso * 0.7 + Math.sin(phase + 1.4) * 5 - tilt * 0.12;
-  if (ids.has("wings")) pose.wings = Math.sin(phase) * 3;
-  if (ids.has("skirt")) pose.skirt = Math.sin(phase + 0.5) * 2;
-  if (ids.has("tail")) pose.tail = Math.sin(phase + 1.1) * 7 - torso * 0.4;
+  const energy = { run: 2.1, walk: 1.3, jump: 1.8, fall: 2.2, attack: 1.8, dodge: 1.8, victory: 1.5 }[values.clip] || 1;
+  // Loose parts trail the body, each a little later than the one before.
+  const sway = (offset, amount) => Math.sin(phase - offset) * amount * energy;
+  if (ids.has("hair-back")) pose["hair-back"] = -head * 0.5 + sway(0.6, 2);
+  if (ids.has("hair-tails")) pose["hair-tails"] = -head * 0.5 + sway(0.9, 4) - torso * 0.35;
+  if (ids.has("cape")) pose.cape = -torso * 0.7 + sway(1.2, 3);
+  if (ids.has("mantle")) pose.mantle = -torso * 0.3 + sway(0.7, 1);
+  if (ids.has("wings")) pose.wings = sway(0, 2.4);
+  if (ids.has("skirt")) pose.skirt = -torso * 0.4 + sway(0.6, 1.6);
+  if (ids.has("tail")) pose.tail = sway(1.1, 7) - torso * 0.4;
   return pose;
 }
 
 export function proceduralAnimation(rig, animation, { frames = null, seed = 1, values = null } = {}) {
   const ids = rig.map((part) => part.id);
-  const context = { rigIds: ids, ...(values || {}) };
+  const context = { rigIds: ids, clip: animation, ...(values || {}) };
   const rng = createRandom(seed, `animation:${animation}`);
-  const count =
-    frames ||
-    {
-      idle: 6,
-      walk: 6,
-      run: 8,
-      jump: 5,
-      fall: 4,
-      land: 4,
-      attack: 6,
-      dodge: 5,
-      cast: 8,
-      block: 4,
-      damage: 3,
-      hurt: 3,
-      victory: 7,
-      defeat: 5,
-      wave: 5,
-      emote: 6,
-      none: 1,
-    }[animation] ||
-    4;
+  const count = frames || DEFAULT_FRAMES[animation] || 4;
+  const side = viewOf(values) === "side";
+  const clip = (side ? SIDE_CLIPS : FRONT_CLIPS)[animation];
+  const emote = animation === "wave" ? "wave" : values?.emoteStyle || "wave";
+  // A small seeded head offset keeps two characters in one scene from moving
+  // in lockstep. It is constant within a clip, so loops never jitter.
+  const lean = rng.float(-0.8, 0.8);
   const make = (index) => {
     const phase = (index / count) * Math.PI * 2;
-    let pose;
-    if (animation === "none") {
-      pose = presetPose(rig, values?.pose || "standing");
-      return poseFor(rig, pose);
+    if (animation === "none" || (!clip && !DEFAULT_FRAMES[animation]))
+      return presetPose(rig, values?.pose || "standing", values || {});
+    const source = clip
+      ? samplePoses(clip, count > 1 ? index / (count - 1) : 1)
+      : side
+        ? sideCycle(animation, phase, emote)
+        : frontCycle(animation, phase, emote);
+    const { blade: clipBlade = 0, ...angles } = source;
+    const facing = side && values?.facing !== "right" ? -1 : 1;
+    let blade = side ? clipBlade * facing : clipBlade;
+    const aimed = side && animation === "attack" ? strikeWithWeapon(rig, angles, values?.facing) : angles;
+    const pose = poseFor(rig, side ? sidePose(aimed, values?.facing) : aimed);
+    if (values?.weaponStance && ["idle", "walk"].includes(animation)) {
+      const stance = armedStance(values.weaponStance);
+      const drift = Math.sin(phase) * (animation === "walk" ? 4 : 2);
+      for (const [id, angle] of Object.entries(stance.arms)) pose[id] = angle + drift;
+      blade = stance.blade;
     }
-    if (animation === "idle") {
-      pose = poseFor(rig, {
-        torso: Math.sin(phase) * 1.6,
-        head: Math.sin(phase + 0.7) * 1.2,
-        "left-upper-arm": Math.sin(phase + Math.PI) * 2,
-        "right-upper-arm": Math.sin(phase) * 2,
-        "left-forearm": Math.sin(phase + 0.4) * 1.5,
-        "right-forearm": Math.sin(phase + 0.8) * 1.5,
-      });
-    } else if (animation === "walk") {
-      const left = legSwing(phase, 24, 22);
-      const right = legSwing(phase + Math.PI, 24, 22);
-      pose = poseFor(rig, {
-        torso: Math.sin(phase * 2) * 1.2,
-        head: -Math.sin(phase * 2) * 0.8,
-        "left-thigh": left.swing,
-        "right-thigh": right.swing,
-        "left-shin": -left.bend,
-        "right-shin": -right.bend,
-        "left-upper-arm": -Math.sin(phase) * 18,
-        "right-upper-arm": Math.sin(phase) * 18,
-        "left-forearm": 5,
-        "right-forearm": -5,
-      });
-    } else if (animation === "run") {
-      const left = legSwing(phase, 38, 38);
-      const right = legSwing(phase + Math.PI, 38, 38);
-      pose = poseFor(rig, {
-        torso: 9 + Math.sin(phase * 2) * 2,
-        head: -5,
-        "left-thigh": left.swing,
-        "right-thigh": right.swing,
-        "left-shin": -left.bend,
-        "right-shin": -right.bend,
-        "left-upper-arm": -Math.sin(phase) * 34,
-        "right-upper-arm": Math.sin(phase) * 34,
-        "left-forearm": 26,
-        "right-forearm": -26,
-      });
-    } else if (animation === "jump") {
-      const phases = [
-        { torso: 2, "left-thigh": 8, "right-thigh": 8, "left-shin": -6, "right-shin": -6, "left-upper-arm": -6, "right-upper-arm": 6 },
-        { torso: 10, "left-thigh": 34, "right-thigh": 34, "left-shin": -54, "right-shin": -54, "left-upper-arm": 30, "right-upper-arm": -30 },
-        { torso: -2, "left-thigh": 24, "right-thigh": -16, "left-shin": -36, "right-shin": -18, "left-upper-arm": 150, "right-upper-arm": -150 },
-        { torso: 2, "left-thigh": 10, "right-thigh": 10, "left-shin": -10, "right-shin": -10, "left-upper-arm": 60, "right-upper-arm": -60 },
-        { torso: 8, "left-thigh": 16, "right-thigh": 16, "left-shin": -24, "right-shin": -24, "left-upper-arm": -10, "right-upper-arm": 10 },
-      ];
-      pose = poseFor(rig, phases[index % phases.length]);
-    } else if (animation === "fall") {
-      pose = poseFor(rig, {
-        torso: -4 + Math.sin(phase) * 2,
-        "left-thigh": 20,
-        "right-thigh": -14,
-        "left-shin": -26,
-        "right-shin": -18,
-        "left-upper-arm": 130 + Math.sin(phase) * 6,
-        "right-upper-arm": -130 - Math.sin(phase) * 6,
-        "left-forearm": 12,
-        "right-forearm": -12,
-      });
-    } else if (animation === "land") {
-      const squash = [10, 16, 8, 4][index % 4];
-      pose = poseFor(rig, {
-        torso: squash * 0.5,
-        "left-thigh": squash * 2,
-        "right-thigh": squash * 2,
-        "left-shin": -squash * 3,
-        "right-shin": -squash * 3,
-        "left-upper-arm": -squash,
-        "right-upper-arm": squash,
-      });
-    } else if (animation === "attack") {
-      const keyframes = [
-        { torso: -4, "right-upper-arm": -30, "left-upper-arm": -10 },
-        { torso: -8, "right-upper-arm": -70, "right-forearm": 30, "left-upper-arm": 20 },
-        { torso: 12, "right-upper-arm": 125, "right-forearm": -20, "left-upper-arm": -30, head: 4 },
-        { torso: 8, "right-upper-arm": 85, "right-forearm": -35, "left-upper-arm": -20 },
-        { torso: 2, "right-upper-arm": 30, "right-forearm": -10 },
-        { torso: 0 },
-      ];
-      pose = poseFor(rig, keyframes[Math.min(keyframes.length - 1, index % keyframes.length)]);
-    } else if (animation === "dodge") {
-      const t = Math.sin(phase);
-      pose = poseFor(rig, {
-        torso: -12 * t,
-        "left-thigh": 18 + t * 14,
-        "right-thigh": -8 + t * 12,
-        "left-shin": -20,
-        "right-shin": -14,
-        "left-upper-arm": -20 - t * 20,
-        "right-upper-arm": 20 + t * 20,
-        head: -6 * t,
-      });
-    } else if (animation === "cast") {
-      pose = poseFor(rig, {
-        torso: -2 + Math.sin(phase) * 2,
-        head: -4,
-        "left-upper-arm": 100 + Math.sin(phase) * 8,
-        "right-upper-arm": -100 + Math.sin(phase + Math.PI) * 8,
-        "left-forearm": 45,
-        "right-forearm": -45,
-      });
-    } else if (animation === "block") {
-      pose = poseFor(rig, {
-        torso: -2,
-        "left-upper-arm": 70,
-        "right-upper-arm": -70,
-        "left-forearm": 80,
-        "right-forearm": -80,
-        head: -2,
-      });
-    } else if (animation === "damage" || animation === "hurt") {
-      const keyframes = [
-        { torso: 16, head: 12, "left-upper-arm": -30, "right-upper-arm": 30 },
-        { torso: -8, head: -6, "left-upper-arm": 10, "right-upper-arm": -10 },
-        { torso: 0 },
-      ];
-      pose = poseFor(rig, keyframes[Math.min(keyframes.length - 1, index % keyframes.length)]);
-    } else if (animation === "victory") {
-      const bounce = Math.abs(Math.sin(phase * 2)) * 4;
-      pose = poseFor(rig, {
-        torso: -2 - bounce,
-        head: -4,
-        "left-upper-arm": 135 + bounce * 2,
-        "right-upper-arm": -135 - bounce * 2,
-        "left-forearm": 30,
-        "right-forearm": -30,
-      });
-    } else if (animation === "defeat") {
-      const t = index / Math.max(1, count - 1);
-      pose = poseFor(rig, {
-        torso: -12 - t * 28,
-        head: 8 + t * 20,
-        "left-thigh": 30 * t,
-        "right-thigh": 24 * t,
-        "left-shin": -40 * t,
-        "right-shin": -36 * t,
-        "left-upper-arm": -20 - t * 30,
-        "right-upper-arm": 20 + t * 30,
-      });
-    } else if (animation === "wave" || animation === "emote") {
-      const emote = values?.emoteStyle || (animation === "wave" ? "wave" : "cheer");
-      if (emote === "laugh") {
-        pose = poseFor(rig, {
-          torso: -3 + Math.sin(phase * 2) * 2,
-          head: -5 + Math.sin(phase * 2) * 2,
-          "left-upper-arm": 24 + Math.sin(phase) * 5,
-          "right-upper-arm": -24 - Math.sin(phase) * 5,
-          "left-forearm": 35,
-          "right-forearm": -35,
-        });
-      } else if (emote === "dance") {
-        pose = poseFor(rig, {
-          torso: Math.sin(phase) * 8,
-          head: Math.sin(phase + 0.6) * 5,
-          "left-upper-arm": 45 + Math.sin(phase) * 28,
-          "right-upper-arm": -45 + Math.sin(phase + Math.PI) * 28,
-          "left-forearm": 25 + Math.cos(phase) * 12,
-          "right-forearm": -25 - Math.cos(phase) * 12,
-          "left-thigh": Math.sin(phase + 0.4) * 8,
-          "right-thigh": -Math.sin(phase + 0.4) * 8,
-        });
-      } else if (emote === "salute") {
-        pose = poseFor(rig, {
-          torso: -1,
-          head: -1,
-          "right-upper-arm": -112,
-          "right-forearm": -48,
-          "left-upper-arm": 5,
-        });
-      } else if (emote === "shy") {
-        pose = poseFor(rig, {
-          torso: 4,
-          head: 7,
-          "left-upper-arm": -10,
-          "right-upper-arm": -22,
-          "left-forearm": 48,
-          "right-forearm": 58,
-        });
-      } else if (emote === "cheer") {
-        pose = poseFor(rig, {
-          torso: -2,
-          head: -3,
-          "left-upper-arm": 150 + Math.sin(phase) * 6,
-          "right-upper-arm": -150 - Math.sin(phase) * 6,
-          "left-forearm": 18,
-          "right-forearm": -18,
-        });
-      } else {
-        pose = poseFor(rig, {
-          torso: 2,
-          head: -2,
-          "right-upper-arm": -150 + Math.sin(phase) * 12,
-          "right-forearm": -25 + Math.cos(phase) * 8,
-          "left-upper-arm": 4,
-        });
-      }
-    } else {
-      pose = presetPose(rig, values?.pose || "standing");
-    }
-    // A tiny seeded idle variation keeps repeated same-frame previews alive.
-    if (rng.next() > 0.5 && ids.includes("head"))
-      pose.head = (pose.head || 0) + rng.float(-0.6, 0.6);
-    return secondary(pose, phase, context);
+    pose.head = (pose.head || 0) + lean;
+    return holdWeapon(rig, secondary(pose, phase, context), blade);
   };
   return Array.from({ length: count }, (_, index) => {
     const pose = make(index);

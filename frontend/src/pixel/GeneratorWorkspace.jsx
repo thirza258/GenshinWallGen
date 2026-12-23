@@ -5,7 +5,9 @@ import CharacterLibraryDialog from "./CharacterLibraryDialog";
 import CharacterQualityReport from "./CharacterQualityReport";
 import { Thumbnail } from "./PixelCanvas";
 import ReferenceDialog from "./ReferenceDialog";
-import { randomizeCharacterComponent } from "./character-engine/variation.js";
+import { componentForSection, randomizeCharacterComponent } from "./character-engine/variation.js";
+import { ANATOMY_KEYS, bakeCustomFrame, resolveEffectiveConfig } from "./character-engine/profiles.js";
+import { definitionToConfigParams } from "./character-engine/definition.js";
 import { starterConfig } from "./character-engine/library.js";
 import { applyCharacterTraitsToConfig } from "./character-engine/reference.js";
 import "./character-studio.css";
@@ -65,6 +67,16 @@ const OUTPUT_PRESETS = [
 
 const RESOLUTIONS = [64, 128, 240, 320, 480];
 const CHARACTER_RESOLUTIONS = [16, 32, 48, 64, 96, 128, 256];
+const PRESET_KEYS = Object.keys(proportionPresetValues("anime-rpg"));
+
+const formatValue = (value) =>
+  typeof value === "number" ? String(Math.round(value * 10) / 10) : typeof value === "boolean" ? (value ? "on" : "off") : String(value);
+
+const freshSeed = () => 1 + Math.floor(Math.random() * 4294967294);
+
+// Small sprites are enlarged to a readable size, always by whole pixels.
+const previewScale = (result) =>
+  result.kind === "background" ? 1 : Math.max(1, Math.min(8, Math.floor(400 / Math.max(result.width, result.height))));
 
 function ResultThumb({ result, scale = 1 }) {
   const project = useMemo(() => {
@@ -123,6 +135,16 @@ function VariantCard({ variant, active, onSelect, selected, onToggleSelect }) {
   );
 }
 
+// A character definition is the exported design document, not a preset file.
+function characterDefinitionFrom(text) {
+  try {
+    const data = JSON.parse(text);
+    return data?.identity && data?.anatomy && data?.version ? data : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function GeneratorWorkspace({
   kind,
   project,
@@ -144,8 +166,8 @@ export default function GeneratorWorkspace({
       }
     }
     return defaultConfig(kind, catalog.templates[0].id, {
-      width: kind === "background" ? 256 : kind === "ui" ? 64 : 64,
-      height: kind === "background" ? 144 : kind === "ui" ? 24 : 64,
+      width: kind === "background" ? 256 : kind === "character" ? 128 : 64,
+      height: kind === "background" ? 144 : kind === "ui" ? 24 : kind === "character" ? 128 : 64,
       palette: "Storybook",
       style: "16-bit-rpg",
     });
@@ -286,11 +308,16 @@ export default function GeneratorWorkspace({
       }));
       return;
     }
-    if (
-      isHumanCharacter &&
-      ["headBodyRatio", "headWidth", "headHeight", "height", "shoulderWidth", "torsoLength", "armLength", "legLength"].includes(key) &&
-      config.params.proportionPreset !== "custom"
-    ) {
+    if (isHumanCharacter && key === "bodyFrame" && value === "custom") {
+      // Switching to custom hands the current shape to the sliders instead of
+      // snapping back to whatever they said before the profile was applied.
+      setConfig((previous) => ({
+        ...previous,
+        params: { ...bakeCustomFrame(previous.params), proportionPreset: "custom" },
+      }));
+      return;
+    }
+    if (isHumanCharacter && PRESET_KEYS.includes(key) && config.params.proportionPreset !== "custom") {
       setConfig((previous) => ({
         ...previous,
         params: { ...previous.params, [key]: value, proportionPreset: "custom" },
@@ -322,7 +349,43 @@ export default function GeneratorWorkspace({
     }));
   }
 
+  function resetToProfile() {
+    const name = config.params.proportionPreset === "custom" ? defaults.proportionPreset : config.params.proportionPreset;
+    const measurements = proportionPresetValues(name) || {};
+    const target = {
+      ...Object.fromEntries(ANATOMY_KEYS.map((key) => [key, defaults[key]])),
+      ...measurements,
+      proportionPreset: name,
+      bodyFrame: config.params.bodyFrame === "custom" ? defaults.bodyFrame : config.params.bodyFrame,
+    };
+    setConfig((previous) => ({
+      ...previous,
+      params: {
+        ...previous.params,
+        ...Object.fromEntries(Object.entries(target).filter(([key]) => !previous.locked.includes(key))),
+      },
+    }));
+    notify(`Anatomy returned to the ${name} profile.`);
+  }
+
+  function resetSection(keys, label) {
+    setConfig((previous) => ({
+      ...previous,
+      params: {
+        ...previous.params,
+        ...Object.fromEntries(
+          keys.filter((key) => key !== "archetype" && !previous.locked.includes(key)).map((key) => [key, defaults[key]]),
+        ),
+      },
+    }));
+    notify(`${label} returned to the template defaults. Locked parameters were kept.`);
+  }
+
   function resetParam(key) {
+    if (isHumanCharacter && key === "proportionPreset") {
+      updateParam(key, defaults[key]);
+      return;
+    }
     setConfig((previous) => ({
       ...previous,
       params: { ...previous.params, [key]: defaults[key] },
@@ -331,7 +394,7 @@ export default function GeneratorWorkspace({
 
   function randomizeParam(key) {
     try {
-      setConfig(randomizeParameter(config, key));
+      setConfig(randomizeParameter(config, key, { seed: freshSeed() }));
     } catch (problem) {
       notify(problem.message, true);
     }
@@ -339,7 +402,7 @@ export default function GeneratorWorkspace({
 
   function randomizeAll() {
     try {
-      setConfig(randomizeConfig(config, { newSeed: true }));
+      setConfig(randomizeConfig(config, { seed: freshSeed(), newSeed: true }));
       setVariants([]);
     } catch (problem) {
       notify(problem.message, true);
@@ -348,12 +411,17 @@ export default function GeneratorWorkspace({
 
   function randomizeSection(section) {
     try {
+      // The roll gets its own seed. The master seed stays, so everything
+      // outside this section is drawn exactly as before.
+      const seed = freshSeed();
+      const component = componentForSection(section) || section;
       setConfig((previous) =>
-        randomizeCharacterComponent(previous, schema, section, {
+        randomizeCharacterComponent(previous, schema, component, {
+          seed,
           strength: previous.variationStrength,
         }),
       );
-      notify(`${section} regenerated. Locked parameters were preserved.`);
+      notify(`${section[0].toUpperCase()}${section.slice(1)} regenerated. Locked parameters were preserved.`);
     } catch (problem) {
       notify(problem.message, true);
     }
@@ -732,6 +800,24 @@ export default function GeneratorWorkspace({
     file
       .text()
       .then((text) => {
+        const definition = kind === "character" ? characterDefinitionFrom(text) : null;
+        if (definition) {
+          const size = Math.max(16, Math.min(512, Number(definition.rendering?.resolution) || config.width));
+          const next = defaultConfig(kind, definition.template || `character-${definition.identity?.archetype || "custom"}`, {
+            width: size,
+            height: size,
+            seed: definition.seed,
+            palette: PALETTE_NAMES.includes(definition.palette) ? definition.palette : config.palette,
+            style: config.style,
+            params: definitionToConfigParams(definition),
+          });
+          setConfig(next);
+          setTemplateId(next.template);
+          setAspectRatio(1);
+          setPresetName(definition.name || "");
+          notify("Character definition imported.");
+          return;
+        }
         const { name, config: imported } = importGeneratorConfig(text);
         const next = validateGeneratorConfig(imported);
         setConfig(next);
@@ -771,12 +857,15 @@ export default function GeneratorWorkspace({
   );
   const compareDifferences = useMemo(() => {
     if (compareVariants.length !== 2) return [];
-    const left = compareVariants[0].config.params || {};
-    const right = compareVariants[1].config.params || {};
-    return [...new Set([...Object.keys(left), ...Object.keys(right)])].filter(
-      (key) => JSON.stringify(left[key]) !== JSON.stringify(right[key]),
+    // Compare what was drawn, not only what was typed: two designs with equal
+    // sliders still differ when their profiles do.
+    const [left, right] = compareVariants.map(({ config: entry }) =>
+      isHumanCharacter ? resolveEffectiveConfig(entry.params || {}).effective : entry.params || {},
     );
-  }, [compareVariants]);
+    return schema
+      .filter(({ key }) => JSON.stringify(left[key]) !== JSON.stringify(right[key]))
+      .map(({ key, label }) => ({ key, label, values: [left[key], right[key]].map(formatValue) }));
+  }, [compareVariants, isHumanCharacter, schema]);
   const constraintList = constraints.length ? constraints : constraintsForKind(kind === "character" ? "character" : "object");
   const categoryOptions = useMemo(
     () => [...new Set(catalog.templates.map((entry) => entry.category).filter(Boolean))],
@@ -942,6 +1031,8 @@ export default function GeneratorWorkspace({
             onRandomizeSection={randomizeSection}
             onOpenLibrary={() => setLibraryOpen(true)}
             onApplyArchetype={(archetype) => applyTemplate(`character-${archetype}`)}
+            onResetProfile={resetToProfile}
+            onResetSection={resetSection}
           />
         ) : (
           <ParameterControls
@@ -1039,7 +1130,7 @@ export default function GeneratorWorkspace({
         <div className="pg-preview-stage">
           {result ? (
             <>
-              <ResultThumb result={result} scale={kind === "background" ? 1 : 2} />
+              <ResultThumb result={result} scale={previewScale(result)} />
               <div className="pg-preview-meta">
                 <span>
                   {result.width} × {result.height} px
@@ -1060,7 +1151,7 @@ export default function GeneratorWorkspace({
                       {view[0].toUpperCase() + view.slice(1)}
                     </button>
                   ))}
-                  <span>{config.params.proportionPreset || "anime-rpg"} · {Number(config.params.headBodyRatio || 5.7).toFixed(1)} heads</span>
+                  <span>{config.params.proportionPreset || "anime-rpg"} · {Number(result.layout?.bodyHeads || config.params.headBodyRatio).toFixed(1)} heads</span>
                 </div>
               )}
             </>
@@ -1192,8 +1283,8 @@ export default function GeneratorWorkspace({
                 <div className="pg-section-heading">
                   <h3>Side-by-side comparison</h3>
                   <span>
-                    {compareDifferences.length} parameter
-                    {compareDifferences.length === 1 ? "" : "s"} differ
+                    {compareDifferences.length} drawn value
+                    {compareDifferences.length === 1 ? " differs" : "s differ"}
                   </span>
                 </div>
                 <div className="pg-character-compare-grid">
@@ -1213,11 +1304,11 @@ export default function GeneratorWorkspace({
                 </div>
                 {compareDifferences.length > 0 && (
                   <ul className="pg-character-diff-list">
-                    {compareDifferences.slice(0, 12).map((key) => (
-                      <li key={key}>
-                        <strong>{key}</strong>
-                        <span>{String(compareVariants[0].config.params[key])}</span>
-                        <span>{String(compareVariants[1].config.params[key])}</span>
+                    {compareDifferences.map((entry) => (
+                      <li key={entry.key}>
+                        <strong>{entry.label}</strong>
+                        <span>{entry.values[0]}</span>
+                        <span>{entry.values[1]}</span>
                       </li>
                     ))}
                   </ul>

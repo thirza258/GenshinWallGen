@@ -4,6 +4,7 @@
 // palette and default animation procedurally and locally.
 import { hashString } from "../generators/core/seed.js";
 import { archetypeById } from "./archetypes.js";
+import { proportionPresetValues } from "../generators/characters/proportions.js";
 import { defaultConfig, generate } from "../generators/index.js";
 
 const MALE_NAMES = ["Alaric", "Cedric", "Rowan", "Kael", "Theo", "Lucien", "Dante", "Orion", "Felix", "Silas", "Adrian", "Rook", "Elias", "Gareth", "Leon", "Casper", "Dorian", "Ren", "Atlas", "Hugo"];
@@ -54,6 +55,12 @@ const PLAN = [
 
 const slug = (value) =>
   value.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// A preset is a full set of measurements. Storing only its name would leave
+// the archetype's own proportions in place.
+function applyProportions(params, name) {
+  Object.assign(params, proportionPresetValues(name), { proportionPreset: name });
+}
 
 function makeStarter(plan, name, index) {
   const archetype = plan.archetypes[index % plan.archetypes.length] || "custom";
@@ -106,17 +113,18 @@ function makeStarter(plan, name, index) {
     params.topMaterial = ["fabric", "leather", "silk", "knit"][(seed >>> 28) % 4];
   params.eyeStyle = ["anime", "large", "soft", "sharp", "hunter"][(seed >>> 1) % 5];
   params.expression = ["neutral", "happy", "confident", "determined", "sleepy"][(seed >>> 11) % 5];
+  if (index % 3 === 2)
+    params.pose = ["standing", "relaxed", "hand-on-hip", "heroic", "guard", "waving"][(seed >>> 19) % 6];
   if (index % 3 === 1)
     params.bodyFrame = ["average", "slim", "athletic", "stocky", "muscular"][(seed >>> 13) % 5];
   if (plan.chibi) {
     params.artStyle = "chibi";
-    params.proportionPreset = "chibi";
-    params.headBodyRatio = 2.6 + (index % 4) * 0.15;
+    applyProportions(params, "chibi");
+    params.headBodyRatio = 2.4 + (index % 4) * 0.15;
     params.ageCategory = index % 3 === 0 ? "child" : "teen";
     params.eyeSize = 76 + (index % 3) * 4;
   } else if (index % 6 === 0) {
-    params.proportionPreset = ["anime-rpg", "standard-anime", "super-deformed"][index % 3];
-    params.headBodyRatio = [5.7, 6.7, 3.6][index % 3];
+    applyProportions(params, ["tall-anime", "standard-anime", "super-deformed"][(seed >>> 21) % 3]);
   }
   const id = `starter-${plan.category}-${String(index + 1).padStart(2, "0")}-${slug(name)}`;
   return {

@@ -1,164 +1,156 @@
 // Shared pixel-art rendering helpers for the anime character engine.
 // All decisions are deterministic and depend only on parameters, the canvas
 // layout and the palette, never on time or browser state.
-import { bayer, mix } from "../generators/core/color.js";
-import { outlineColorFor } from "../generators/core/styles.js";
+import { bayer } from "../generators/core/color.js";
+import { RAMP, materialColor } from "./palette.js";
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
+// Vectors point toward the light. Negative y is up.
+const LIGHTS = {
+  "top-left": [-0.8, -0.6],
+  "top-right": [0.8, -0.6],
+  "front-left": [-0.55, 0],
+  "front-right": [0.55, 0],
+  top: [0, -1],
+  none: [0, 0],
+};
+export const DEFAULT_SHADOW_DIRECTION = 315;
+
+export function lightVector(values = {}) {
+  const legacy = Number(values.shadowDirection ?? DEFAULT_SHADOW_DIRECTION);
+  // The legacy angle only takes over when someone moves it off its default.
+  if (values.lightDirection !== "none" && legacy !== DEFAULT_SHADOW_DIRECTION) {
+    const angle = (legacy * Math.PI) / 180;
+    return [Math.sin(angle), -Math.cos(angle)];
+  }
+  return LIGHTS[values.lightDirection] || LIGHTS["top-left"];
+}
+
 export function characterRendering(values = {}, layout = {}) {
   const resolution = Math.min(layout.canvasW || layout.width || 64, layout.canvasH || layout.height || 64);
-  const detailLevel = Number(values.detailLevel ?? 68) / 100;
-  const resolutionDetail = clamp(resolution / 96, 0.28, 2.2);
+  const style = layout.renderStyle || {};
+  const detailLevel = clamp((Number(values.detailLevel ?? 68) / 100) * (0.55 + (style.detail ?? 0.65) * 0.7), 0, 1.2);
+  const [lx, ly] = lightVector(values);
+  const artStyle = values.artStyle;
   return {
     resolution,
-    detail: clamp(detailLevel * resolutionDetail, 0.18, 1.8),
-    highDetail: resolution >= 96 && detailLevel > 0.45,
+    detail: clamp(detailLevel * clamp(resolution / 96, 0.28, 2.2), 0.12, 2),
+    detailLevel,
+    highDetail: resolution >= 96 && detailLevel > 0.4,
     ultraDetail: resolution >= 160 && detailLevel > 0.5,
-    lightFromLeft: String(values.lightDirection || "top-left").includes("left"),
-    lightFromTop: String(values.lightDirection || "top-left").startsWith("top"),
-    lightNone: values.lightDirection === "none",
-    outline:
-      values.outline !== false &&
-      values.outlineStyle !== "none",
+    lx,
+    ly,
+    lightFromLeft: lx < 0 || (lx === 0 && ly <= 0),
+    lightNone: lx === 0 && ly === 0,
+    flat: style.shading === "flat" || artStyle === "retro",
+    dither: style.shading === "dither" ? clamp(style.dither ?? 0.6, 0.2, 1) : 0,
+    soft: artStyle === "soft-anime",
+    crisp: artStyle === "modern-anime" || artStyle === "high-detail",
+    outline: values.outline !== false && values.outlineStyle !== "none",
     outlineThickness: clamp(Math.round(Number(values.outlineThickness ?? 1)), 1, 2),
+    // One design pixel at 128 px. Details scale instead of vanishing at 256 px.
+    unit: Math.max(1, Math.round((layout.targetH || resolution) / 110)),
   };
 }
 
-export function shadeRamp(ramp, normalizedX, rendering, { width = 1, contrast = 1 } = {}) {
-  if (!ramp?.length) return -1;
-  if (rendering.lightNone) return ramp[Math.min(ramp.length - 1, Math.round(ramp.length * 0.5))];
-  const n = clamp(normalizedX, -1, 1);
-  const lit = rendering.lightFromLeft ? -n : n;
-  const amount = clamp(contrast * (0.5 - lit * 0.36 * width), 0, 1);
-  return ramp[clamp(Math.round(amount * (ramp.length - 1)), 0, ramp.length - 1)];
-}
-
-export function shadeVertical(ramp, t, { top = 0.72, bottom = 0.36 } = {}) {
-  if (!ramp?.length) return -1;
-  const amount = top + (bottom - top) * clamp(t, 0, 1);
-  return ramp[clamp(Math.round(amount * (ramp.length - 1)), 0, ramp.length - 1)];
-}
-
-export function shadeMaskPixel(x, y, amount = 0.75) {
-  return bayer(x, y) * amount;
-}
-
-export function outlineIndexFor(values, palette, style, color) {
-  if (!values.outline || values.outlineStyle === "none") return -1;
-  if (values.outlineStyle === "dark") {
-    return palette.nearest("#151222");
-  }
-  if (values.outlineStyle === "colored") {
-    return outlineColorFor({ ...style, outline: "colored" }, palette, color);
-  }
-  if (values.outlineStyle === "selective") {
-    return palette.ramp(color || "#38445f", 6)[1];
-  }
-  return outlineColorFor(style, palette, color);
-}
-
-export function applyOutline(grid, values, palette, style, color) {
-  const index = outlineIndexFor(values, palette, style, color);
-  if (index < 0) return grid;
-  grid.outline(index, { diagonal: false });
-  if (Number(values.outlineThickness ?? 1) > 1) grid.outline(index, { diagonal: false });
-  return grid;
-}
-
-// Outlining every rigid part creates black bands at elbows, knees and wrists,
-// making characters read as segmented dolls. Opening the connected edge lets
-// adjacent parts merge into one silhouette while keeping the outer contour.
-export function applyOutlineOpen(grid, values, palette, style, color, { top = false, bottom = false } = {}) {
-  if (!top && !bottom) return applyOutline(grid, values, palette, style, color);
-  const before = grid.pixels.slice();
-  applyOutline(grid, values, palette, style, color);
-  const rows = Math.max(1, Number(values.outlineThickness ?? 1));
-  if (top) {
-    for (let y = 0; y < rows; y++)
-      for (let x = 0; x < grid.width; x++)
-        if (before[y * grid.width + x] < 0) grid.set(x, y, -1);
-  }
-  if (bottom) {
-    for (let offset = 0; offset < rows; offset++) {
-      const y = grid.height - 1 - offset;
-      for (let x = 0; x < grid.width; x++)
-        if (before[y * grid.width + x] < 0) grid.set(x, y, -1);
-    }
-  }
-  return grid;
+// Cel-shaded tone for a surface normal: mostly base colour, a crisp shadow on
+// the far side and a narrow light on the near side. Returns a ramp slot.
+export function tone(rendering, nx, ny = 0, x = 0, y = 0, bias = 0) {
+  if (rendering.lightNone) return RAMP.base;
+  let amount = rendering.lx * nx + rendering.ly * ny * 0.75 + bias;
+  if (rendering.dither) amount += bayer(x, y, 4) * 0.55 * rendering.dither;
+  if (rendering.flat) return amount < -0.34 ? RAMP.shadow : RAMP.base;
+  if (rendering.soft) return amount < -0.56 ? RAMP.shadow : amount > 0.42 ? RAMP.light : RAMP.base;
+  if (rendering.highDetail && amount < -0.8) return RAMP.deep;
+  if (amount < -0.36) return RAMP.shadow;
+  if (rendering.crisp && rendering.highDetail && amount > 0.84) return RAMP.highlight;
+  if (amount > 0.54) return RAMP.light;
+  return RAMP.base;
 }
 
 export function materialPalette(palette, color, material = "fabric") {
-  const neutral = material === "metal" || material === "iron";
-  const gold = material === "gold";
-  const highlightTarget = neutral ? "#f2f6fa" : gold ? "#fff0b8" : "#fffaf0";
-  const darkTarget = neutral ? "#151222" : gold ? "#3a280f" : "#201a22";
-  const ramp = [
-    palette.nearest(mix(color, darkTarget, 0.58)),
-    palette.nearest(mix(color, darkTarget, 0.3)),
-    palette.nearest(mix(color, darkTarget, 0.12)),
-    palette.nearest(color),
-    palette.nearest(mix(color, highlightTarget, material === "silk" ? 0.3 : 0.22)),
-    palette.nearest(mix(color, highlightTarget, material === "leather" ? 0.35 : 0.48)),
-  ];
+  const ramp = palette.tones(materialColor(color, material));
   return {
+    kind: material,
     ramp,
-    highlight: palette.nearest(highlightTarget),
-    mid: ramp[3],
-    shadow: ramp[1],
-    edge: ramp[0],
-    shine: neutral || gold || material === "silk",
+    highlight: ramp[RAMP.highlight],
+    mid: ramp[RAMP.base],
+    shadow: ramp[RAMP.shadow],
+    edge: ramp[RAMP.deep],
+    shine: ["metal", "iron", "gold", "silk", "ice"].includes(material),
   };
 }
 
-export function hairPalette(palette, values = {}) {
-  const color = values.hairColor || "#6b4a37";
-  const highlight = values.hairHighlight || mix(color, "#fffaf0", 0.28);
-  const tip = values.hairTipColor || highlight;
-  const outline = mix(color, "#151222", 0.62);
-  return {
-    ramp: [
-      palette.nearest(outline),
-      palette.nearest(mix(color, "#151222", 0.34)),
-      palette.nearest(color),
-      palette.nearest(mix(color, highlight, 0.52)),
-      palette.nearest(highlight),
-      palette.nearest(mix(highlight, "#fffaf0", 0.4)),
-    ],
-    tip: [
-      palette.nearest(mix(tip, "#151222", 0.38)),
-      palette.nearest(mix(tip, "#151222", 0.16)),
-      palette.nearest(tip),
-      palette.nearest(mix(tip, "#fffaf0", 0.35)),
-    ],
-  };
+// Materials have different light responses, not just different tints.
+export function materialTone(material, rendering, nx, ny, x, y, bias = 0) {
+  const base = tone(rendering, nx, ny, x, y, bias);
+  if (rendering.lightNone || rendering.flat) return base;
+  const amount = rendering.lx * nx + rendering.ly * ny * 0.75;
+  switch (material) {
+    case "metal":
+    case "iron":
+    case "gold":
+      if (amount > 0.34 && amount < 0.62) return material === "iron" ? RAMP.highlight : RAMP.specular;
+      if (amount >= 0.62) return RAMP.light;
+      if (amount < -0.78) return RAMP.light;
+      if (amount < -0.2) return amount < -0.52 ? RAMP.deep : RAMP.shadow;
+      return base;
+    case "silk":
+      if (amount > 0.2 && amount < 0.46) return RAMP.highlight;
+      return base;
+    case "leather":
+      if (amount > 0.5) return (x + y) % 5 === 0 ? RAMP.highlight : RAMP.light;
+      if (amount < -0.12) return amount < -0.6 ? RAMP.deep : RAMP.shadow;
+      return base;
+    case "ice":
+      if ((x * 3 + y * 5) % 17 === 0) return RAMP.specular;
+      if ((x - y + 64) % 9 === 0) return RAMP.highlight;
+      return base;
+    case "knit":
+      return (x + (y % 2)) % 2 === 0 && y % 3 !== 2 ? base : Math.max(RAMP.deep, base - 1);
+    default:
+      return base;
+  }
 }
 
-export function fabricFold(x, y, width, height, seed = 0) {
-  const nx = x / Math.max(1, width);
-  const ny = y / Math.max(1, height);
-  return Math.sin(nx * Math.PI * 3 + seed + ny * 2) + (bayer(x, y) - 0.5) * 0.35;
+export function outlineMode(values, style) {
+  const mode = values.outlineStyle || "auto";
+  if (values.outline === false || mode === "none") return "none";
+  if (mode !== "auto") return mode;
+  return style?.outline || "colored";
 }
 
-export function pixelCluster(x, y, scale = 2) {
-  return (x >> scale) + (y >> scale);
-}
-
-export function rimLight(grid, color, { side = "left", skip = 0 } = {}) {
-  const source = grid.pixels.slice();
-  for (let y = 0; y < grid.height; y++) {
-    let first = -1;
-    let last = -1;
-    for (let x = 0; x < grid.width; x++) {
-      if (source[y * grid.width + x] >= 0) {
-        if (first < 0) first = x;
-        last = x;
+// One outline pass per finished part. Coloured outlines take the darkest shade
+// of whatever they border, so skin, cloth and hair each keep their own line.
+// `skip` leaves joints open so adjoining parts merge into one silhouette.
+export function finishOutline(grid, palette, values, style, { skip = null } = {}) {
+  const mode = outlineMode(values, style);
+  if (mode === "none") return grid;
+  const [lx, ly] = lightVector(values);
+  const passes = clamp(Math.round(Number(values.outlineThickness ?? 1)), 1, 2);
+  const ink = palette.fixed("ink");
+  const { width, height } = grid;
+  for (let pass = 0; pass < passes; pass++) {
+    const source = grid.pixels.slice();
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        if (source[y * width + x] >= 0 || skip?.(x, y)) continue;
+        for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+          const neighbor = source[ny * width + nx];
+          if (neighbor < 0) continue;
+          let color = ink;
+          if (mode === "colored") color = pass ? neighbor : palette.outlineOf(neighbor);
+          // A selective line stays dark in shadow and softens toward the light.
+          else if (mode === "selective")
+            color = pass ? neighbor : palette.outlineOf(neighbor, -dx * lx - dy * ly > 0.2);
+          grid.pixels[y * width + x] = color;
+          break;
+        }
       }
-    }
-    if (first < 0) continue;
-    const x = side === "left" ? first + skip : last - skip;
-    if (x >= 0 && x < grid.width) grid.set(x, y, color);
   }
   return grid;
 }

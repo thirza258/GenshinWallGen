@@ -4,13 +4,11 @@
 // Each entry combines metadata for the library/UI with complete generator
 // defaults. Keep the ids stable: saved presets and templates reference them.
 
+import { proportionPresetValues } from "../generators/characters/proportions.js";
+
 const base = {
   genderPresentation: "neutral",
   bodyFrame: "average",
-  proportionPreset: "anime-rpg",
-  headBodyRatio: 5.7,
-  headWidth: 55,
-  headHeight: 52,
   neckWidth: 44,
   ageCategory: "young-adult",
   species: "human",
@@ -34,7 +32,7 @@ const base = {
   hairColor: "#6b4a37",
   hairHighlight: "#a37754",
   hairTexture: "straight",
-  bangs: "side",
+  bangs: "auto",
   sideHair: true,
   backHair: true,
   topStyle: "shirt",
@@ -68,15 +66,78 @@ const base = {
   view: "front",
 };
 
-const define = (id, name, presentation, category, tags, description, defaults) => ({
-  id,
-  name,
-  presentation,
-  category,
-  tags: ["anime", "original", ...tags],
-  description,
-  defaults: { ...base, ...defaults, archetype: id },
-});
+// Build, proportions and stance carry most of a silhouette. Without them every
+// archetype was the same mannequin in different clothes.
+const STAGING = {
+  adventurer: { bodyFrame: "athletic" },
+  mage: { bodyFrame: "slim" },
+  knight: { proportionPreset: "standard-anime" },
+  student: { pose: "shy" },
+  merchant: { pose: "hand-on-hip" },
+  ranger: { proportionPreset: "standard-anime", bodyFrame: "athletic" },
+  healer: { pose: "shy", bodyFrame: "slim" },
+  noble: { proportionPreset: "standard-anime", bodyFrame: "slim", pose: "hand-on-hip" },
+  villager: { pose: "relaxed" },
+  archer: { proportionPreset: "standard-anime", bodyFrame: "slim" },
+  assassin: { proportionPreset: "standard-anime", bodyFrame: "slim", pose: "guard" },
+  scientist: { proportionPreset: "standard-anime", bodyFrame: "slim", pose: "arms-crossed" },
+  engineer: { pose: "hand-on-hip" },
+  monster: { pose: "heroic" },
+  boss: { proportionPreset: "tall-anime", bodyFrame: "muscular" },
+  companion: { proportionPreset: "super-deformed", pose: "waving" },
+  npc: { bodyFrame: "stocky", pose: "relaxed" },
+  "battle-mage": { pose: "casting" },
+  "male-student": { proportionPreset: "standard-anime", pose: "relaxed" },
+  rogue: { bodyFrame: "slim", pose: "guard" },
+  prince: { proportionPreset: "tall-anime", pose: "hand-on-hip" },
+  "casual-guy": { pose: "relaxed" },
+  "female-knight": { proportionPreset: "standard-anime" },
+  "female-student": { pose: "shy" },
+  idol: { pose: "waving" },
+  "female-adventurer": { bodyFrame: "athletic", pose: "hand-on-hip" },
+  "casual-girl": { pose: "waving" },
+  "child-adventurer": { pose: "heroic" },
+  aristocrat: { proportionPreset: "tall-anime", bodyFrame: "slim", pose: "hand-on-hip" },
+  gothic: { proportionPreset: "standard-anime", bodyFrame: "slim", pose: "arms-crossed" },
+  cyberpunk: { proportionPreset: "standard-anime", pose: "hand-on-hip" },
+  "magical-girl": { pose: "victory" },
+  "magical-boy": { pose: "casting" },
+  villain: { proportionPreset: "tall-anime", pose: "arms-crossed" },
+  priestess: { proportionPreset: "standard-anime", pose: "shy" },
+  demon: { proportionPreset: "standard-anime", bodyFrame: "athletic", pose: "heroic" },
+  angel: { proportionPreset: "standard-anime", pose: "casting" },
+  elf: { proportionPreset: "tall-anime", bodyFrame: "slim" },
+  beastfolk: { proportionPreset: "super-deformed", bodyFrame: "athletic", pose: "guard" },
+};
+
+// One gold tint for every aura turned dark magic into campfires.
+const AURA_COLORS = {
+  sparkles: "#f2d27a", holy: "#f0d488", petals: "#f0a0bc", flames: "#f08a3c", electric: "#6fd0f0", dark: "#7a4fae",
+};
+
+// The presentation shown in the library is also the generated default, and the
+// proportion preset contributes its complete set of measurements.
+const define = (id, name, presentation, category, tags, description, details) => {
+  const defaults = { ...STAGING[id], ...details };
+  const proportions = proportionPresetValues(defaults.proportionPreset || "anime-rpg");
+  return {
+    id,
+    name,
+    presentation,
+    category,
+    tags: ["anime", "original", ...tags],
+    description,
+    defaults: {
+      ...base,
+      proportionPreset: "anime-rpg",
+      ...proportions,
+      genderPresentation: presentation,
+      ...(AURA_COLORS[defaults.aura] ? { auraColor: AURA_COLORS[defaults.aura] } : {}),
+      ...defaults,
+      archetype: id,
+    },
+  };
+};
 
 export const CHARACTER_ARCHETYPES = [
   define("adventurer", "Adventurer", "neutral", "fantasy", ["rpg", "traveler"], "A practical traveler in a layered tunic, scarf and road-worn boots.", {
@@ -181,7 +242,7 @@ export const CHARACTER_ARCHETYPES = [
     bodyFrame: "athletic", ageCategory: "teen", topStyle: "armor", topColor: "#c5d0dc", topMaterial: "metal",
     bottomStyle: "pants", bottomColor: "#4f5870", footwear: "greaves", shoulderArmor: "light", chestArmor: "plate",
     outerwear: "cape", outerColor: "#6f93c5", hairstyle: "medium-layered", hairColor: "#7b5538",
-    headBodyRatio: 5.9, eyeStyle: "anime", expression: "determined", weapon: "sword",
+    headBodyRatio: 4.8, eyeStyle: "anime", expression: "determined", weapon: "sword",
   }),
   define("battle-mage", "Battle Mage", "feminine", "fantasy", ["magic", "combat"], "A tailored battle robe with armored accents and a floating tome.", {
     bodyFrame: "athletic", topStyle: "magical", topColor: "#5f4a82", bottomStyle: "layered-skirt",
@@ -244,7 +305,7 @@ export const CHARACTER_ARCHETYPES = [
     expression: "happy", eyeSize: 68,
   }),
   define("child-adventurer", "Little Adventurer", "neutral", "chibi", ["chibi", "kid"], "An oversized hat, tiny boots and a very brave face.", {
-    ageCategory: "child", artStyle: "chibi", proportionPreset: "chibi", headBodyRatio: 2.8, headWidth: 64,
+    ageCategory: "child", artStyle: "chibi", proportionPreset: "chibi",
     topStyle: "tunic", topColor: "#5d8c65", bottomStyle: "shorts", bottomColor: "#6b4a37", footwear: "boots",
     headwear: "sunhat", headwearColor: "#d9c48f", hairstyle: "ahoge", hairColor: "#b77b4c",
     expression: "happy", eyeSize: 82, cheeks: 72,

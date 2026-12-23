@@ -13,7 +13,7 @@ export function buildCharacterFrames(rig, values = {}) {
   const frameCount =
     values.frameCount > 0 ? Math.max(1, Math.min(12, Number(values.frameCount))) : null;
   if (animation === "none") {
-    const pose = presetPose(rig, values.pose || "standing");
+    const pose = presetPose(rig, values.pose || "standing", values);
     return [
       {
         duration,
@@ -32,15 +32,34 @@ export function buildCharacterFrames(rig, values = {}) {
     values,
   });
   const events = animationEvents(animation, poses.length);
-  return poses.map((pose, index) => ({
-    duration,
-    tag: animation,
-    pose,
-    events: events.filter((event) => event.frame === index),
-    interpolation: values.interpolation || "stepped",
-    loop: values.loop !== false,
-  }));
+  const loop = values.loop !== false;
+  const smooth = values.interpolation === "smooth";
+  const frames = [];
+  poses.forEach((pose, index) => {
+    const frame = {
+      duration: smooth ? Math.max(20, Math.round(duration / 2)) : duration,
+      tag: animation,
+      pose,
+      events: events.filter((event) => event.frame === index),
+      interpolation: values.interpolation || "stepped",
+      loop,
+    };
+    frames.push(frame);
+    if (!smooth) return;
+    // Smooth motion is baked as in-between frames, so it survives every export.
+    // Only a looping cycle also needs one between its last and first pose.
+    const next = poses[index + 1] || (loop && CYCLES.has(animation) ? poses[0] : null);
+    if (next) frames.push({ ...frame, pose: roundPose(interpolatePose(pose, next, 0.5)), events: [] });
+  });
+  // A clip that does not repeat rests on its final pose.
+  if (!loop) frames.at(-1).duration = Math.min(2000, frames.at(-1).duration * 4);
+  return frames;
 }
+
+const CYCLES = new Set(["idle", "walk", "run", "fall", "cast", "block", "victory", "wave", "emote"]);
+
+const roundPose = (pose) =>
+  Object.fromEntries(Object.entries(pose).map(([id, angle]) => [id, Math.round(angle * 10) / 10]));
 
 export function rasterizeRig(rig, pose, width, height, { pixelSnap = true } = {}) {
   const project = { rig, pixelSnap };

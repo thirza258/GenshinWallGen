@@ -1,14 +1,17 @@
 // Character generator entry point.
-import { makePaletteContext } from "../core/color.js";
 import { normalizeValues } from "../core/parameters.js";
 import { resolvePalette } from "../core/palettes.js";
 import { createRandom } from "../core/seed.js";
 import { styleById } from "../core/styles.js";
 import { constraintsForKind, evaluateConstraints, normalizeConstraints } from "../core/constraints.js";
-import { buildCharacterFrames } from "../animation/keyframes.js";
+import { buildCharacterFrames, rasterizeRig } from "../animation/keyframes.js";
 import { CHARACTER_ARCHETYPES, archetypeById } from "../../character-engine/archetypes.js";
 import { characterDefinition } from "../../character-engine/definition.js";
+import { characterPalette, compactPalette, registerCharacterColors } from "../../character-engine/palette.js";
+import { AGE_PROFILES, resolveEffectiveConfig } from "../../character-engine/profiles.js";
 import { evaluateCharacterQuality } from "../../character-engine/quality.js";
+import { weaponStance } from "./gear.js";
+import { resolvedHairStyle } from "./hair.js";
 import {
   ANIMATION_SCHEMA,
   ARCHETYPE_DEFAULTS,
@@ -21,6 +24,9 @@ import { PROPORTION_SCHEMA, bodyLayout } from "./proportions.js";
 import { buildCharacterRig } from "./rig.js";
 
 export const CHARACTER_VERSION = 2;
+// Bumped when the same parameters are drawn differently. Saved projects keep
+// their own pixels, so an older revision only matters when regenerating.
+export const CHARACTER_REVISION = 3;
 
 export const CHARACTER_TEMPLATES = [
   {
@@ -72,123 +78,31 @@ export function characterDefaults(id) {
   return normalizeValues(characterSchemaFor(id), {});
 }
 
-const clampValue = (value, min, max) => Math.max(min, Math.min(max, value));
+const HEADWEAR_ROOM = { hat: 0.95, sunhat: 0.44, crown: 0.46, helmet: 0.46, hood: 0.24, cap: 0.26, beret: 0.3, tiara: 0.24, veil: 0.22 };
+const HAIR_ROOM = { afro: 0.42, bun: 0.42, spiky: 0.32, ornamental: 0.36, ahoge: 0.32, "ponytail-high": 0.34 };
+const SPECIES_ROOM = { "cat-like": 0.34, "fox-like": 0.4, "wolf-like": 0.36, beastfolk: 0.36, "dragon-like": 0.4, "demon-like": 0.42, angelic: 0.36 };
 
-function nudge(value, amount, min = 0, max = 100) {
-  return clampValue(Number(value) + amount, min, max);
+// Space above the skull, in head heights, that the current design needs.
+export function headroomFor(values) {
+  const species = SPECIES_ROOM[values.species] || 0;
+  const hair = HAIR_ROOM[resolvedHairStyle(values).id] || 0.12;
+  // Small pieces sit inside the hairstyle, so a bun can still be the tallest part.
+  if (["crown", "tiara"].includes(values.headwear)) return Math.max(HEADWEAR_ROOM[values.headwear], hair, species);
+  if (values.headwear && values.headwear !== "none") return Math.max(HEADWEAR_ROOM[values.headwear] || 0, species);
+  return Math.max(hair, values.ahoge ? 0.3 : 0, species) + (Number(values.hairVolume ?? 50) - 50) / 500;
 }
 
-export function applyBodyFrame(values) {
-  const result = { ...values };
-  const frame = values.bodyFrame || "average";
-  const custom = frame === "custom";
-  if (!custom) {
-    if (frame === "stocky") {
-      result.shoulderWidth = nudge(result.shoulderWidth, 5);
-      result.chestWidth = nudge(result.chestWidth, 9);
-      result.waistWidth = nudge(result.waistWidth, 8);
-      result.hipWidth = nudge(result.hipWidth, 7);
-      result.legThickness = nudge(result.legThickness, 9);
-      result.armThickness = nudge(result.armThickness, 5);
-      result.softness = nudge(result.softness, 12);
-    } else if (frame === "slim") {
-      result.shoulderWidth = nudge(result.shoulderWidth, -6);
-      result.chestWidth = nudge(result.chestWidth, -7);
-      result.waistWidth = nudge(result.waistWidth, -6);
-      result.hipWidth = nudge(result.hipWidth, -5);
-      result.legThickness = nudge(result.legThickness, -7);
-      result.armThickness = nudge(result.armThickness, -5);
-    } else if (frame === "athletic") {
-      result.shoulderWidth = nudge(result.shoulderWidth, 7);
-      result.chestWidth = nudge(result.chestWidth, 6);
-      result.waistWidth = nudge(result.waistWidth, -5);
-      result.hipWidth = nudge(result.hipWidth, -1);
-      result.muscle = nudge(result.muscle, 13);
-      result.legThickness = nudge(result.legThickness, 5);
-      result.armThickness = nudge(result.armThickness, 5);
-    } else if (frame === "muscular") {
-      result.shoulderWidth = nudge(result.shoulderWidth, 10);
-      result.chestWidth = nudge(result.chestWidth, 9);
-      result.waistWidth = nudge(result.waistWidth, -2);
-      result.hipWidth = nudge(result.hipWidth, 1);
-      result.muscle = nudge(result.muscle, 22);
-      result.armThickness = nudge(result.armThickness, 10);
-      result.legThickness = nudge(result.legThickness, 9);
-    }
-    // Presentation shapes the silhouette gently. It never locks a design into
-    // a stereotype: the values remain ordinary, editable sliders.
-    const strength = Number(values.presentationStrength ?? 55) / 100;
-    const presentation = values.genderPresentation || "neutral";
-    if (presentation === "feminine") {
-      result.shoulderWidth = nudge(result.shoulderWidth, -4 * strength);
-      result.chestWidth = nudge(result.chestWidth, -2 * strength);
-      result.waistWidth = nudge(result.waistWidth, -3 * strength);
-      result.hipWidth = nudge(result.hipWidth, 4 * strength);
-      result.jawWidth = nudge(result.jawWidth, -4 * strength);
-      result.eyeSize = nudge(result.eyeSize, 4 * strength);
-      result.cheeks = nudge(result.cheeks, 3 * strength);
-    } else if (presentation === "masculine") {
-      result.shoulderWidth = nudge(result.shoulderWidth, 5 * strength);
-      result.chestWidth = nudge(result.chestWidth, 3 * strength);
-      result.waistWidth = nudge(result.waistWidth, 1 * strength);
-      result.hipWidth = nudge(result.hipWidth, -3 * strength);
-      result.jawWidth = nudge(result.jawWidth, 5 * strength);
-      result.eyeSize = nudge(result.eyeSize, -2 * strength);
-      result.cheeks = nudge(result.cheeks, -2 * strength);
-    } else if (presentation === "androgynous" || presentation === "nonbinary") {
-      result.shoulderWidth = nudge(result.shoulderWidth, 1.5 * strength);
-      result.hipWidth = nudge(result.hipWidth, 1.5 * strength);
-      result.jawWidth = nudge(result.jawWidth, 0.5 * strength);
-    }
-  }
-  if (frame !== "custom" && values.ageCategory === "child") {
-    result.headBodyRatio = clampValue(Number(result.headBodyRatio) - 1.8, 2, 8);
-    result.height = nudge(result.height, -18);
-    result.eyeSize = nudge(result.eyeSize, 12);
-    result.headWidth = nudge(result.headWidth, 6);
-  } else if (frame !== "custom" && values.ageCategory === "teen") {
-    result.headBodyRatio = clampValue(Number(result.headBodyRatio) - 0.4, 2, 8);
-  } else if (values.ageCategory === "elder") {
-    result.height = nudge(result.height, -6);
-    result.eyeSize = nudge(result.eyeSize, -7);
-    result.eyelashLength = nudge(result.eyelashLength, -8);
-  }
-  if (values.species === "elf" && values.earShape === "round") result.earShape = "pointed";
-  if (values.species === "beastfolk" && values.earShape === "round") result.earShape = "pointed";
-  if (values.species === "orc" && values.faceShape === "oval") result.jawWidth = Math.max(65, values.jawWidth);
-  if (["cat-like", "fox-like", "wolf-like", "beastfolk"].includes(values.species) && values.eyeStyle === "anime")
-    result.eyeStyle = "hunter";
-  if (["dragon-like", "demon-like"].includes(values.species)) {
-    result.eyeStyle = values.eyeStyle === "soft" ? "sharp" : result.eyeStyle;
-    if (values.jawWidth < 54) result.jawWidth = 54;
-  }
-  if (values.artStyle === "chibi") {
-    result.headBodyRatio = clampValue(Number(result.headBodyRatio) - 1.3, 2, 8);
-    result.headWidth = nudge(result.headWidth, 10);
-    result.headHeight = nudge(result.headHeight, 8);
-    result.eyeSize = nudge(result.eyeSize, 12);
-    result.eyeStyle = "large";
-    result.neckLength = nudge(result.neckLength, -12);
-  } else if (values.artStyle === "anime" || values.artStyle === "modern-anime") {
-    result.eyeSize = nudge(result.eyeSize, values.artStyle === "modern-anime" ? 7 : 4);
-    result.eyeShape = "almond";
-    result.headBodyRatio = clampValue(Number(result.headBodyRatio), 2, 8);
-  } else if (values.artStyle === "soft-anime") {
-    result.eyeSize = nudge(result.eyeSize, 5);
-    result.eyeStyle = "soft";
-    result.cheeks = nudge(result.cheeks, 3);
-  } else if (values.artStyle === "retro") {
-    result.eyeSize = nudge(result.eyeSize, -8);
-    result.eyeStyle = "round";
-    result.eyeShape = "round";
-  } else if (values.artStyle === "classic-rpg") {
-    result.eyeSize = nudge(result.eyeSize, -4);
-    result.headBodyRatio = clampValue(Number(result.headBodyRatio) - 0.3, 2, 8);
-  } else if (values.artStyle === "high-detail") {
-    result.detailLevel = nudge(result.detailLevel, 22);
-    result.eyeHighlightCount = clampValue(Number(result.eyeHighlightCount) + 1, 1, 4);
-  }
-  return result;
+// Poses only rotate parts. Bent legs would leave the figure floating, so a
+// static pose is lowered until its lowest pixel stands on the ground line.
+function groundPose(rig, pose, values, layout) {
+  const torso = rig.find((part) => part.id === "torso");
+  if (!torso || values.pose === "jumping") return;
+  const support = rig.filter((part) => !["weapon", "aura", "wings", "cape", "tail", "hair-back", "hair-tails"].includes(part.id));
+  const pixels = rasterizeRig(support, pose, layout.width, layout.height);
+  let bottom = -1;
+  for (let index = pixels.length - 1; index >= 0 && bottom < 0; index--)
+    if (pixels[index] >= 0) bottom = Math.floor(index / layout.width);
+  if (bottom >= 0) torso.y += Math.max(0, layout.groundY - bottom);
 }
 
 export function generateCharacter(config, hooks = {}) {
@@ -201,38 +115,44 @@ export function generateCharacter(config, hooks = {}) {
   checkCancelled();
   const template = characterTemplate(config.template);
   const schema = characterSchemaFor(config.template);
-  let values = normalizeValues(schema, config.params);
-  values = applyBodyFrame(values);
+  // `values` stays exactly what the user chose. Profiles only ever produce the
+  // separate effective set, so regenerating cannot stack their deltas.
+  const values = normalizeValues(schema, config.params);
+  const { effective, sources } = resolveEffectiveConfig(values);
   const style = styleById(config.style);
-  const paletteHexes = resolvePalette(config, style);
-  const palette = makePaletteContext(paletteHexes, {
-    grayscaleMode: config.colorMode === "grayscale",
-    rgbMode: config.colorMode === "rgb",
-  });
+  const palette = characterPalette(resolvePalette(config, style), config, style);
+  registerCharacterColors(palette, effective);
   const rng = createRandom(config.seed, "character");
   hooks.onStage?.({ stage: "proportions", progress: 0.12 });
   checkCancelled();
-  const layout = bodyLayout(values, config.width, config.height, {
-    age: values.ageCategory,
+  const layout = bodyLayout(effective, config.width, config.height, {
+    ageScale: AGE_PROFILES[values.ageCategory]?.scale ?? 1,
+    headroom: headroomFor(effective),
   });
+  layout.renderStyle = { shading: style.shading, dither: style.dither, detail: style.detail, outline: style.outline };
   hooks.onStage?.({ stage: "rig", progress: 0.35 });
   checkCancelled();
-  const rig = buildCharacterRig(layout, values, palette, style, rng.fork("face"));
+  const drawn = buildCharacterRig(layout, effective, palette, style, rng.fork("design"));
+  const skinColors = [...new Set(palette.tones(effective.skinTone).map((index) => palette.hexes[index]))];
+  const { hexes, parts: rig } = compactPalette(palette, drawn);
   if (!rig.length) throw new Error("This character generated an empty rig.");
   hooks.onStage?.({ stage: "face & wardrobe", progress: 0.68 });
   checkCancelled();
   hooks.onStage?.({ stage: "animation", progress: 0.84 });
+  const stance = weaponStance(effective, layout);
   const frames = buildCharacterFrames(rig, {
     ...values,
     seed: config.seed,
+    weaponStance: Object.keys(stance).length ? stance : null,
   });
+  if (values.animation === "none") groundPose(rig, frames[0].pose, values, layout);
   checkCancelled();
   const issues = [];
   const constraintReport = evaluateConstraints(
     {
       width: config.width,
       height: config.height,
-      palette: palette.hexes,
+      palette: hexes,
       rig,
       pixels: rig.flatMap((part) => part.pixels),
     },
@@ -260,14 +180,18 @@ export function generateCharacter(config, hooks = {}) {
     template: template.id,
     templateName: template.name,
     templateVersion: CHARACTER_VERSION,
+    characterRevision: CHARACTER_REVISION,
     engineVersion: config.engineVersion,
     width: config.width,
     height: config.height,
-    palette: palette.hexes,
+    palette: hexes,
     paletteName: config.palette,
     seed: config.seed,
     config,
     values,
+    effective,
+    valueSources: sources,
+    skinColors,
     style: style.id,
     layout,
     rig,

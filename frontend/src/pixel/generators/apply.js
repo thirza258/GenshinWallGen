@@ -201,6 +201,7 @@ export function projectFromCharacter(result, { name = null } = {}) {
   project.interpolation = result.values?.interpolation === "smooth" ? "smooth" : "stepped";
   project.generator = generatorMetadata(result, { rig: true, frames: result.frames.length }, {
     characterVersion: result.templateVersion || 2,
+    characterRevision: result.characterRevision || 2,
     character: result.definition || null,
     quality: result.quality || null,
   });
@@ -451,6 +452,7 @@ export function applyResultToProject(project, result, { frame = 0 } = {}) {
     project.interpolation = result.values?.interpolation === "smooth" ? "smooth" : project.interpolation;
     project.generator = generatorMetadata(result, { rig: true }, {
       characterVersion: result.templateVersion || 2,
+      characterRevision: result.characterRevision || 2,
       character: result.definition || null,
       quality: result.quality || null,
     });

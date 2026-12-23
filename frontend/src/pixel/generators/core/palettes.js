@@ -2,7 +2,7 @@
 import { PALETTES } from "../../model.js";
 import { buildPalette, grayscale } from "./color.js";
 
-export const PALETTE_NAMES = ["Storybook", ...Object.keys(PALETTES)];
+export const PALETTE_NAMES = [...new Set(["Storybook", ...Object.keys(PALETTES)])];
 
 export function paletteByName(name) {
   if (name === "Storybook") {

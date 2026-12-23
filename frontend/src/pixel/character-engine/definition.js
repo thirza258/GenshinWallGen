@@ -2,6 +2,7 @@
 // document stored alongside generated projects; the editable rig and frames
 // remain the source of truth for rendering.
 import { archetypeById } from "./archetypes.js";
+import { ANATOMY_KEYS } from "./profiles.js";
 import { resolvedHairStyle } from "../generators/characters/hair.js";
 
 export const CHARACTER_DEFINITION_VERSION = 2;
@@ -10,10 +11,12 @@ export function characterDefinition(result, { name = null } = {}) {
   if (!result || !["character", "creature"].includes(result.kind) || result.creature)
     throw new Error("A human character result is required.");
   const values = result.values || {};
+  const effective = result.effective || values;
   const layout = result.layout || {};
   const template = archetypeById(values.archetype);
   return {
     version: CHARACTER_DEFINITION_VERSION,
+    revision: result.characterRevision || 2,
     id: `character_${result.seed}_${values.archetype || "custom"}`,
     name: name || template.name || "Original character",
     seed: result.seed,
@@ -93,12 +96,20 @@ export function characterDefinition(result, { name = null } = {}) {
     },
     palette: result.paletteName || "Custom",
     quality: result.quality || null,
+    // The raw choices rebuild the character exactly. The effective anatomy is
+    // informative only: feeding it back in would apply the profiles twice.
+    params: { ...values },
+    effective: Object.fromEntries(
+      [...ANATOMY_KEYS, "headBodyRatio"].filter((key) => effective[key] !== undefined).map((key) => [key, Math.round(Number(effective[key]) * 10) / 10]),
+    ),
   };
 }
 
 export function definitionToConfigParams(definition) {
   if (!definition || definition.version !== CHARACTER_DEFINITION_VERSION)
     throw new Error("Unsupported character definition version.");
+  if (definition.params && typeof definition.params === "object") return { ...definition.params };
+  // Definitions exported before revision 3 only carried this summary.
   return {
     ...(definition.identity?.presentation ? { genderPresentation: definition.identity.presentation } : {}),
     ...(definition.identity?.archetype ? { archetype: definition.identity.archetype } : {}),

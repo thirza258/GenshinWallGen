@@ -2,6 +2,7 @@
 // The schema is intentionally flat: configs remain forward-compatible with the
 // v1 generator, while the Character Design Studio groups these controls into
 // professional design sections.
+import { HAIR_STYLE_ALIASES } from "./hair-aliases.js";
 import { ARCHETYPE_DEFAULTS, ARCHETYPE_IDS } from "../../character-engine/archetypes.js";
 import { PROPORTION_SCHEMA } from "./proportions.js";
 
@@ -12,7 +13,7 @@ export const IDENTITY_SCHEMA = [
   { key: "presentationStrength", label: "Presentation strength", type: "range", min: 0, max: 100, step: 1, default: 55, group: "Identity", tier: "advanced", help: "How strongly presentation influences the silhouette. All controls stay editable." },
   { key: "bodyFrame", label: "Body build", type: "select", options: ["slim", "average", "stocky", "athletic", "muscular", "custom"], default: "average", group: "Proportions", tier: "basic" },
   { key: "ageCategory", label: "Age appearance", type: "select", options: ["child", "teen", "young-adult", "adult", "elder"], default: "young-adult", group: "Identity", tier: "basic" },
-  { key: "species", label: "Species", type: "select", options: ["human", "elf", "orc", "fantasy", "cat-like", "fox-like", "wolf-like", "dragon-like", "demon-like", "angelic", "beastfolk", "custom"], default: "human", group: "Identity", tier: "basic" },
+  { key: "species", label: "Species", type: "select", options: ["human", "elf", "orc", "fantasy", "cat-like", "fox-like", "wolf-like", "dragon-like", "demon-like", "angelic", "beastfolk", "custom"], aliases: { custom: "human" }, default: "human", group: "Identity", tier: "basic" },
   { key: "skinTone", label: "Skin tone", type: "color", default: "#f0c9a5", group: "Identity", tier: "basic" },
   { key: "archetype", label: "Archetype", type: "select", options: ARCHETYPE_IDS, default: "adventurer", group: "Identity", tier: "basic" },
   { key: "artStyle", label: "Anime style", type: "select", options: ["chibi", "anime", "modern-anime", "classic-rpg", "retro", "fantasy", "soft-anime", "high-detail"], default: "anime", group: "Style", tier: "basic" },
@@ -76,7 +77,7 @@ export const FACE_SCHEMA = [
 ];
 
 export const HAIR_SCHEMA = [
-  { key: "hairstyle", label: "Hairstyle", type: "select", options: ["short-layered", "buzz", "spiky", "textured", "bob", "wolf-cut", "medium-layered", "side-swept", "long-straight", "long-wavy", "long-flowing", "ponytail-high", "ponytail-low", "ponytail-side", "twintails-short", "twintails-long", "twintails-curled", "curly", "ringlets", "afro", "braids", "ornamental", "asymmetrical", "ahoge", "undercut", "bun", "none", "short", "medium", "long", "ponytail", "twintails", "fantasy", "custom"], default: "short-layered", group: "Hair", tier: "basic" },
+  { key: "hairstyle", label: "Hairstyle", type: "select", options: ["short-layered", "buzz", "spiky", "textured", "bob", "wolf-cut", "medium-layered", "side-swept", "long-straight", "long-wavy", "long-flowing", "ponytail-high", "ponytail-low", "ponytail-side", "twintails-short", "twintails-long", "twintails-curled", "curly", "ringlets", "afro", "braids", "ornamental", "asymmetrical", "ahoge", "undercut", "bun", "none", "short", "medium", "long", "ponytail", "twintails", "fantasy", "custom"], aliases: HAIR_STYLE_ALIASES, default: "short-layered", group: "Hair", tier: "basic" },
   { key: "hairLength", label: "Hair length", type: "range", min: 0, max: 100, step: 1, default: 42, group: "Hair", tier: "basic" },
   { key: "hairVolume", label: "Hair volume", type: "range", min: 0, max: 100, step: 1, default: 52, group: "Hair", tier: "advanced" },
   { key: "hairThickness", label: "Hair thickness", type: "range", min: 0, max: 100, step: 1, default: 50, group: "Hair", tier: "advanced" },
@@ -86,7 +87,7 @@ export const HAIR_SCHEMA = [
   { key: "hairTipColor", label: "Gradient / tip color", type: "color", default: "#d99b6c", group: "Hair", tier: "advanced" },
   { key: "hairTexture", label: "Hair texture", type: "select", options: ["straight", "wavy", "curly", "coily", "layered", "spiky"], default: "straight", group: "Hair", tier: "advanced" },
   { key: "hairShine", label: "Hair highlights", type: "range", min: 0, max: 100, step: 1, default: 58, group: "Hair", tier: "advanced" },
-  { key: "bangs", label: "Bangs", type: "select", options: ["straight", "side", "middle", "curtain", "hime", "messy", "wispy", "none"], default: "side", group: "Hair", tier: "basic" },
+  { key: "bangs", label: "Bangs", type: "select", options: ["auto", "straight", "side", "middle", "curtain", "hime", "messy", "wispy", "none"], default: "auto", group: "Hair", tier: "basic" },
   { key: "bangsCoverEyes", label: "Bangs cover eyes", type: "boolean", default: false, group: "Hair", tier: "expert" },
   { key: "sideHair", label: "Side locks", type: "boolean", default: true, group: "Hair", tier: "advanced" },
   { key: "sideLockLength", label: "Side lock length", type: "range", min: 0, max: 100, step: 1, default: 48, group: "Hair", tier: "advanced" },
@@ -103,7 +104,7 @@ export const CLOTHING_SCHEMA = [
   { key: "topPattern", label: "Top pattern", type: "select", options: ["none", "stripes", "plaid", "dots", "checks", "stars", "floral"], default: "none", group: "Wardrobe", tier: "advanced" },
   { key: "fit", label: "Clothing fit", type: "select", options: ["fitted", "regular", "loose", "oversized"], default: "regular", group: "Wardrobe", tier: "advanced" },
   { key: "topMaterial", label: "Top material", type: "select", options: ["fabric", "leather", "metal", "silk", "iron", "gold", "ice", "knit"], default: "fabric", group: "Wardrobe", tier: "advanced" },
-  { key: "collarStyle", label: "Collar", type: "select", options: ["crew", "v-neck", "lapel", "sailor", "high", "turtleneck", "open", "shirt", "none"], default: "crew", group: "Wardrobe", tier: "advanced" },
+  { key: "collarStyle", label: "Collar", type: "select", options: ["auto", "crew", "v-neck", "lapel", "sailor", "high", "turtleneck", "open", "shirt", "none"], default: "auto", group: "Wardrobe", tier: "advanced" },
   { key: "sleeveStyle", label: "Sleeves", type: "select", options: ["auto", "short", "long", "puff", "bell", "sleeveless", "rolled"], default: "auto", group: "Wardrobe", tier: "advanced" },
   { key: "bottomStyle", label: "Bottoms", type: "select", options: ["pants", "skirt", "pleated-skirt", "layered-skirt", "shorts", "leggings", "harem-pants", "greaves", "none"], default: "pants", group: "Wardrobe", tier: "basic" },
   { key: "bottomColor", label: "Bottoms color", type: "color", default: "#38445f", group: "Wardrobe", tier: "basic" },
@@ -113,7 +114,7 @@ export const CLOTHING_SCHEMA = [
   { key: "outerColor", label: "Outerwear color", type: "color", default: "#b95162", group: "Wardrobe", tier: "basic" },
   { key: "scarf", label: "Scarf / neckwear", type: "select", options: ["none", "neckerchief", "long-scarf", "shawl"], default: "none", group: "Wardrobe", tier: "basic" },
   { key: "scarfColor", label: "Scarf color", type: "color", default: "#c9584d", group: "Wardrobe", tier: "advanced" },
-  { key: "beltStyle", label: "Belt", type: "select", options: ["none", "simple", "double", "sash", "chain"], default: "simple", group: "Wardrobe", tier: "advanced" },
+  { key: "beltStyle", label: "Belt", type: "select", options: ["auto", "none", "simple", "double", "sash", "chain"], default: "auto", group: "Wardrobe", tier: "advanced" },
   { key: "chestArmor", label: "Chest armor", type: "select", options: ["none", "plate", "scale", "robe-trim"], default: "none", group: "Wardrobe", tier: "advanced" },
   { key: "shoulderArmor", label: "Shoulder armor", type: "select", options: ["none", "light", "heavy", "spiked"], default: "none", group: "Wardrobe", tier: "advanced" },
   { key: "legArmor", label: "Leg armor", type: "select", options: ["none", "greaves", "plates"], default: "none", group: "Wardrobe", tier: "advanced" },
@@ -143,7 +144,7 @@ export const CLOTHING_SCHEMA = [
 export const ANIMATION_SCHEMA = [
   { key: "animation", label: "Animation preset", type: "select", options: ["none", "idle", "walk", "run", "jump", "fall", "land", "attack", "dodge", "cast", "block", "damage", "hurt", "victory", "defeat", "wave", "emote"], default: "none", group: "Animation", tier: "basic" },
   { key: "emoteStyle", label: "Emote", type: "select", options: ["wave", "laugh", "dance", "cheer", "salute", "shy"], default: "wave", group: "Animation", tier: "advanced" },
-  { key: "pose", label: "Static pose", type: "select", options: ["standing", "sitting", "walking", "running", "jumping", "attacking", "kneeling", "casting", "victory"], default: "standing", group: "Pose", tier: "basic" },
+  { key: "pose", label: "Static pose", type: "select", options: ["standing", "relaxed", "heroic", "hand-on-hip", "arms-crossed", "guard", "shy", "waving", "sitting", "walking", "running", "jumping", "attacking", "kneeling", "casting", "victory"], default: "standing", group: "Pose", tier: "basic" },
   { key: "fps", label: "Frames per second", type: "select", options: [8, 12, 24], default: 8, group: "Animation", tier: "advanced" },
   { key: "loop", label: "Loop animation", type: "boolean", default: true, group: "Animation", tier: "advanced" },
   { key: "interpolation", label: "Interpolation", type: "select", options: ["stepped", "smooth"], default: "stepped", group: "Animation", tier: "advanced" },

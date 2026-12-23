@@ -6,11 +6,15 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { defaultConfig, generate } from "../src/pixel/generators/index.js";
 import { rasterizeRig } from "../src/pixel/generators/animation/keyframes.js";
+import { characterSchemaFor } from "../src/pixel/generators/characters/index.js";
+import { CHARACTER_ARCHETYPES } from "../src/pixel/character-engine/archetypes.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
 const OUT_DIR = join(ROOT, "tests/fixtures/characters");
 const JSON_PATH = join(ROOT, "tests/fixtures/character-visual.json");
+const MATRIX_PATH = join(ROOT, "tests/fixtures/character-matrix.json");
+const MATRIX_SEED = 90210;
 mkdirSync(OUT_DIR, { recursive: true });
 
 const CASES = [
@@ -112,3 +116,75 @@ writeFileSync(
   `${JSON.stringify({ note: "Regenerate with npm run fixtures:characters after intentional visual changes.", fixtures }, null, 2)}\n`,
 );
 console.log(`Wrote ${fixtures.length} character fixtures to ${JSON_PATH}`);
+
+// The matrix holds one entry per archetype and paired cases for every large
+// design choice. Hashes catch unintended changes; the sheets are for people,
+// who should look at them before committing a new set.
+const PLAIN = { topStyle: "shirt", bottomStyle: "pants", hairstyle: "short-layered" };
+const vary = (group, key, values, params = PLAIN, size = 128) =>
+  values.map((value) => ({
+    group, name: `${key}=${value}@${size}`, template: "custom-character", size, params: { ...params, [key]: value },
+  }));
+const optionsOf = (key) =>
+  characterSchemaFor("custom-character").find((descriptor) => descriptor.key === key);
+const listed = (key) =>
+  optionsOf(key).options.filter((option) => option !== "custom" && !optionsOf(key).aliases?.[option]);
+
+const MATRIX = [
+  ...CHARACTER_ARCHETYPES.map(({ id }) => ({ group: "archetypes", name: id, template: `character-${id}`, size: 64, params: {} })),
+  ...[64, 128].flatMap((size) => [
+    ...vary("profiles", "genderPresentation", listed("genderPresentation"), { ...PLAIN, presentationStrength: 100 }, size),
+    ...vary("profiles", "bodyFrame", listed("bodyFrame"), PLAIN, size),
+  ]),
+  ...vary("profiles", "presentationStrength", [0, 25, 50, 75, 100], { ...PLAIN, genderPresentation: "feminine" }),
+  ...vary("profiles", "ageCategory", listed("ageCategory")),
+  ...vary("profiles", "proportionPreset", listed("proportionPreset")),
+  ...vary("face", "faceShape", listed("faceShape"), { ...PLAIN, hairstyle: "buzz" }),
+  ...vary("face", "eyeStyle", listed("eyeStyle")),
+  ...vary("face", "expression", listed("expression")),
+  ...vary("hair", "hairstyle", listed("hairstyle"), { ...PLAIN, hairLength: 60 }),
+  ...vary("clothing", "topStyle", listed("topStyle")),
+  ...vary("clothing", "bottomStyle", listed("bottomStyle")),
+  ...vary("clothing", "outerwear", listed("outerwear")),
+  ...["front", "side", "back"].flatMap((view) =>
+    [32, 64, 128].map((size) => ({
+      group: "views", name: `adventurer-${view}@${size}`, template: "character-adventurer", size, params: { view },
+    }))),
+];
+
+const groups = new Map();
+const matrix = MATRIX.map(({ group, name, template, size, params }) => {
+  const result = generate(defaultConfig("character", template, {
+    seed: MATRIX_SEED, width: size, height: size, palette: "Storybook", style: "16-bit-rpg", params,
+  }));
+  const pixels = rasterizeRig(result.rig, result.frames[0].pose, size, size, { pixelSnap: true });
+  if (!groups.has(group)) groups.set(group, []);
+  groups.get(group).push({ pixels, palette: result.palette, size });
+  return { group, name, template, size, params, hash: hashPixels(pixels) };
+});
+writeFileSync(
+  MATRIX_PATH,
+  `{"note":"Regenerate with npm run fixtures:characters after intentional visual changes.","seed":${MATRIX_SEED},"cases":[\n${matrix.map((entry) => JSON.stringify(entry)).join(",\n")}\n]}\n`,
+);
+
+function writeSheet(path, items, columns = 12) {
+  const cell = Math.max(...items.map((item) => item.size));
+  const width = cell * columns;
+  const height = cell * Math.ceil(items.length / columns);
+  const palette = [];
+  const lookup = new Map();
+  const pixels = new Array(width * height).fill(-1);
+  items.forEach((item, index) => {
+    const left = (index % columns) * cell + Math.floor((cell - item.size) / 2);
+    const top = Math.floor(index / columns) * cell + cell - item.size;
+    item.pixels.forEach((value, offset) => {
+      if (value < 0) return;
+      const hex = item.palette[value];
+      if (!lookup.has(hex)) lookup.set(hex, palette.push(hex) - 1);
+      pixels[(top + Math.floor(offset / item.size)) * width + left + (offset % item.size)] = lookup.get(hex);
+    });
+  });
+  writePng(path, pixels, width, height, palette);
+}
+for (const [group, items] of groups) writeSheet(join(OUT_DIR, `sheet-${group}.png`), items);
+console.log(`Wrote ${matrix.length} matrix cases and ${groups.size} contact sheets`);
