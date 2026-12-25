@@ -38,7 +38,7 @@ The **Characters** workspace is a structured anime character-design studio built
 4. **Hair** — layered back hair, bangs, side locks, ponytails/twin tails, braids, curls, ringlets, afro, wolf cut, undercut, asymmetrical, ahoge, ornamental, and bun silhouettes. Hair uses directional shading, explicit highlight clusters, optional tips, bangs-eye clearance, and hair accessories.
 5. **Clothing** — structured garment families (shirt, sailor uniform, knitwear, jacket/coat, armor, robe/dress, overalls, tunic/yukata, vest/corset, tracksuit) with collars, sleeve constructions, belts, scarves, armor pieces, patterns, fits, materials, pleats, cuffs, and trim. Sleeves and legs adapt to the anatomy profile.
 6. **Accessories** — hats, helmets, crowns, tiaras, veils, glasses, headphones, earrings, necklaces, brooches, bags, belts, armbands, shoulder pads, wings, tails, weapons, and magic auras. Head, hand, torso, and clothing attachment anchors are preserved as editable rig parts or baked garment details.
-7. **Rendering and validation** — multi-tone, hue-preserving shading; material response for fabric, leather, silk, knit, metal, iron, gold, and ice; outline style/thickness; directional light; connected limb outlines; resolution-aware detail; deterministic structural and geometric quality reports.
+7. **Rendering and validation** — a pixel budget that decides which details fit; multi-tone, hue-shifted shading with up to seven colors per material; separate shading for fabric, leather, silk, knit, metal, iron, gold, ice, wood, stone, and glass; outline style/thickness; directional light and contact shadows; cluster and contour cleanup; deterministic quality reports and pixel diagnostics.
 
 ### Profiles, sliders and drawn values
 
@@ -50,23 +50,66 @@ Presentation, body frame, age, species, and anime style are **profiles**: named 
 - Choosing the **custom** body frame writes the current shape into the sliders and turns automatic anatomy changes off, so the figure does not jump.
 - **Reset to profile** returns the anatomy to its proportion preset. **Reset (section)** returns every unlocked control of that section to the template defaults.
 
+### Detail, resolution and the pixel budget
+
+A sprite only has so many pixels, so more detail has to mean more information and not more noise. `character-engine/detail.js` computes a **pixel budget** from the canvas, the size of head, eyes, torso, and limbs, the detail preset, the sliders, the art style, and whether the sprite moves. Every optional feature, from the iris gradient to embroidered borders, has a minimum size and a pixel cost. A feature is drawn in full, simplified, or left out, and the reason is kept. **Style & detail > Pixel budget** lists all of them with that reason and the canvas height from which the full form fits. That height is planned for your settings, not estimated.
+
+| Tier | Canvas | What to expect |
+|---|---|---|
+| Micro | 16×16 to 24×24 | Iconic silhouette with simplified features |
+| Tiny | 24×32 to 32×48 | Readable pose and outfit blocks with a compact face |
+| Standard | 48×64 to 64×96 | Distinct eyes and mouth, hair groups and garment forms |
+| Detailed | 96×128 to 128×192 | Layered face, hair clusters, seams and folds |
+| Showcase | 192×256 and larger | Fine decoration, nuanced materials and controlled texture |
+
+![The same characters drawn for each resolution tier](../frontend/tests/fixtures/characters/sheet-tiers.png)
+
+The tier follows the canvas height, because the figure is scaled to it. A canvas narrower than half its height counts by its width. Portrait canvases give the same figure more rows than a square of equal width.
+
+**Detail presets** are Minimal, Classic, Refined, Highly Detailed, Showcase, and Custom. They work like the body profiles: offsets on top of your sliders, shown as **Drawn as**. Refined changes nothing. Switching to Custom writes the current values into the sliders, so the picture stays the same. Presets do not move locked sliders, and neither does the switch. Because the budget has the last word, Showcase on a 24×48 canvas draws far fewer features than on 128×192. Below about 48 px the presets mainly differ in colors per material, cluster size, and contact shadows.
+
+| Control | Effect |
+|---|---|
+| Face, hair, clothing, accessory detail | How many features that region may draw. Each is a budget for its region. |
+| Decoration density | Trim, embroidery, motifs, and extra effect particles. Reduced while an animation is selected. |
+| Texture density | Knit ribs, wood grain, leather creases, and similar surface marks. Never changes the silhouette or the face. |
+| Silhouette detail | Lock tips, cuffs, and hems that break the contour. Low values give a rounder, calmer outline. |
+| Shading | Flat, cel, soft, or dithered. Auto follows the art style. Dithering only appears where two shades meet. |
+| Colors per material | 3 to 7 shades per ramp. Fewer shades merge neighbors, so the figure keeps its form. |
+| Shadow hue shift, value contrast | How far shadows cool down and highlights warm up, and how far the shades lie apart. |
+| Contact shadows | Shade under bangs, collars, belts, and armor edges. |
+| Cluster scale | How large a shade must be to stay. Single accents such as catchlights are protected. |
+| Outline style, thickness | Dark, tinted by the material, only on the shaded side, or none. Auto follows the art style. |
+
+**Art style** (Visual style in the output panel) is a complete art direction: outline policy, shading, contrast, hue shift, facial grammar, gloss, and how early details are simplified. It shifts the detail sliders you have not locked and never changes identity, anatomy, or locked values. Some styles paint colors calmer or stronger than you picked them; lock a color to keep exactly that shade. A palette with fixed colors, such as PICO-8, still picks its nearest one. When all its colors share one hue, as on GameBoy, they are used by brightness instead: dark hair stays dark and fair skin light. Sixteen-bit RPG, Modern RPG, Cute / chibi, Anime pixel art, Dark fantasy, Cozy pixel art, Pastel fantasy, and High-contrast arcade are good starting points.
+
+**Materials** differ in how they answer to light, not only in tint. Metal has hard value breaks and reflected light, gold a warm ramp, silk narrow highlights, leather compact highlights and dark creases, knit ribs or stitches, ice cool facets, glass bright edges, wood grain, stone broad patches. **Weapon material** changes the held item separately. Below about 48 px there is no room for surface marks, and materials mostly differ in color and contrast; on the smallest canvases neighbors such as fabric and knit can look the same. With **Top material** on fabric, armor is still drawn as metal, and sweaters and cardigans as knit.
+
+**There is no downscaler.** Changing the resolution redraws the figure for that size from the same settings, which keeps eyes, outlines, and clusters on whole pixels. On very small canvases the head is drawn slightly larger than its proportions ask for, so the face keeps enough rows; the panel says when that happens. Poses adapt too: where a spread arm or a long stride would leave a narrow canvas, the limb folds inward, and the face stays clear. Held items stay visible the same way: the hand turns the item, the arm folds, or the hand slides along a staff or spear. In a clip the limbs follow an even path instead of jumping from one correction to the next, which can leave a pixel or two of a hand outside. A held item keeps one turn for the whole clip, so a wide swing may still leave the canvas. Hair, capes, and tails are cut to the space there is: twintails swing less beside a large head, side spikes get shorter, and whatever hangs ends above the ground, also when the figure sits or kneels. Seen from the front, a creature tail can still be cut off at the side of a very narrow canvas such as 24×48, because drawing it in would hide it behind the arm. After posing, single open pixels between two parts are closed. Previews and exports are always enlarged with nearest-neighbor scaling.
+
+### Comparing and checking a character
+
+- **Compare this character** draws the current character again with one difference: detail presets, art styles, resolutions, native and zoomed views, silhouette and values, shading, materials, or views. Seed, pose, and size stay equal. When two versions come out alike, for example Showcase and Highly Detailed on a small canvas, the view says so. **Use** applies a version; locked parameters cannot be applied.
+- **Pixel diagnostics** in the quality report look at the finished pixels: loose pixels and pinholes, crumbs of a shade, density, number of colors, weak ramps, merging garments, light from the wrong side, covered or faint eyes, flat hair, flat garments, and flicker in the clip. Findings are errors, warnings, or notes. Limits depend on the size of the figure and on the budget, so a Minimal sprite is not marked down for what it leaves out. What a palette with few fixed colors cannot show is a note, not a warning. Advice only names sliders that are switched on and still have room. The check runs in the preview worker and does not block the controls. **Show** jumps to the control that helps.
+- `npm run metrics:characters` (in `frontend/`) prints the same measurements for all archetypes on nine canvas sizes, together with the share of pixels each detail preset changes, repeatability, the size of a saved project, and time per character. Add `-- --palette=GameBoy` to measure another palette than Storybook.
+
 ### What each control does
 
-`character-engine/contract.js` lists every parameter once: its class (direct, derived, behavior, or metadata), the module that draws it, a description, the views it affects, what it requires, and the smallest canvas on which it shows. The studio uses it for tooltips, to disable controls that cannot change anything, and to say why ("Needs Hair accessory other than none", "Shows from 96px"). The tests change every control and fail if the finished pixels stay the same.
+`character-engine/contract.js` lists every parameter once: its class (direct, derived, behavior, or metadata), the module that draws it, a description, the views it affects, what it requires, and the smallest canvas on which it shows. The studio uses it for explanations (click a control's name), to disable controls that cannot change anything, and to say why ("Needs Hair accessory other than none", "Shows from 96px"). The tests change every control and fail if the finished pixels stay the same, or if a control that is switched off still changes more than a few of them.
 
 `archetype` is metadata: it records the starting point, and choosing another archetype loads that archetype's defaults. Older hairstyle names such as `short`, `ponytail`, and `twintails` still load but are not offered, because they draw the same cut as `short-layered`, `ponytail-high`, and `twintails-long`.
 
 ### Character Design Studio controls
 
-The left panel is grouped into **Identity, Anatomy, Face, Hair, Clothing, Accessories, Colors, Style, Pose, and Animation**. Every parameter has a lock (○), per-parameter roll (⚄), reset (↺), and numeric variation range. The active section can be regenerated as a unit without changing the master seed. Section rolls never touch locked values or unrelated sections, and every press gives a new result. The dice next to the workspace title rolls a complete character with a new master seed; view, animation, and rendering style stay. Rolls follow coherent wardrobes and color schemes and keep rare features rare. Variation strength sets how far a roll may move away from the current design.
+The left panel is grouped into **Identity, Anatomy, Face, Hair, Clothing, Accessories, Colors, Style & detail, Pose, and Animation**. Every parameter has a lock (○), per-parameter roll (⚄), reset (↺), and numeric variation range. The active section can be regenerated as a unit without changing the master seed. Section rolls never touch locked values or unrelated sections, and every press gives a new result. The dice next to the workspace title rolls a complete character with a new master seed; view, animation, and rendering style stay. Rolls follow coherent wardrobes and color schemes and keep rare features rare. Variation strength sets how far a roll may move away from the current design.
 
 Other studio features:
 
 - **Front / Side / Back** preview buttons generate real alternate views rather than mirroring or scaling the front sprite. Side view uses a profile head and one visible eye; back view replaces the face with the back of the head and hair silhouette.
 - **Character quality report** shows Anatomy, Face, Silhouette, Clothing, Palette, Pixel quality, and Rig checks. It also warns about details too small for the canvas, pixels cut off by the canvas edge, and presentation settings that change less than two pixels. Scores are deterministic geometric heuristics, not an objective artistic judgment. Structural errors are reported separately.
 - **Compare selected** compares two batch variants side by side and lists the drawn values that differ, profiles included. **Breed selected** uses the existing genetic variation system for related characters; parameter locks and variation ranges apply.
-- **Export character definition** downloads the versioned design document (identity, anatomy, face, hair, outfit, accessories, rendering, animation, palette, quality). It includes the raw parameters, so importing it through **Import** in the preset panel rebuilds the same character. The same document is stored in generated project metadata; the editable rig and frames remain the source of truth.
-- Resolution presets target 16, 32, 48, 64, 96, 128, and 256 pixels, starting at 128; custom canvases remain available up to 512. Detail is rebuilt at each native resolution.
+- **Export character definition** downloads the versioned design document (identity, anatomy, face, hair, outfit, accessories, rendering, animation, palette, quality). It includes the raw parameters, locks, color mode, and any palette of your own, so importing it through **Import** in the preset panel rebuilds the same character. The same document is stored in generated project metadata; the editable rig and frames remain the source of truth.
+- Resolution presets cover square and portrait canvases from 16×16 to 256×384, grouped by tier and starting at 128×128; custom canvases remain available up to 512. Detail is rebuilt at each native resolution.
 - Generation runs in the existing generation worker with progress and cancellation between pipeline stages. Head and hair artwork use a bounded component memo cache keyed by their parameter subsets, so unrelated component rolls can reuse unchanged artwork.
 - **Starter library** contains 110 original designs: 20 male, 20 female, 10 androgynous, 15 chibi, 20 fantasy, 15 modern, and 10 special. Search by name, archetype, hairstyle, or outfit; category filters; paginated thumbnail browser. Loading a starter opens a complete editable configuration.
 
@@ -81,7 +124,7 @@ Other studio features:
 - generic outfit and bottom families;
 - palette.
 
-Traits are shown as editable controls before generation. Applying them produces an original interpretation using the extracted palette, not a traced copy. All processing is local and deterministic; no external AI API or upload is required.
+Traits are shown as editable controls before generation. Applying them produces an original interpretation using the extracted palette, not a traced copy. Choosing another palette in the output panel replaces the extracted colors. All processing is local and deterministic; no external AI API or upload is required.
 
 ### Rigging, animation and export
 
@@ -92,18 +135,58 @@ Generated characters keep the existing modular rig, now with torso → neck → 
 - `frontend/src/pixel/character-engine/archetypes.js`: 44 original archetype definitions and presentation metadata.
 - `character-engine/quality.js`: structural validation and geometric quality metrics.
 - `character-engine/definition.js`: versioned character design document and round-trip helpers.
+- `character-engine/import.js`: turns such a document back into generator settings.
 - `character-engine/variation.js`: design sections, component groups, locks, and component-level randomization.
 - `character-engine/library.js`: 110 starter designs, category counts, filters, and starter configs.
 - `character-engine/reference.js`: local trait extraction and config application.
 - `character-engine/profiles.js`: presentation, body frame, age, species, and art style profiles and the effective configuration.
 - `character-engine/contract.js`: the parameter contract, availability rules, and resolution limits.
-- `character-engine/palette.js`: seven-step color ramps with hue-shifted shadows, and palette compaction.
-- `character-engine/shading.js`: light direction, material response, and outlines.
-- `generators/characters/`: anatomy layout, face, hair, headwear, body, clothing, gear, rig assembly and generator entry point. `draw.js` holds the shared shape helpers.
-- `CharacterDesignPanel.jsx`, `CharacterProfiles.jsx`, `CharacterLibraryDialog.jsx`, `CharacterQualityReport.jsx`: design studio UI.
+- `character-engine/detail.js`: resolution tiers, detail presets, optional features, and the pixel budget.
+- `character-engine/palette.js`: color ramps with hue-shifted shadows, palette depth, and palette compaction.
+- `character-engine/shading.js`: light direction, material shaders, contact shadows, cluster and contour cleanup, and outlines.
+- `character-engine/diagnostics.js`: classified findings about a finished sprite and the measurements behind them.
+- `character-engine/comparisons.js`: the variations the comparison view can draw.
+- `generators/core/styles.js`: art styles, including the rules for characters.
+- `generators/characters/`: the artwork, one module per part of the figure. `proportions.js` is the anatomy layout, `rig.js` assembles the parts, `gaps.js` closes single open pixels between them, `index.js` is the entry point, and `draw.js` holds the shared shape helpers.
+  - Head: `head-geometry.js` says where skull, eyes, brows, and ears lie, and `hair-shape.js` holds the hairstyles, their volume, and the edge of the fringe. `face.js`, `mouth.js`, `hair.js`, and `headwear.js` draw from them. `body.js` draws neck, trunk, and limbs.
+  - Clothing: `garment-recipes.js` says what each top is made of, and `garment-details.js` has one entry per front, back, or trim that a recipe can name. A new top usually needs only a recipe. `cloth.js` and `limb-cloth.js` hold folds, seams, and prints; `torso-clothing.js`, `arm-clothing.js`, `leg-clothing.js`, and `skirts.js` paint the parts.
+  - Gear: `weapons.js`, `capes.js`, `wings.js`, `auras.js`, `accessories.js`, and their shared `gear-tools.js`.
+- `generators/animation/`: poses, clips, inverse kinematics, sprite sheets, and `fit.js`, which keeps limbs and held items on narrow canvases.
+- `CharacterDesignPanel.jsx`, `CharacterDetailPanel.jsx`, `CharacterProfiles.jsx`, `CharacterCompare.jsx`, `CharacterPreview.jsx`, `CharacterLibraryDialog.jsx`, `CharacterQualityReport.jsx`: design studio UI. `characterPreviews.js` renders their small previews in a separate worker.
 - `ReferenceDialog.jsx`: shared pixelization plus editable character-trait extraction.
 - `frontend/tests/character-engine.test.js`, `tests/fixtures/character-visual.json`, `tests/fixtures/characters/`: 100-character sweep, archetypes, anatomy, faces, hair, clothing, accessories, locks, seeds, library, reference, definition, animation, resolution and visual-regression fixtures. Regenerate intentional visual changes with `npm run fixtures:characters`.
-- `frontend/tests/character-fidelity.test.js`, `tests/fixtures/character-matrix.json`: the checks from `docs/character-generator-prd.md`, including parameter effects, profile strength, distinct options, section isolation, definition migration, and one fixture per archetype. The `sheet-*.png` contact sheets next to the fixtures are for visual review.
+- `frontend/tests/character-fidelity.test.js`, `tests/fixtures/character-matrix.json`: the checks from `docs/character-generator-prd.md`, including parameter effects, profile strength, distinct options, section isolation, definition migration, and fixtures for every archetype, tier, detail preset, art style, material, and view, plus the frames of a walk. The `sheet-*.png` contact sheets next to the fixtures are for visual review.
+- `frontend/tests/character-contract.test.js`: every control changes the picture from the canvas size stated in the studio, and not already one size below. When artwork changes, the message names the control and both sizes; correct `SHOWS_FROM` in `contract.js`. The second half checks regions: every control repaints the part it is responsible for and leaves the others alone. A new control needs an entry in its region table.
+- `frontend/tests/character-detail.test.js`: tiers, presets, budgets, ramps, fixed palettes, materials, light, outlines, noise, gaps, stability, diagnostics and their advice, and project round trips. Controls are checked per rig part: the right region has to change and the others have to stay.
+- `frontend/tests/character-studio.test.js`: loading older settings, locks, definitions, rolls, exact colors, what the studio says about a design, and how poses, hair, capes, and tails fit the canvas.
+
+### Reviewing golden images
+
+The tests only prove that pictures did not change by accident. Whether they are good is a decision for a person:
+
+1. Run `npm run fixtures:characters` and open the changed `sheet-*.png` files at 100%. Can you tell who the character is, what they wear, and what they do?
+2. Open the same character in the studio under **Compare this character > Native and zoomed**. At 4× and 8×, look for shades that end in stray pixels, bands without a purpose, and materials you would confuse.
+3. Play the walk clip once at 8 fps. Marks that blink are noise, even if a single frame looks fine.
+4. Give readability and useful detail a score from 1 to 5 for each tier and note both in the pull request. Compare with the numbers from `npm run metrics:characters` before and after the change.
+
+### Migration notes for character revision 4
+
+- Saved projects keep their own pixels, rig, and poses. They are not redrawn when opened, and nothing is overwritten until you generate and apply a character again.
+- Presets, history entries, and definitions from earlier revisions still load, and every old option is still accepted. Generating them again uses the new budget, shading, and artwork, so the picture differs from the original.
+- New parameters start at neutral values: `detailPreset: refined`, sliders at their middle, `shadingStyle: auto`, `paletteDepth: 6`.
+- `outlineStyle` now defaults to `auto`, which follows the art style. Older configurations name an outline style and keep it.
+- `detailLevel` (Pixel detail) still works and now scales the budget of every region. 68 is neutral.
+- `topMaterial` gains wood, stone, and glass. `weaponMaterial` is new and defaults to `auto`.
+- Different left and right leg lengths now shorten one leg visibly. The shorter leg ends above the ground line instead of being stretched to it.
+- In side view, a weapon in the far hand trails behind the body instead of disappearing behind it. Held items also turn in the grip, or slide through it, when the canvas is too narrow for their usual angle.
+- From behind, the body hides hands that are held before it, such as crossed arms. They used to be drawn on the back.
+- Hands and feet on narrow canvases no longer jump between two frames of a clip.
+- Broad or very long hair, capes, and creature tails used to run past the edge of the canvas or below the ground. They are now fitted, so such figures look different when they are generated again. Only creature tails seen from the front may still be cut off on very narrow canvases.
+- On GameBoy and other palettes of a single hue, colors are chosen by brightness, so brown hair, fair skin, and dark clothes get different tones.
+- Grayscale now also applies to characters with an adaptive palette such as Storybook.
+- In clips, the trunk and head hold one angle when their sway would be smaller than about 1.5 pixels. The fall and block clips no longer rock the trunk. Both changes keep faces and folds from flickering.
+- Definitions record height, art style, tier, and detail settings under `rendering`. Older definitions without a height are opened as squares, as before.
+- Generated projects record `characterRevision: 4`.
 
 ### Migration notes for character revision 3
 
@@ -118,7 +201,8 @@ Generated characters keep the existing modular rig, now with torso → neck → 
 - Quality scores are heuristic geometry checks, not a substitute for an artist's review.
 - Reference analysis extracts broad, editable traits; it cannot infer exact garment construction or hidden design details from every image style. Cropping a clean, full-body reference works best.
 - Side and back views are generated from the same parameter set but use simplified profile/back construction; they are not full three-view turnarounds.
-- Small facial details need pixels. Lash length, cheek fullness, and mouth position show from about 96 px, and nose or mole settings move only a few pixels even at 128 px.
+- Up to about 64 px, Highly Detailed and Showcase often look like Refined, because their extra features do not fit. The studio says when that is the case.
+- Small facial details need pixels. Lash length, cheek fullness, and mouth position show from about 96 px, and nose or mole settings move only a few pixels even at 128 px. The pixel budget lists what a canvas leaves out.
 - On strict palettes such as GameBoy, hair and skin of similar brightness can share shades.
 - At 512 px, very long hair, staffs, and cloaks stop growing at the 256 px part limit.
 - The engine intentionally produces original designs and does not reproduce protected characters exactly.
