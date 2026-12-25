@@ -1,9 +1,12 @@
 import { useMemo } from "react";
+import CharacterDetailPanel from "./CharacterDetailPanel";
 import CharacterProfiles from "./CharacterProfiles";
 import ParameterControls from "./ParameterControls";
 import { parameterInfo, parameterStatus } from "./character-engine/contract.js";
+import { detailResolution } from "./character-engine/detail.js";
 import { resolveEffectiveConfig } from "./character-engine/profiles.js";
 import { CHARACTER_DESIGN_SECTIONS } from "./character-engine/variation.js";
+import { styleById } from "./generators/core/styles.js";
 
 function schemaForSection(schema, section) {
   const definition = CHARACTER_DESIGN_SECTIONS.find((entry) => entry.id === section);
@@ -24,6 +27,7 @@ export default function CharacterDesignPanel({
   section,
   onSectionChange,
   onChange,
+  onStyle,
   onLock,
   onRandomize,
   onReset,
@@ -37,8 +41,11 @@ export default function CharacterDesignPanel({
   const active = CHARACTER_DESIGN_SECTIONS.find((entry) => entry.id === section) || CHARACTER_DESIGN_SECTIONS[0];
   const filtered = schemaForSection(schema, active.id);
   const locked = config.locked || [];
-  const { effective, sources } = useMemo(() => resolveEffectiveConfig(config.params), [config.params]);
-  const resolution = Math.min(config.width, config.height);
+  const { effective, sources } = useMemo(
+    () => resolveEffectiveConfig(config.params, {}, { direction: styleById(config.style).character, locked: config.locked }),
+    [config.params, config.style, config.locked],
+  );
+  const resolution = detailResolution(config.width, config.height);
   // Raw sliders and drawn values are different things once a profile is active.
   // Showing both explains why a slider at 50 can look like 74.
   const describe = (descriptor) => {
@@ -47,7 +54,11 @@ export default function CharacterDesignPanel({
     const status = parameterStatus(key, config.params, resolution);
     const conflicts = (info?.conflicts || []).map((id) => schema.find((entry) => entry.key === id)?.label || id);
     const hint = {
-      title: [info?.description, conflicts.length ? `Can be covered by ${conflicts.join(" or ")}.` : ""].filter(Boolean).join(" "),
+      title: [
+        info?.description,
+        info && (info.minResolution > 16 ? `Shows from ${info.minResolution}px height.` : "Works at every size."),
+        conflicts.length ? `Can be covered by ${conflicts.join(" or ")}.` : "",
+      ].filter(Boolean).join(" "),
       disabled: !status.active,
       note: status.reason,
     };
@@ -126,6 +137,9 @@ export default function CharacterDesignPanel({
       </div>
       {(active.id === "identity" || active.id === "anatomy") && (
         <CharacterProfiles config={config} onChange={onChange} />
+      )}
+      {active.id === "style" && (
+        <CharacterDetailPanel config={config} onChange={onChange} onStyle={onStyle} />
       )}
       {active.id === "identity" && (
         <div className="pg-archetype-row">

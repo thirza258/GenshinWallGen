@@ -1,22 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ParameterControls from "./ParameterControls";
+import CharacterCompare from "./CharacterCompare";
 import CharacterDesignPanel from "./CharacterDesignPanel";
 import CharacterLibraryDialog from "./CharacterLibraryDialog";
 import CharacterQualityReport from "./CharacterQualityReport";
 import { Thumbnail } from "./PixelCanvas";
 import ReferenceDialog from "./ReferenceDialog";
-import { componentForSection, randomizeCharacterComponent } from "./character-engine/variation.js";
-import { ANATOMY_KEYS, bakeCustomFrame, resolveEffectiveConfig } from "./character-engine/profiles.js";
-import { definitionToConfigParams } from "./character-engine/definition.js";
+import { CHARACTER_DESIGN_SECTIONS, componentForSection, randomizeCharacterComponent } from "./character-engine/variation.js";
+import { RESOLUTION_TIERS, resolutionTier } from "./character-engine/detail.js";
+import { ANATOMY_KEYS, bakeCustomFrame, bakeDetailPreset } from "./character-engine/profiles.js";
+import { configFromDefinition } from "./character-engine/import.js";
 import { starterConfig } from "./character-engine/library.js";
 import { applyCharacterTraitsToConfig } from "./character-engine/reference.js";
 import "./character-studio.css";
 import {
   GENERATOR_CATALOG,
   batchLimit,
+  completeConfig,
   defaultConfig,
   defaultsFor,
   generateAsync,
+  isHumanTemplate,
   randomizeComponentSeed,
   randomizeConfig,
   randomizeParameter,
@@ -25,6 +29,7 @@ import {
   validateGeneratorConfig,
 } from "./generators/index.js";
 import { CREATURE_TEMPLATES } from "./generators/characters/creature.js";
+import { planCharacter } from "./generators/characters/index.js";
 import { proportionPresetValues } from "./generators/characters/proportions.js";
 import { STYLE_PRESETS } from "./generators/core/styles.js";
 import { PALETTE_NAMES } from "./generators/core/palettes.js";
@@ -66,7 +71,15 @@ const OUTPUT_PRESETS = [
 ];
 
 const RESOLUTIONS = [64, 128, 240, 320, 480];
-const CHARACTER_RESOLUTIONS = [16, 32, 48, 64, 96, 128, 256];
+// Portrait sizes give the figure more rows than a square of the same width.
+const CHARACTER_SIZES = {
+  micro: [[16, 16], [16, 24], [24, 24]],
+  tiny: [[24, 32], [32, 32], [24, 48], [32, 48], [48, 48]],
+  standard: [[48, 64], [64, 64], [64, 96], [96, 96]],
+  detailed: [[96, 128], [128, 128], [128, 192], [192, 192]],
+  showcase: [[192, 256], [256, 256], [256, 384]],
+};
+const TIERS = ["basic", "advanced", "expert"];
 const PRESET_KEYS = Object.keys(proportionPresetValues("anime-rpg"));
 
 const formatValue = (value) =>
@@ -154,13 +167,10 @@ export default function GeneratorWorkspace({
   initialConfig = null,
 }) {
   const catalog = GENERATOR_CATALOG.find((entry) => entry.kind === kind) || GENERATOR_CATALOG[0];
-  const [templateId, setTemplateId] = useState(
-    initialConfig?.template || catalog.templates[0].id,
-  );
   const [config, setConfig] = useState(() => {
     if (initialConfig) {
       try {
-        return validateGeneratorConfig(initialConfig);
+        return completeConfig(initialConfig, kind);
       } catch {
         // Fall through to defaults.
       }
@@ -172,6 +182,7 @@ export default function GeneratorWorkspace({
       style: "16-bit-rpg",
     });
   });
+  const [templateId, setTemplateId] = useState(config.template);
   const [tier, setTier] = useState("basic");
   const [aspectLocked, setAspectLocked] = useState(false);
   const [aspectRatio, setAspectRatio] = useState(config.width / config.height);
@@ -260,8 +271,28 @@ export default function GeneratorWorkspace({
     setConfig(next);
     setResult(null);
     setVariants([]);
+    setSelectedVariants([]);
     setError("");
     setAssetName("");
+  }
+
+  // Every way of loading settings ends here. Variants belong to the design they
+  // were drawn from, so they do not outlive it.
+  function openSettings(raw) {
+    const next = completeConfig(raw, kind);
+    setTemplateId(next.template);
+    setConfig(next);
+    setAspectRatio(next.width / next.height);
+    setResult(null);
+    setVariants([]);
+    setSelectedVariants([]);
+    setError("");
+  }
+
+  // Colors taken from a reference image win over a palette name, so choosing a
+  // palette lets go of them.
+  function choosePalette(name) {
+    setConfig((previous) => ({ ...previous, palette: name, customPalette: undefined, referencePalette: undefined }));
   }
 
   function updateValue(key, value) {
@@ -315,6 +346,11 @@ export default function GeneratorWorkspace({
         ...previous,
         params: { ...bakeCustomFrame(previous.params), proportionPreset: "custom" },
       }));
+      return;
+    }
+    if (isHumanCharacter && key === "detailPreset" && value === "custom") {
+      // The same for detail: the sliders take over what the preset asked for.
+      setConfig((previous) => ({ ...previous, params: bakeDetailPreset(previous.params, { locked: previous.locked }) }));
       return;
     }
     if (isHumanCharacter && PRESET_KEYS.includes(key) && config.params.proportionPreset !== "custom") {
@@ -469,6 +505,31 @@ export default function GeneratorWorkspace({
     setConfig((previous) => ({
       ...previous,
       params: { ...previous.params, view },
+    }));
+  }
+
+  // One choice from the comparison view: parameters, an art style or a size.
+  function applyComparison({ params = null, style = null, width = null, height = null }) {
+    if (width && height) setCanvasSize(width, height);
+    if (style) updateValue("style", style);
+    for (const [key, value] of Object.entries(params || {})) updateParam(key, value);
+  }
+
+  // Opens the section, tier and group a control lives in and moves there.
+  function showControl(key) {
+    const descriptor = schema.find((entry) => entry.key === key);
+    const section = CHARACTER_DESIGN_SECTIONS.find((entry) => entry.keys?.includes(key) || entry.groups.includes(descriptor?.group));
+    if (!descriptor || !section) return;
+    setDesignSection(section.id);
+    setTier((previous) => TIERS[Math.max(TIERS.indexOf(previous), TIERS.indexOf(descriptor.tier || "basic"))]);
+    // The control only exists once the new section has been rendered.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const control = document.querySelector(`[data-parameter="${key}"]`);
+      if (!control) return;
+      const group = control.closest("details");
+      if (group) group.open = true;
+      control.scrollIntoView({ block: "center" });
+      control.querySelector("select, input")?.focus({ preventScroll: true });
     }));
   }
 
@@ -664,9 +725,10 @@ export default function GeneratorWorkspace({
   function setResolution(resolution) {
     const ratio = (config.height || 9) / (config.width || 16);
     const width = Math.max(16, Math.min(512, resolution));
-    const height = isHumanCharacter
-      ? width
-      : Math.max(16, Math.min(512, Math.round(width * ratio)));
+    setCanvasSize(width, Math.max(16, Math.min(512, Math.round(width * ratio))));
+  }
+
+  function setCanvasSize(width, height) {
     setAspectRatio(width / height);
     setConfig((previous) => ({
       ...previous,
@@ -781,12 +843,8 @@ export default function GeneratorWorkspace({
 
   function loadPreset(preset) {
     try {
-      const next = validateGeneratorConfig(preset.config);
-      setConfig(next);
-      setTemplateId(next.template);
+      openSettings(preset.config);
       setAutoPreview(false);
-      setResult(null);
-      setVariants([]);
       notify(`Loaded preset "${preset.name}".`);
     } catch (problem) {
       notify(problem.message, true);
@@ -802,26 +860,13 @@ export default function GeneratorWorkspace({
       .then((text) => {
         const definition = kind === "character" ? characterDefinitionFrom(text) : null;
         if (definition) {
-          const size = Math.max(16, Math.min(512, Number(definition.rendering?.resolution) || config.width));
-          const next = defaultConfig(kind, definition.template || `character-${definition.identity?.archetype || "custom"}`, {
-            width: size,
-            height: size,
-            seed: definition.seed,
-            palette: PALETTE_NAMES.includes(definition.palette) ? definition.palette : config.palette,
-            style: config.style,
-            params: definitionToConfigParams(definition),
-          });
-          setConfig(next);
-          setTemplateId(next.template);
-          setAspectRatio(1);
+          openSettings(configFromDefinition(definition, config));
           setPresetName(definition.name || "");
           notify("Character definition imported.");
           return;
         }
         const { name, config: imported } = importGeneratorConfig(text);
-        const next = validateGeneratorConfig(imported);
-        setConfig(next);
-        setTemplateId(next.template);
+        openSettings(imported);
         setPresetName(name);
         notify("Generator preset imported.");
       })
@@ -840,9 +885,7 @@ export default function GeneratorWorkspace({
   function restoreHistory(entry) {
     if (!entry?.parameters) return;
     try {
-      const next = validateGeneratorConfig(entry.parameters);
-      setConfig(next);
-      setTemplateId(next.template);
+      openSettings(entry.parameters);
       notify("Generation parameters restored. Press Generate to rebuild.");
     } catch (problem) {
       notify(problem.message, true);
@@ -850,6 +893,9 @@ export default function GeneratorWorkspace({
   }
 
   const lockedCount = config.locked?.length || 0;
+  // Older presets can carry reference colors next to the name of a palette. The
+  // colors win, so the menu has to say so, or that palette could not be chosen.
+  const paletteChoice = config.customPalette?.length || config.referencePalette?.length ? "Custom reference" : config.palette;
   const isCharacter = kind === "character";
   const compareVariants = useMemo(
     () => variants.filter((variant) => selectedVariants.includes(variant.index)).slice(0, 2),
@@ -860,12 +906,12 @@ export default function GeneratorWorkspace({
     // Compare what was drawn, not only what was typed: two designs with equal
     // sliders still differ when their profiles do.
     const [left, right] = compareVariants.map(({ config: entry }) =>
-      isHumanCharacter ? resolveEffectiveConfig(entry.params || {}).effective : entry.params || {},
+      isHumanTemplate(entry.kind, entry.template) ? planCharacter(entry).effective : entry.params || {},
     );
     return schema
       .filter(({ key }) => JSON.stringify(left[key]) !== JSON.stringify(right[key]))
       .map(({ key, label }) => ({ key, label, values: [left[key], right[key]].map(formatValue) }));
-  }, [compareVariants, isHumanCharacter, schema]);
+  }, [compareVariants, schema]);
   const constraintList = constraints.length ? constraints : constraintsForKind(kind === "character" ? "character" : "object");
   const categoryOptions = useMemo(
     () => [...new Set(catalog.templates.map((entry) => entry.category).filter(Boolean))],
@@ -1003,7 +1049,7 @@ export default function GeneratorWorkspace({
           </p>
         </div>
         <div className="pg-tier-tabs" role="tablist" aria-label="Parameter detail">
-          {["basic", "advanced", "expert"].map((entry) => (
+          {TIERS.map((entry) => (
             <button
               type="button"
               key={entry}
@@ -1024,6 +1070,7 @@ export default function GeneratorWorkspace({
             section={designSection}
             onSectionChange={setDesignSection}
             onChange={updateParam}
+            onStyle={(style) => updateValue("style", style)}
             onLock={toggleLock}
             onRandomize={randomizeParam}
             onReset={resetParam}
@@ -1138,6 +1185,7 @@ export default function GeneratorWorkspace({
                 <span>Seed {result.seed}</span>
                 <span>{result.palette?.length || 0} colors</span>
                 <span>{result.style || config.style}</span>
+                {isHumanCharacter && <span>{resolutionTier(result.width, result.height).label} size</span>}
               </div>
               {isHumanCharacter && (
                 <div className="pg-character-view-switch">
@@ -1162,8 +1210,14 @@ export default function GeneratorWorkspace({
             </div>
           )}
         </div>
+        {isHumanCharacter && <CharacterCompare config={config} onApply={applyComparison} />}
         {isHumanCharacter && result?.quality && (
-          <CharacterQualityReport quality={result.quality} />
+          <CharacterQualityReport
+            quality={result.quality}
+            result={result}
+            controlLabel={(key) => schema.find((descriptor) => descriptor.key === key)?.label}
+            onShowControl={showControl}
+          />
         )}
         {result && (
           <div className="pg-result-lists">
@@ -1340,36 +1394,49 @@ export default function GeneratorWorkspace({
               ))}
             </select>
           </label>
-          <label>
-            Native pixel resolution
-            <select
-              value={(isHumanCharacter ? CHARACTER_RESOLUTIONS : RESOLUTIONS).includes(config.width) ? config.width : "custom"}
-              onChange={(e) => {
-                if (e.target.value !== "custom")
-                  setResolution(Number(e.target.value));
-              }}
-            >
-              {(isHumanCharacter ? CHARACTER_RESOLUTIONS : RESOLUTIONS).map((value) => (
-                <option key={value} value={value}>
-                  {value} px
-                </option>
-              ))}
-              <option value="custom">Custom</option>
-            </select>
-          </label>
+          {!isHumanCharacter && (
+            <label>
+              Native pixel resolution
+              <select
+                value={RESOLUTIONS.includes(config.width) ? config.width : "custom"}
+                onChange={(e) => {
+                  if (e.target.value !== "custom")
+                    setResolution(Number(e.target.value));
+                }}
+              >
+                {RESOLUTIONS.map((value) => (
+                  <option key={value} value={value}>
+                    {value} px
+                  </option>
+                ))}
+                <option value="custom">Custom</option>
+              </select>
+            </label>
+          )}
           {isHumanCharacter && (
-            <div className="pg-character-resolutions" role="group" aria-label="Character resolution presets">
-              {CHARACTER_RESOLUTIONS.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={config.width === value ? "active" : ""}
-                  onClick={() => setResolution(value)}
-                  title={value <= 32 ? "Tiny icon sprite" : value <= 64 ? "Detailed RPG sprite" : value <= 128 ? "Portrait / full-body sprite" : "Large pixel illustration"}
-                >
-                  {value}
-                </button>
+            <div className="pg-character-resolutions" role="group" aria-label="Native pixel resolution">
+              <span>Native pixel resolution</span>
+              {RESOLUTION_TIERS.map(({ id, label }) => (
+                <div key={id}>
+                  <small>{label}</small>
+                  <div>
+                    {CHARACTER_SIZES[id].map(([width, height]) => (
+                      <button
+                        key={`${width}x${height}`}
+                        type="button"
+                        className={config.width === width && config.height === height ? "active" : ""}
+                        aria-pressed={config.width === width && config.height === height}
+                        onClick={() => setCanvasSize(width, height)}
+                      >
+                        {width}×{height}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ))}
+              <p className="pg-small">
+                {resolutionTier(config.width, config.height).label}: {resolutionTier(config.width, config.height).summary}.
+              </p>
             </div>
           )}
           <div className="pg-form-row">
@@ -1408,9 +1475,9 @@ export default function GeneratorWorkspace({
           </label>
           <label>
             Palette
-            <select value={config.palette} onChange={(e) => updateValue("palette", e.target.value)}>
-              {!PALETTE_NAMES.includes(config.palette) && (
-                <option value={config.palette}>Custom reference palette</option>
+            <select value={paletteChoice} onChange={(e) => choosePalette(e.target.value)}>
+              {!PALETTE_NAMES.includes(paletteChoice) && (
+                <option value={paletteChoice}>Custom reference palette</option>
               )}
               {PALETTE_NAMES.map((name) => (
                 <option key={name} value={name}>

@@ -171,6 +171,7 @@ export default function ParameterControls({
   describe = null,
 }) {
   const [expandedVariation, setExpandedVariation] = useState(null);
+  const [explained, setExplained] = useState(null);
   const groups = groupedSchema(schema, tier);
   const lockSet = new Set(locked);
   return (
@@ -193,10 +194,23 @@ export default function ParameterControls({
             return (
               <div
                 className={`pg-param ${locked ? "locked" : ""} ${disabled ? "inactive" : ""}`}
+                data-parameter={descriptor.key}
                 key={descriptor.key}
               >
                 <div className="pg-param-label">
-                  <span title={hint.title || descriptor.help || ""}>{descriptor.label}</span>
+                  {hint.title ? (
+                    <button
+                      type="button"
+                      className="pg-param-name"
+                      title={hint.title}
+                      aria-expanded={explained === descriptor.key}
+                      onClick={() => setExplained(explained === descriptor.key ? null : descriptor.key)}
+                    >
+                      {descriptor.label}
+                    </button>
+                  ) : (
+                    <span title={descriptor.help || ""}>{descriptor.label}</span>
+                  )}
                   <div className="pg-param-actions">
                     <button
                       type="button"
@@ -238,6 +252,7 @@ export default function ParameterControls({
                     </button>
                   </div>
                 </div>
+                {hint.title && explained === descriptor.key && <p className="pg-param-help">{hint.title}</p>}
                 {descriptor.type === "range" && (
                   <div className="pg-range-row">
                     <input
