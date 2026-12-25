@@ -8,9 +8,9 @@
       "width": 128,
       "height": 128,
       "params": {},
-      "hash": "6079fcb8",
-      "opaquePixels": 5508,
-      "colorsUsed": 56,
+      "hash": "af7bb678",
+      "opaquePixels": 5528,
+      "colorsUsed": 53,
       "quality": 99
     },
     {
@@ -20,9 +20,9 @@
       "width": 128,
       "height": 128,
       "params": {},
-      "hash": "92b933f8",
-      "opaquePixels": 4194,
-      "colorsUsed": 60,
+      "hash": "e89d1dfb",
+      "opaquePixels": 4221,
+      "colorsUsed": 63,
       "quality": 100
     },
     {
@@ -32,8 +32,8 @@
       "width": 64,
       "height": 64,
       "params": {},
-      "hash": "4cc1b717",
-      "opaquePixels": 875,
+      "hash": "efabaa03",
+      "opaquePixels": 881,
       "colorsUsed": 48,
       "quality": 99
     },
@@ -44,9 +44,9 @@
       "width": 128,
       "height": 128,
       "params": {},
-      "hash": "c83e6716",
-      "opaquePixels": 4734,
-      "colorsUsed": 49,
+      "hash": "9d4f3c61",
+      "opaquePixels": 4713,
+      "colorsUsed": 47,
       "quality": 100
     },
     {
@@ -56,9 +56,9 @@
       "width": 64,
       "height": 64,
       "params": {},
-      "hash": "eea4948b",
-      "opaquePixels": 945,
-      "colorsUsed": 41,
+      "hash": "7f437f41",
+      "opaquePixels": 994,
+      "colorsUsed": 39,
       "quality": 98
     },
     {
@@ -68,9 +68,9 @@
       "width": 128,
       "height": 128,
       "params": {},
-      "hash": "e78d9cca",
-      "opaquePixels": 4267,
-      "colorsUsed": 47,
+      "hash": "5e476e86",
+      "opaquePixels": 4106,
+      "colorsUsed": 46,
       "quality": 99
     },
     {
@@ -82,9 +82,9 @@
       "params": {
         "view": "side"
       },
-      "hash": "eb7c83fd",
-      "opaquePixels": 2576,
-      "colorsUsed": 55,
+      "hash": "8efcc64c",
+      "opaquePixels": 2489,
+      "colorsUsed": 53,
       "quality": 99
     },
     {
@@ -96,9 +96,9 @@
       "params": {
         "view": "back"
       },
-      "hash": "5a05a020",
-      "opaquePixels": 3270,
-      "colorsUsed": 41,
+      "hash": "814c8a79",
+      "opaquePixels": 3294,
+      "colorsUsed": 44,
       "quality": 99
     }
   ]

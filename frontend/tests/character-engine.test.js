@@ -11,11 +11,11 @@ import {
 } from "../src/pixel/generators/characters/index.js";
 import { CHARACTER_ARCHETYPES } from "../src/pixel/character-engine/archetypes.js";
 import { PROPORTION_PRESETS } from "../src/pixel/generators/characters/proportions.js";
-import { faceMetrics } from "../src/pixel/generators/characters/face.js";
+import { faceMetrics } from "../src/pixel/generators/characters/head-geometry.js";
 import {
   HAIR_STYLE_DEFINITIONS,
   resolvedHairStyle,
-} from "../src/pixel/generators/characters/hair.js";
+} from "../src/pixel/generators/characters/hair-shape.js";
 import {
   CHARACTER_COMPONENT_GROUPS,
   randomizeCharacterComponent,

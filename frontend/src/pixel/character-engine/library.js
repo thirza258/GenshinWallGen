@@ -2,8 +2,10 @@
 // the production categories requested by the design brief. Each starter is a
 // complete parameter document; generating it produces the artwork, rig,
 // palette and default animation procedurally and locally.
+import { colorDistance } from "../generators/core/color.js";
 import { hashString } from "../generators/core/seed.js";
 import { archetypeById } from "./archetypes.js";
+import { HAIR_SKIN_DISTANCE } from "./palette.js";
 import { proportionPresetValues } from "../generators/characters/proportions.js";
 import { defaultConfig, generate } from "../generators/index.js";
 
@@ -67,16 +69,20 @@ function makeStarter(plan, name, index) {
   const archetypeDefaults = archetypeById(archetype).defaults;
   const seed = hashString(`${plan.category}:${name}:${archetype}`);
   const other = (seed >>> 5) % 997;
+  const skinTone = SKIN_TONES[(seed + index * 2) % SKIN_TONES.length];
+  // Hair that would vanish against the skin takes the next swatch instead.
+  let hair = (seed >>> 4) % HAIR_COLORS.length;
+  while (colorDistance(HAIR_COLORS[hair], skinTone) < HAIR_SKIN_DISTANCE) hair = (hair + 1) % HAIR_COLORS.length;
   const params = {
     archetype,
     genderPresentation: plan.presentation,
     // A varied but coordinated palette: hue variation comes from the curated
     // swatches, while the archetype keeps its clothing and silhouette.
-    skinTone: SKIN_TONES[(seed + index * 2) % SKIN_TONES.length],
+    skinTone,
     irisColor: EYE_COLORS[(seed >>> 3) % EYE_COLORS.length],
     accentColor: ACCENTS[(seed >>> 6) % ACCENTS.length],
     accessoryColor: ACCENTS[(seed >>> 9) % ACCENTS.length],
-    hairColor: HAIR_COLORS[(seed >>> 4) % HAIR_COLORS.length],
+    hairColor: HAIR_COLORS[hair],
     hairHighlight: HAIR_COLORS[(seed >>> 8) % HAIR_COLORS.length],
     topColor: (archetypeDefaults.topMaterial === "metal" || ["armor", "tabard"].includes(archetypeDefaults.topStyle))
       ? METAL_COLORS[(seed >>> 10) % METAL_COLORS.length]

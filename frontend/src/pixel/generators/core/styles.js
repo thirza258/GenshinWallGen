@@ -1,4 +1,9 @@
 // A complete art direction: palette constraints, shading, outlines and detail.
+// `character` holds the rules for people. They describe rendering only, never
+// identity, anatomy or colours: `outline` and `shading` apply while those
+// controls are on auto, `deltas` shift the detail sliders, `face` is the facial
+// grammar, `gloss` how strongly materials answer to light and `budget` how
+// early a style simplifies at small sizes.
 export const STYLE_PRESETS = [
   {
     id: "8-bit-retro",
@@ -13,7 +18,11 @@ export const STYLE_PRESETS = [
     dither: 0.35,
     background: { density: 48, detail: 42, complex: 38 },
     object: { detail: 40, complexity: 45, outlineDelay: 1 },
-    character: { eyeStyle: "dot", lineWeight: 1, cheek: false },
+    character: {
+      eyeStyle: "dot", lineWeight: 1, cheek: false,
+      outline: "dark", shading: "flat", face: "dot", gloss: 0.7, budget: 0.85,
+      deltas: { paletteDepth: -2, hueShift: -30, rampContrast: 22, textureDensity: -35, clusterScale: 25, faceDetail: -12, ambientOcclusion: -25 },
+    },
   },
   {
     id: "16-bit-rpg",
@@ -28,7 +37,10 @@ export const STYLE_PRESETS = [
     dither: 0.55,
     background: { density: 62, detail: 68, complex: 64 },
     object: { detail: 64, complexity: 65, outlineDelay: 1 },
-    character: { eyeStyle: "rpg", lineWeight: 1, cheek: true },
+    character: {
+      eyeStyle: "rpg", lineWeight: 1, cheek: true,
+      outline: "colored", shading: "cel", face: "expressive", gloss: 1, budget: 1, deltas: {},
+    },
   },
   {
     id: "gba-inspired",
@@ -43,7 +55,11 @@ export const STYLE_PRESETS = [
     dither: 0.45,
     background: { density: 58, detail: 58, complex: 55 },
     object: { detail: 58, complexity: 56, outlineDelay: 1 },
-    character: { eyeStyle: "gba", lineWeight: 1, cheek: true },
+    character: {
+      eyeStyle: "gba", lineWeight: 1, cheek: true,
+      outline: "colored", shading: "cel", face: "simple", gloss: 1, budget: 0.95,
+      deltas: { paletteDepth: -1, rampContrast: 6, textureDensity: -15, clusterScale: 8 },
+    },
   },
   {
     id: "cozy",
@@ -58,7 +74,11 @@ export const STYLE_PRESETS = [
     dither: 0.7,
     background: { density: 52, detail: 55, complex: 45 },
     object: { detail: 52, complexity: 44, outlineDelay: 1 },
-    character: { eyeStyle: "soft", lineWeight: 1, cheek: true },
+    character: {
+      eyeStyle: "soft", lineWeight: 1, cheek: true,
+      outline: "selective", shading: "soft", face: "simple", gloss: 0.5, budget: 0.95,
+      deltas: { hueShift: 15, rampContrast: -22, textureDensity: 8, ambientOcclusion: -10, clusterScale: 10 },
+    },
   },
   {
     id: "anime",
@@ -73,7 +93,11 @@ export const STYLE_PRESETS = [
     dither: 0.2,
     background: { density: 62, detail: 78, complex: 70 },
     object: { detail: 76, complexity: 68, outlineDelay: 1 },
-    character: { eyeStyle: "anime", lineWeight: 1, cheek: true },
+    character: {
+      eyeStyle: "anime", lineWeight: 1, cheek: true,
+      outline: "colored", shading: "cel", face: "luminous", gloss: 1.1, budget: 1.1,
+      deltas: { faceDetail: 14, hairDetail: 14, hueShift: 10, rampContrast: 6, textureDensity: -12 },
+    },
   },
   {
     id: "dark-fantasy",
@@ -88,7 +112,11 @@ export const STYLE_PRESETS = [
     dither: 0.4,
     background: { density: 55, detail: 72, complex: 72, fog: 55 },
     object: { detail: 70, complexity: 72, outlineDelay: 1 },
-    character: { eyeStyle: "sharp", lineWeight: 1, cheek: false },
+    character: {
+      eyeStyle: "sharp", lineWeight: 1, cheek: false,
+      outline: "dark", shading: "cel", face: "simple", gloss: 0.9, budget: 1.05,
+      deltas: { hueShift: 20, rampContrast: 26, ambientOcclusion: 25, textureDensity: 15, decoration: 10 },
+    },
   },
   {
     id: "cyberpunk",
@@ -104,7 +132,11 @@ export const STYLE_PRESETS = [
     palette: ["#ff2d95", "#00e5ff", "#fcee0a"],
     background: { density: 60, detail: 80, complex: 78 },
     object: { detail: 74, complexity: 78, outlineDelay: 1 },
-    character: { eyeStyle: "sharp", lineWeight: 1, cheek: false },
+    character: {
+      eyeStyle: "sharp", lineWeight: 1, cheek: false,
+      outline: "dark", shading: "cel", face: "expressive", gloss: 1.35, budget: 1.05,
+      deltas: { hueShift: 25, rampContrast: 20, accessoryDetail: 12, decoration: 12 },
+    },
   },
   {
     id: "pastel-fantasy",
@@ -120,7 +152,11 @@ export const STYLE_PRESETS = [
     palette: ["#f7c8e0", "#c9b6ff", "#bdebd8"],
     background: { density: 50, detail: 62, complex: 52 },
     object: { detail: 58, complexity: 52, outlineDelay: 1 },
-    character: { eyeStyle: "soft", lineWeight: 1, cheek: true },
+    character: {
+      eyeStyle: "soft", lineWeight: 1, cheek: true,
+      outline: "selective", shading: "soft", face: "luminous", gloss: 0.7, budget: 1,
+      deltas: { hueShift: 22, rampContrast: -26, decoration: 14, ambientOcclusion: -15 },
+    },
   },
 
   {
@@ -136,7 +172,11 @@ export const STYLE_PRESETS = [
     dither: 0.35,
     background: { density: 70, detail: 85, complex: 82 },
     object: { detail: 82, complexity: 80, outlineDelay: 1 },
-    character: { eyeStyle: "anime", lineWeight: 1, cheek: true },
+    character: {
+      eyeStyle: "anime", lineWeight: 1, cheek: true,
+      outline: "colored", shading: "cel", face: "expressive", gloss: 1.1, budget: 1.1,
+      deltas: { clothingDetail: 10, hairDetail: 10, textureDensity: 8, paletteDepth: 1 },
+    },
   },
   {
     id: "retro-rpg",
@@ -151,7 +191,11 @@ export const STYLE_PRESETS = [
     dither: 0.4,
     background: { density: 55, detail: 55, complex: 48 },
     object: { detail: 52, complexity: 50, outlineDelay: 1 },
-    character: { eyeStyle: "rpg", lineWeight: 1, cheek: false },
+    character: {
+      eyeStyle: "rpg", lineWeight: 1, cheek: false,
+      outline: "dark", shading: "flat", face: "simple", gloss: 0.8, budget: 0.9,
+      deltas: { paletteDepth: -2, textureDensity: -30, clusterScale: 20, hueShift: -15, faceDetail: -8 },
+    },
   },
   {
     id: "minimalist",
@@ -166,7 +210,14 @@ export const STYLE_PRESETS = [
     dither: 0.15,
     background: { density: 25, detail: 28, complex: 24 },
     object: { detail: 28, complexity: 25, outlineDelay: 1 },
-    character: { eyeStyle: "dot", lineWeight: 1, cheek: false },
+    character: {
+      eyeStyle: "dot", lineWeight: 1, cheek: false,
+      outline: "none", shading: "flat", face: "dot", gloss: 0.4, budget: 0.8,
+      deltas: {
+        paletteDepth: -3, textureDensity: -50, clothingDetail: -25, hairDetail: -25, accessoryDetail: -20,
+        decoration: -30, clusterScale: 35, faceDetail: -15, silhouetteDetail: -20,
+      },
+    },
   },
   {
     id: "isometric-inspired",
@@ -181,7 +232,11 @@ export const STYLE_PRESETS = [
     dither: 0.25,
     background: { density: 60, detail: 72, complex: 74 },
     object: { detail: 68, complexity: 76, outlineDelay: 1 },
-    character: { eyeStyle: "rpg", lineWeight: 1, cheek: true },
+    character: {
+      eyeStyle: "rpg", lineWeight: 1, cheek: true,
+      outline: "colored", shading: "cel", face: "simple", gloss: 1, budget: 1,
+      deltas: { rampContrast: 10, silhouetteDetail: -10, ambientOcclusion: 10 },
+    },
   },
   {
     id: "high-detail",
@@ -196,7 +251,13 @@ export const STYLE_PRESETS = [
     dither: 0.2,
     background: { density: 78, detail: 96, complex: 92 },
     object: { detail: 94, complexity: 90, outlineDelay: 1 },
-    character: { eyeStyle: "anime", lineWeight: 1, cheek: true },
+    character: {
+      eyeStyle: "anime", lineWeight: 1, cheek: true,
+      outline: "colored", shading: "cel", face: "expressive", gloss: 1.15, budget: 1.15,
+      deltas: {
+        faceDetail: 14, hairDetail: 18, clothingDetail: 18, accessoryDetail: 18, textureDensity: 18, decoration: 12, paletteDepth: 1,
+      },
+    },
   },
   {
     id: "gameboy",
@@ -212,7 +273,68 @@ export const STYLE_PRESETS = [
     colorMode: "grayscale",
     background: { density: 48, detail: 50, complex: 42 },
     object: { detail: 45, complexity: 44, outlineDelay: 1 },
-    character: { eyeStyle: "dot", lineWeight: 1, cheek: false },
+    character: {
+      eyeStyle: "dot", lineWeight: 1, cheek: false,
+      outline: "dark", shading: "dithered", face: "dot", gloss: 0.6, budget: 0.85,
+      deltas: { paletteDepth: -3, hueShift: -50, textureDensity: -20, clusterScale: 15 },
+    },
+  },
+  {
+    id: "modern-rpg",
+    name: "Modern RPG",
+    description: "Contemporary RPG sprites: selective outlines, clear materials and constructed outfits.",
+    paletteName: "Storybook",
+    harmony: "analogous",
+    constraints: { maxColors: 72, saturation: 1.02, contrast: 1.12, detail: 0.84 },
+    outline: "colored",
+    shading: "ramp",
+    detail: 0.84,
+    dither: 0.25,
+    background: { density: 66, detail: 78, complex: 74 },
+    object: { detail: 76, complexity: 74, outlineDelay: 1 },
+    character: {
+      eyeStyle: "rpg", lineWeight: 1, cheek: true,
+      outline: "selective", shading: "cel", face: "expressive", gloss: 1.15, budget: 1.08,
+      deltas: { silhouetteDetail: 8, clothingDetail: 12, accessoryDetail: 12, textureDensity: 8, hueShift: 8, ambientOcclusion: 10 },
+    },
+  },
+  {
+    id: "cute-chibi",
+    name: "Cute / chibi",
+    description: "Big calm colour shapes, luminous eyes and soft contrast. Pair it with chibi proportions.",
+    paletteName: "Storybook",
+    harmony: "analogous",
+    constraints: { maxColors: 48, saturation: 1.08, contrast: 0.98, detail: 0.6 },
+    outline: "colored",
+    shading: "ramp",
+    detail: 0.6,
+    dither: 0.2,
+    background: { density: 52, detail: 56, complex: 46 },
+    object: { detail: 54, complexity: 46, outlineDelay: 1 },
+    character: {
+      eyeStyle: "soft", lineWeight: 1, cheek: true,
+      outline: "colored", shading: "cel", face: "luminous", gloss: 0.8, budget: 1,
+      deltas: { clusterScale: 22, textureDensity: -25, faceDetail: 14, clothingDetail: -10, rampContrast: -10, silhouetteDetail: -15 },
+    },
+  },
+  {
+    id: "high-contrast-arcade",
+    name: "High-contrast arcade",
+    description: "Punchy value jumps, hard black contours and glossy highlights that read from a distance.",
+    paletteName: "Storybook",
+    harmony: "triadic",
+    constraints: { maxColors: 32, saturation: 1.24, contrast: 1.3, detail: 0.62 },
+    outline: "dark",
+    shading: "ramp",
+    detail: 0.62,
+    dither: 0.2,
+    background: { density: 58, detail: 60, complex: 58 },
+    object: { detail: 62, complexity: 60, outlineDelay: 1 },
+    character: {
+      eyeStyle: "sharp", lineWeight: 1, cheek: false,
+      outline: "dark", shading: "cel", face: "simple", gloss: 1.5, budget: 1,
+      deltas: { rampContrast: 38, paletteDepth: -1, hueShift: 18, clusterScale: 18, textureDensity: -20, ambientOcclusion: -10, silhouetteDetail: 10 },
+    },
   },
 ];
 

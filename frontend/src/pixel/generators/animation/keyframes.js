@@ -83,27 +83,26 @@ export function rasterizeRig(rig, pose, width, height, { pixelSnap = true } = {}
     const right = Math.min(width, Math.ceil(Math.max(...corners.map((corner) => corner[0]))));
     const top = Math.max(0, Math.floor(Math.min(...corners.map((corner) => corner[1]))));
     const bottom = Math.min(height, Math.ceil(Math.max(...corners.map((corner) => corner[1]))));
-    for (let y = top; y < bottom; y++)
+    // The rotation is linear, so each column and each row adds a fixed share.
+    const { width: partWidth, height: partHeight, pivotX, pivotY, pixels: source } = part;
+    const across = [];
+    const down = [];
+    for (let x = left; x < right; x++) {
+      across.push((x + 0.5 - transform.x) * cos);
+      down.push(-(x + 0.5 - transform.x) * sin);
+    }
+    for (let y = top; y < bottom; y++) {
+      const rowX = (y + 0.5 - transform.y) * sin;
+      const rowY = (y + 0.5 - transform.y) * cos;
       for (let x = left; x < right; x++) {
-        const px = Math.floor(
-          (x + 0.5 - transform.x) * cos +
-            (y + 0.5 - transform.y) * sin +
-            part.pivotX,
-        );
-        const py = Math.floor(
-          -(x + 0.5 - transform.x) * sin +
-            (y + 0.5 - transform.y) * cos +
-            part.pivotY,
-        );
-        if (
-          px >= 0 &&
-          py >= 0 &&
-          px < part.width &&
-          py < part.height &&
-          part.pixels[py * part.width + px] >= 0
-        )
-          pixels[y * width + x] = part.pixels[py * part.width + px];
+        const px = Math.floor(across[x - left] + rowX + pivotX);
+        if (px < 0 || px >= partWidth) continue;
+        const py = Math.floor(down[x - left] + rowY + pivotY);
+        if (py < 0 || py >= partHeight) continue;
+        const color = source[py * partWidth + px];
+        if (color >= 0) pixels[y * width + x] = color;
       }
+    }
   }
   return Array.from(pixels);
 }

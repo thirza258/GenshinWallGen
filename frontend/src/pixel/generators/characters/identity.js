@@ -4,6 +4,7 @@
 // professional design sections.
 import { HAIR_STYLE_ALIASES } from "./hair-aliases.js";
 import { ARCHETYPE_DEFAULTS, ARCHETYPE_IDS } from "../../character-engine/archetypes.js";
+import { DETAIL_PRESETS } from "../../character-engine/detail.js";
 import { PROPORTION_SCHEMA } from "./proportions.js";
 
 export { ARCHETYPE_DEFAULTS };
@@ -17,10 +18,10 @@ export const IDENTITY_SCHEMA = [
   { key: "skinTone", label: "Skin tone", type: "color", default: "#f0c9a5", group: "Identity", tier: "basic" },
   { key: "archetype", label: "Archetype", type: "select", options: ARCHETYPE_IDS, default: "adventurer", group: "Identity", tier: "basic" },
   { key: "artStyle", label: "Anime style", type: "select", options: ["chibi", "anime", "modern-anime", "classic-rpg", "retro", "fantasy", "soft-anime", "high-detail"], default: "anime", group: "Style", tier: "basic" },
-  { key: "outlineStyle", label: "Outline style", type: "select", options: ["none", "dark", "colored", "selective"], default: "colored", group: "Style", tier: "advanced" },
+  { key: "outlineStyle", label: "Outline style", type: "select", options: ["auto", "none", "dark", "colored", "selective"], default: "auto", group: "Style", tier: "basic" },
   { key: "outlineThickness", label: "Outline thickness", type: "range", min: 1, max: 2, step: 1, default: 1, group: "Style", tier: "expert" },
   { key: "detailLevel", label: "Pixel detail", type: "range", min: 0, max: 100, step: 1, default: 68, group: "Style", tier: "advanced" },
-  { key: "lightDirection", label: "Light direction", type: "select", options: ["top-left", "top-right", "front-left", "front-right", "top", "none"], default: "top-left", group: "Style", tier: "expert" },
+  { key: "lightDirection", label: "Light direction", type: "select", options: ["top-left", "top-right", "front-left", "front-right", "top", "none"], default: "top-left", group: "Style", tier: "basic" },
   { key: "view", label: "Preview view", type: "select", options: ["front", "side", "back"], default: "front", group: "Pose", tier: "basic" },
   { key: "facing", label: "Side facing", type: "select", options: ["left", "right"], default: "left", group: "Pose", tier: "advanced" },
   { key: "outline", label: "Enable pixel outline", type: "boolean", default: true, group: "Style", tier: "expert" },
@@ -103,7 +104,7 @@ export const CLOTHING_SCHEMA = [
   { key: "topColor", label: "Top color", type: "color", default: "#638fba", group: "Wardrobe", tier: "basic" },
   { key: "topPattern", label: "Top pattern", type: "select", options: ["none", "stripes", "plaid", "dots", "checks", "stars", "floral"], default: "none", group: "Wardrobe", tier: "advanced" },
   { key: "fit", label: "Clothing fit", type: "select", options: ["fitted", "regular", "loose", "oversized"], default: "regular", group: "Wardrobe", tier: "advanced" },
-  { key: "topMaterial", label: "Top material", type: "select", options: ["fabric", "leather", "metal", "silk", "iron", "gold", "ice", "knit"], default: "fabric", group: "Wardrobe", tier: "advanced" },
+  { key: "topMaterial", label: "Top material", type: "select", options: ["fabric", "leather", "metal", "silk", "iron", "gold", "ice", "knit", "wood", "stone", "glass"], default: "fabric", group: "Wardrobe", tier: "advanced" },
   { key: "collarStyle", label: "Collar", type: "select", options: ["auto", "crew", "v-neck", "lapel", "sailor", "high", "turtleneck", "open", "shirt", "none"], default: "auto", group: "Wardrobe", tier: "advanced" },
   { key: "sleeveStyle", label: "Sleeves", type: "select", options: ["auto", "short", "long", "puff", "bell", "sleeveless", "rolled"], default: "auto", group: "Wardrobe", tier: "advanced" },
   { key: "bottomStyle", label: "Bottoms", type: "select", options: ["pants", "skirt", "pleated-skirt", "layered-skirt", "shorts", "leggings", "harem-pants", "greaves", "none"], default: "pants", group: "Wardrobe", tier: "basic" },
@@ -131,6 +132,7 @@ export const CLOTHING_SCHEMA = [
   { key: "accessoryColor", label: "Accessory color", type: "color", default: "#d4a94f", group: "Accessories", tier: "advanced" },
   { key: "weapon", label: "Weapon", type: "select", options: ["none", "sword", "dagger", "staff", "wand", "bow", "shield", "spear", "axe", "tome", "orb"], default: "none", group: "Accessories", tier: "basic" },
   { key: "weaponColor", label: "Weapon metal", type: "color", default: "#c2c3c7", group: "Accessories", tier: "advanced" },
+  { key: "weaponMaterial", label: "Weapon material", type: "select", options: ["auto", "metal", "iron", "gold", "wood", "stone", "ice", "glass"], default: "auto", group: "Accessories", tier: "advanced" },
   { key: "wings", label: "Wings", type: "select", options: ["none", "feather", "dragon"], default: "none", group: "Accessories", tier: "advanced" },
   { key: "tail", label: "Tail", type: "select", options: ["none", "cat", "fox", "dragon"], default: "none", group: "Accessories", tier: "advanced" },
   { key: "tailColor", label: "Tail color", type: "color", default: "#6b4a37", group: "Accessories", tier: "advanced" },
@@ -139,6 +141,25 @@ export const CLOTHING_SCHEMA = [
   { key: "auraColor", label: "Aura color", type: "color", default: "#e1b568", group: "Accessories", tier: "advanced" },
   { key: "accentColor", label: "Accent / trim color", type: "color", default: "#d4a94f", group: "Wardrobe", tier: "advanced" },
   { key: "shadowDirection", label: "Light direction (legacy)", type: "range", min: 0, max: 360, step: 1, default: 315, group: "Style", tier: "expert" },
+];
+
+// How the character is rendered: a preset plus the sliders it works on. The
+// sliders ask for detail; the canvas size decides how much of it is drawn.
+export const DETAIL_SCHEMA = [
+  { key: "detailPreset", label: "Detail preset", type: "select", options: Object.keys(DETAIL_PRESETS), default: "refined", group: "Detail", tier: "basic" },
+  { key: "faceDetail", label: "Face detail", type: "range", min: 0, max: 100, step: 1, default: 50, group: "Detail", tier: "basic" },
+  { key: "hairDetail", label: "Hair detail", type: "range", min: 0, max: 100, step: 1, default: 50, group: "Detail", tier: "basic" },
+  { key: "clothingDetail", label: "Clothing detail", type: "range", min: 0, max: 100, step: 1, default: 50, group: "Detail", tier: "basic" },
+  { key: "accessoryDetail", label: "Accessory detail", type: "range", min: 0, max: 100, step: 1, default: 50, group: "Detail", tier: "advanced" },
+  { key: "decoration", label: "Decoration density", type: "range", min: 0, max: 100, step: 1, default: 40, group: "Detail", tier: "advanced" },
+  { key: "textureDensity", label: "Texture density", type: "range", min: 0, max: 100, step: 1, default: 50, group: "Detail", tier: "basic" },
+  { key: "silhouetteDetail", label: "Silhouette detail", type: "range", min: 0, max: 100, step: 1, default: 50, group: "Detail", tier: "advanced" },
+  { key: "shadingStyle", label: "Shading", type: "select", options: ["auto", "flat", "cel", "soft", "dithered"], default: "auto", group: "Rendering", tier: "basic" },
+  { key: "paletteDepth", label: "Colors per material", type: "range", min: 3, max: 7, step: 1, default: 6, group: "Rendering", tier: "basic" },
+  { key: "hueShift", label: "Shadow hue shift", type: "range", min: 0, max: 100, step: 1, default: 50, group: "Rendering", tier: "expert" },
+  { key: "rampContrast", label: "Value contrast", type: "range", min: 0, max: 100, step: 1, default: 50, group: "Rendering", tier: "advanced" },
+  { key: "ambientOcclusion", label: "Contact shadows", type: "range", min: 0, max: 100, step: 1, default: 55, group: "Rendering", tier: "advanced" },
+  { key: "clusterScale", label: "Cluster scale", type: "range", min: 0, max: 100, step: 1, default: 35, group: "Rendering", tier: "advanced" },
 ];
 
 export const ANIMATION_SCHEMA = [

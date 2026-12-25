@@ -202,6 +202,15 @@ export function defaultConfig(kind, template, options = {}) {
   });
 }
 
+// Settings from the preset store, a file, the library or the history, for the
+// studio of one kind. Older ones lack the controls added since. The generators
+// fill such gaps with defaults, so the interface has to show the same.
+export function completeConfig(raw, kind) {
+  const config = validateGeneratorConfig(raw);
+  if (config.kind !== kind) throw new Error(`These settings are for the ${config.kind} generator. Open them in its studio.`);
+  return { ...config, params: { ...defaultsFor(kind, config.template), ...config.params } };
+}
+
 export function generate(config, hooks = {}) {
   const kind = config.kind === "creature" ? "character" : config.kind;
   if (kind === "background") return generateBackground(config, hooks);

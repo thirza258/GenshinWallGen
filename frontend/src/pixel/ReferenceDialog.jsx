@@ -3,7 +3,7 @@ import { Modal } from "./Dialogs";
 import { pixelizeReference } from "./generators/reference.js";
 import { projectFromReference } from "./generators/apply.js";
 import { extractCharacterTraits } from "./character-engine/reference.js";
-import { HAIR_STYLE_DEFINITIONS } from "./generators/characters/hair.js";
+import { HAIR_STYLE_DEFINITIONS } from "./generators/characters/hair-shape.js";
 import { pixelCanvas } from "./render.js";
 import { download } from "./export.js";
 

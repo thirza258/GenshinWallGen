@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { defaultConfig, generate, randomizeConfig, randomizeParameter } from "../src/pixel/generators/index.js";
 import { characterSchemaFor } from "../src/pixel/generators/characters/index.js";
-import { HAIR_STYLE_DEFINITIONS } from "../src/pixel/generators/characters/hair.js";
+import { HAIR_STYLE_DEFINITIONS } from "../src/pixel/generators/characters/hair-shape.js";
 import { PROPORTION_PRESETS, proportionPresetValues } from "../src/pixel/generators/characters/proportions.js";
 import { PALETTE_NAMES } from "../src/pixel/generators/core/palettes.js";
 import { rasterizeRig } from "../src/pixel/generators/animation/keyframes.js";
@@ -64,7 +64,7 @@ test("the parameter contract describes every schema key exactly once", () => {
   assert.equal(contract.length, schema.length);
   assert.equal(new Set(contract.map((entry) => entry.key)).size, schema.length);
   const keys = new Set(schema.map((descriptor) => descriptor.key));
-  const ruleKeys = (rule) => (rule.any ? rule.any.flatMap(ruleKeys) : [rule.key]);
+  const ruleKeys = (rule) => (rule.any || rule.all || []).flatMap(ruleKeys).concat(rule.key || []);
   for (const entry of contract) {
     assert.ok(PARAMETER_CLASSES.includes(entry.class), entry.key);
     assert.ok(entry.description.length > 5, entry.key);
@@ -301,7 +301,7 @@ test("saved projects reopen with their own pixels and record the revision", () =
   const project = projectFromCharacter(result);
   const reopened = validateProject(JSON.parse(JSON.stringify(project)));
   assert.deepEqual(reopened.rig, project.rig);
-  assert.equal(reopened.generator.characterRevision, 3);
+  assert.equal(reopened.generator.characterRevision, 4);
   assert.deepEqual(reopened.generator.character.params, result.values);
 });
 
@@ -340,10 +340,10 @@ test("archetypes and paired design choices match their matrix fixtures", () => {
   const covered = new Set(cases.filter((entry) => entry.group === "archetypes").map((entry) => entry.name));
   for (const { id } of CHARACTER_ARCHETYPES) assert.ok(covered.has(id), `${id} has no fixture`);
   const changed = [];
-  for (const { name, template, size, params, hash } of cases) {
-    const result = generate(defaultConfig("character", template, { seed, width: size, height: size, palette: "Storybook", style: "16-bit-rpg", params }));
+  for (const { name, template, size, width = size, height = size, style = "16-bit-rpg", frame = 0, params, hash } of cases) {
+    const result = generate(defaultConfig("character", template, { seed, width, height, palette: "Storybook", style, params }));
     let value = 0x811c9dc5;
-    for (const pixel of rasterizeRig(result.rig, result.frames[0].pose, size, size, { pixelSnap: true }))
+    for (const pixel of rasterizeRig(result.rig, result.frames[frame].pose, width, height, { pixelSnap: true }))
       value = Math.imul(value ^ (pixel + 1), 0x01000193);
     if ((value >>> 0).toString(16).padStart(8, "0") !== hash) changed.push(name);
   }

@@ -56,7 +56,7 @@ const base = {
   tail: "none",
   aura: "none",
   lightDirection: "top-left",
-  outlineStyle: "colored",
+  outlineStyle: "auto",
   outlineThickness: 1,
   detailLevel: 68,
   pose: "standing",
@@ -246,7 +246,7 @@ export const CHARACTER_ARCHETYPES = [
   }),
   define("battle-mage", "Battle Mage", "feminine", "fantasy", ["magic", "combat"], "A tailored battle robe with armored accents and a floating tome.", {
     bodyFrame: "athletic", topStyle: "magical", topColor: "#5f4a82", bottomStyle: "layered-skirt",
-    bottomColor: "#31274a", footwear: "boots", outerwear: "mantle", outerColor: "#3d2f55", weapon: "tome",
+    bottomColor: "#31274a", footwear: "boots", outerwear: "mantle", outerColor: "#4a3f78", weapon: "tome",
     hairLength: 62, hairstyle: "long-wavy", hairColor: "#d8d2e4", hairHighlight: "#faf6ff",
     accessory: "necklace", irisColor: "#b381e6", aura: "sparkles", eyeStyle: "sharp",
   }),
@@ -257,7 +257,7 @@ export const CHARACTER_ARCHETYPES = [
   }),
   define("rogue", "Rogue", "masculine", "fantasy", ["stealth", "knife"], "A sharp-eyed duelist in a cropped leather coat.", {
     topStyle: "jacket", topColor: "#5b3a2e", topMaterial: "leather", bottomStyle: "pants", bottomColor: "#2f2724",
-    footwear: "boots", accessory: "belt", weapon: "dagger", hairstyle: "wolf-cut", hairColor: "#b77b4c",
+    footwear: "boots", accessory: "belt", weapon: "dagger", hairstyle: "wolf-cut", hairColor: "#7a4028",
     skinTone: "#b87f5c", eyeStyle: "hunter", expression: "confident",
   }),
   define("prince", "Prince", "masculine", "fantasy", ["royal", "elegant"], "A formal royal coat with crisp lines and a small circlet.", {

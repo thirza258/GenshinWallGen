@@ -2,8 +2,9 @@
 // stable group of parameters, and existing parameter locks are always honored.
 import { createRandom } from "../generators/core/seed.js";
 import { coerceValue } from "../generators/core/parameters.js";
-import { adjustHsl, mix } from "../generators/core/color.js";
+import { adjustHsl, colorDistance, mix } from "../generators/core/color.js";
 import { PROPORTION_PRESETS } from "../generators/characters/proportions.js";
+import { HAIR_SKIN_DISTANCE } from "./palette.js";
 
 export const CHARACTER_COMPONENT_GROUPS = {
   identity: ["genderPresentation", "presentationStrength", "bodyFrame", "ageCategory", "species", "skinTone"],
@@ -37,7 +38,7 @@ export const CHARACTER_COMPONENT_GROUPS = {
     "socks", "sockColor", "accentColor",
   ],
   accessories: [
-    "headwear", "headwearColor", "accessory", "accessory2", "accessoryColor", "weapon", "weaponColor",
+    "headwear", "headwearColor", "accessory", "accessory2", "accessoryColor", "weapon", "weaponColor", "weaponMaterial",
     "wings", "tail", "tailColor", "wingColor", "aura", "auraColor",
   ],
   colors: [
@@ -46,7 +47,11 @@ export const CHARACTER_COMPONENT_GROUPS = {
     "shoeColor", "gloveColor", "sockColor", "accessoryColor", "headwearColor", "weaponColor", "tailColor",
     "wingColor", "auraColor", "accentColor", "scarfColor", "hairAccessoryColor",
   ],
-  style: ["artStyle", "outlineStyle", "outlineThickness", "detailLevel", "lightDirection", "shadowDirection", "outline"],
+  style: [
+    "artStyle", "outlineStyle", "outlineThickness", "detailLevel", "lightDirection", "shadowDirection", "outline",
+    "detailPreset", "faceDetail", "hairDetail", "clothingDetail", "accessoryDetail", "decoration", "textureDensity",
+    "silhouetteDetail", "shadingStyle", "paletteDepth", "hueShift", "rampContrast", "ambientOcclusion", "clusterScale",
+  ],
   pose: ["view", "facing", "pose"],
   animation: ["animation", "emoteStyle", "fps", "loop", "interpolation", "frameCount", "secondaryMotion"],
 };
@@ -59,7 +64,7 @@ export const CHARACTER_DESIGN_SECTIONS = [
   { id: "clothing", label: "Clothing", icon: "◈", groups: ["Wardrobe"] },
   { id: "accessories", label: "Accessories", icon: "◇", groups: ["Accessories"] },
   { id: "colors", label: "Colors", icon: "◑", groups: [], onlyColors: true },
-  { id: "style", label: "Style", icon: "✧", groups: ["Style"] },
+  { id: "style", label: "Style & detail", icon: "✧", groups: ["Style", "Detail", "Rendering"] },
   { id: "pose", label: "Pose", icon: "◮", groups: ["Pose"], keys: ["view", "facing", "pose"] },
   { id: "animation", label: "Animation", icon: "▶", groups: ["Animation"] },
 ];
@@ -102,19 +107,28 @@ const NONE_SHARE = {
 const FAVOURED = {
   species: { human: 16 }, view: { front: 4 }, eyeHighlightPosition: { "top-left": 4 }, irisShape: { round: 7 },
   animalPupil: { round: 7 }, collarStyle: { auto: 6 }, beltStyle: { auto: 4 }, sleeveStyle: { auto: 6 },
-  bangs: { auto: 5 }, topMaterial: { fabric: 6 }, outlineStyle: { colored: 4, selective: 2 }, pose: { standing: 9, relaxed: 4, "hand-on-hip": 3, heroic: 2, sitting: 0.4, running: 0.3, jumping: 0.4, kneeling: 0.4, walking: 0.6, attacking: 0.6 },
+  bangs: { auto: 5 }, topMaterial: { fabric: 6, wood: 0.3, stone: 0.3, glass: 0.3 }, outlineStyle: { auto: 4, colored: 2, selective: 2 },
+  detailPreset: { refined: 4, "highly-detailed": 2, classic: 2 }, shadingStyle: { auto: 5, cel: 2 }, weaponMaterial: { auto: 8 },
+  pose: { standing: 9, relaxed: 4, "hand-on-hip": 3, heroic: 2, sitting: 0.4, running: 0.3, jumping: 0.4, kneeling: 0.4, walking: 0.6, attacking: 0.6 },
   earShape: { round: 7 },
   lightDirection: { "top-left": 4 }, ageCategory: { "young-adult": 5, teen: 2 }, expression: { neutral: 3, happy: 2 },
 };
 
 // Never the outcome of a roll: "custom" turns profiles off instead of picking one.
-const SKIPPED_OPTIONS = { bodyFrame: ["custom"], proportionPreset: ["custom"] };
+const SKIPPED_OPTIONS = { bodyFrame: ["custom"], proportionPreset: ["custom"], detailPreset: ["custom"] };
 const RARE_MARKS = { freckles: 0.24, moles: 0.2, scars: 0.14, makeup: 0.26, facialMarkings: 0.12 };
 const CENTRED = new Set([
   "leftArmLength", "rightArmLength", "leftArmThickness", "rightArmThickness", "leftLegLength",
   "rightLegLength", "leftLegThickness", "rightLegThickness", "limbProportion", "eyeSpacing", "mouthPosition",
   "eyebrowPosition", "earSize", "noseWidth", "noseLength",
 ]);
+
+// Rendering sliders roll around the value a style is balanced for. Far away
+// from it a sprite only looks broken, not different.
+const RENDER_CENTRES = {
+  detailLevel: 68, faceDetail: 50, hairDetail: 50, clothingDetail: 50, accessoryDetail: 50, decoration: 40,
+  textureDensity: 50, silhouetteDetail: 50, hueShift: 50, rampContrast: 50, ambientOcclusion: 55, clusterScale: 35,
+};
 
 const SKIN_TONES = [
   "#ffe3cf", "#f7d2b5", "#f0c9a5", "#e6b48c", "#dda47b", "#cc8f64", "#b97a50", "#a1643f", "#855032", "#6b3f2a", "#54301f",
@@ -203,6 +217,8 @@ function rollRange(descriptor, rng, range) {
   if (key in RARE_MARKS) return rng.chance(RARE_MARKS[key]) ? rng.float(25, 90) : 0;
   if (key === "asymmetry") return rng.float(0, 22);
   if (key === "outlineThickness") return rng.chance(0.85) ? low : high;
+  if (key === "paletteDepth") return rng.pick([4, 5, 6, 6, 7]);
+  if (key in RENDER_CENTRES) return RENDER_CENTRES[key] + (rng.float(-1, 1) + rng.float(-1, 1)) * 15;
   if (key === "presentationStrength") return rng.float(40, 100);
   if (CENTRED.has(key)) return 50 + (rng.float(-1, 1) + rng.float(-1, 1)) * 9;
   if (key === "eyeTilt") return (rng.float(-1, 1) + rng.float(-1, 1)) * 16;
@@ -245,12 +261,22 @@ function hslHex(h, s, l) {
   return `#${channel(0)}${channel(8)}${channel(4)}`;
 }
 
-function rolledColors(rng, species) {
-  const hair = rng.pick(HAIR_COLORS);
+// `now` is the present color, `keeps` tells whether it stays and `travels` where
+// a rolled one ends up, because a weak roll only moves part of the way. Hair is
+// chosen against the skin it will sit on; when only the skin is rolled, it is
+// the other way round. Every case uses up the same random numbers.
+function rolledColors(rng, species, { now, keeps, travels }) {
+  const apart = (options, key, other) => {
+    const clear = options.filter((color) => colorDistance(travels(key, color), other) >= HAIR_SKIN_DISTANCE);
+    return clear.length ? clear : options;
+  };
+  const besideHair = (options) => (keeps("hairColor") && !keeps("skinTone") ? apart(options, "skinTone", now("hairColor")) : options);
   const fantasy = FANTASY_SKIN[species];
+  const skinTone = rng.pick(besideHair(fantasy && rng.chance(0.7) ? fantasy : SKIN_TONES));
+  const hair = rng.pick(apart(HAIR_COLORS, "hairColor", keeps("skinTone") ? now("skinTone") : travels("skinTone", skinTone)));
   return {
     ...clothingScheme(rng),
-    skinTone: fantasy && rng.chance(0.7) ? rng.pick(fantasy) : rng.pick(SKIN_TONES),
+    skinTone,
     hairColor: hair,
     hairHighlight: adjustHsl(hair, { saturation: 1.05, lightness: 1.38 }),
     hairTipColor: rng.chance(0.5) ? rng.pick(HAIR_COLORS) : adjustHsl(hair, { saturation: 1.2, lightness: 1.55 }),
@@ -309,7 +335,12 @@ export function rollCharacterValues(schema, current, { keys = null, locked = [],
   const anatomy = rolledAnatomy(schema, rng.fork("anatomy"));
   const speciesDescriptor = schema.find((descriptor) => descriptor.key === "species");
   const species = speciesDescriptor && wants("species") ? pickWeighted(speciesDescriptor, rng.fork("value:species")) : current.species;
-  const colors = rolledColors(rng.fork("colors"), species);
+  const now = (key) => current[key] ?? schema.find((descriptor) => descriptor.key === key).default;
+  const colors = rolledColors(rng.fork("colors"), species, {
+    now,
+    keeps: (key) => !wants(key),
+    travels: (key, color) => mix(now(key), color, amount),
+  });
   const planned = { ...wardrobe, ...anatomy, species };
   for (const descriptor of schema) {
     const { key, type } = descriptor;

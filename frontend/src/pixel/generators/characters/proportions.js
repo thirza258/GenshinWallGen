@@ -148,13 +148,19 @@ export function bodyLayout(values, width, height, options = {}) {
   // Tall hats, buns and afros need room above the skull. The figure only gives
   // way when its height would push them off the canvas.
   const headroom = Math.max(0, Number(options.headroom) || 0);
+  // The smallest canvases cannot spare empty rows, so the figure fills them.
+  const small = clamp((32 - height) / 16, 0, 1);
+  const share = (0.76 + n("height") * 0.17) * (1 - small) + (0.88 + n("height") * 0.12) * small;
+  // Below this many rows a face has no room for hair, eyes and skin at once.
+  const headFloor = Math.max(3, Math.min(8, Math.round(height * 0.2 + 3)) - (bodyHeads > 6 ? 1 : 0));
   const targetH = clamp(
-    Math.min(available * (0.76 + n("height") * 0.17) * ageScale, available / (1 + headroom / bodyHeads)),
+    Math.min(available * share * ageScale, available / (1 + headroom / Math.min(bodyHeads, available / headFloor))),
     6,
     available,
   );
   // The part format stops at 256 px, which must also hold hats and tall hair.
-  const headH = Math.max(3, Math.round(Math.min(160, (targetH / bodyHeads) * (0.86 + n("headHeight", 52) * 0.27))));
+  const wantedHeadH = Math.round(Math.min(160, (targetH / bodyHeads) * (0.86 + n("headHeight", 52) * 0.27)));
+  const headH = Math.max(wantedHeadH, Math.min(headFloor, Math.round(targetH * 0.55)));
   const headW = even(clamp(headH * (0.74 + n("headWidth", 55) * 0.4), 4, Math.min(160, width * 0.8)));
   const headTop = Math.round(groundY - targetH);
   const chinY = headTop + headH;
@@ -221,14 +227,17 @@ export function bodyLayout(values, width, height, options = {}) {
     const legX = side
       ? centerX + (near ? facing : -facing) * Math.round(legThick * 0.12)
       : Math.round(centerX + sign * Math.max(legThick * 0.5, hipW * (0.17 + stance * 0.17)));
-    const legRoom = ankleY - hipY;
     // Unequal leg settings move the knee and shorten the free leg slightly, so
     // the character still stands on the ground line.
-    const kneeY = hipY + clamp(Math.round(legRoom * (upperShare - 0.01) * sideFactor(`${name}LegLength`)), 1, Math.max(1, legRoom - 1));
+    const ownLength = sideFactor(`${name}LegLength`);
+    const longest = Math.max(sideFactor("leftLegLength"), sideFactor("rightLegLength"));
+    const footY = ankleY - Math.round((ankleY - hipY) * (1 - ownLength / longest) * 0.6);
+    const legRoom = footY - hipY;
+    const kneeY = hipY + clamp(Math.round(legRoom * (upperShare - 0.01) * (1 + (ownLength - 1) * 0.5)), 1, Math.max(1, legRoom - 1));
     leg[name] = {
-      x: legX, hipY, kneeY, ankleY, thickness: legThick, near,
+      x: legX, hipY, kneeY, ankleY: footY, thickness: legThick, near,
       thighLen: Math.max(1, kneeY - hipY),
-      shinLen: Math.max(1, ankleY - kneeY),
+      shinLen: Math.max(1, footY - kneeY),
     };
   }
   return {
@@ -239,10 +248,15 @@ export function bodyLayout(values, width, height, options = {}) {
     view: values.view || "front",
     facing,
     groundY,
+    // Lowest row for hanging cloth, hair and tails. The planner raises it for
+    // poses that lower the figure.
+    floorY: groundY,
     targetH,
     bodyH,
     bodyHeads,
     headRatioActual: headH / Math.max(1, targetH),
+    // True when the head was enlarged to keep the face readable.
+    headEnlarged: headH > wantedHeadH,
     headTop,
     headH,
     headW,

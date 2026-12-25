@@ -36,6 +36,13 @@ export function luminance(hex) {
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 }
 
+// Straight distance in RGB, 0 to 441. Good enough to tell whether two flat
+// areas would read as one.
+export function colorDistance(a, b) {
+  const other = hexToRgb(b);
+  return Math.hypot(...hexToRgb(a).map((channel, index) => channel - other[index]));
+}
+
 export function rgbToHsl(rgb) {
   const [r, g, b] = rgb.map((channel) => channel / 255);
   const max = Math.max(r, g, b);

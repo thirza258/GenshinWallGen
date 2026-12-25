@@ -5,6 +5,7 @@ import {
   generateBatch,
   generatePack,
 } from "../generators/index.js";
+import { diagnoseCharacter } from "../character-engine/diagnostics.js";
 
 const cancelled = new Set();
 
@@ -29,6 +30,8 @@ async function runJob(id, job) {
         onProgress: (progress) => post({ id, type: "progress", ...progress }),
       });
       if (!cancelled.has(id)) post({ id, type: "result", result });
+    } else if (job.type === "diagnose") {
+      post({ id, type: "result", result: diagnoseCharacter(job.result) });
     } else {
       const result = await generateAsync(job.config, {
         isCancelled,

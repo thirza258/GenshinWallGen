@@ -3,13 +3,19 @@
 // artistic quality; structural errors are what make a result fail.
 import { luminance } from "../generators/core/color.js";
 import { rasterizeRig } from "../generators/animation/keyframes.js";
-import { faceMetrics } from "../generators/characters/face.js";
-import { resolvedHairStyle } from "../generators/characters/hair.js";
+import { faceMetrics } from "../generators/characters/head-geometry.js";
+import { resolvedHairStyle } from "../generators/characters/hair-shape.js";
 import { bodyLayout } from "../generators/characters/proportions.js";
 import { contractIssues, limitedParameters } from "./contract.js";
+import { detailResolution } from "./detail.js";
 import { AGE_PROFILES, resolveEffectiveConfig } from "./profiles.js";
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+// A remark about a sound character. The id tells the pixel diagnostics which
+// remarks they already measure themselves; `key` names the control that helps.
+const note = (id, area, title, detail, { level = "warning", key = null } = {}) => ({ id, area, title, detail, level, key });
+const noteText = ({ title, detail }) => [title, detail].filter(Boolean).map((text) => text.replace(/\.?$/, ".")).join(" ");
 
 const REQUIRED_PARTS = [
   "torso",
@@ -63,7 +69,7 @@ function occupiedFrame(result) {
     for (let x = 0; x < width; x++) {
       if (at(x, y) < 0) continue;
       count++;
-      const straight = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)].filter((value) => value >= 0).length;
+      const straight = (at(x - 1, y) >= 0) + (at(x + 1, y) >= 0) + (at(x, y - 1) >= 0) + (at(x, y + 1) >= 0);
       if (straight < 4) edges++;
       if (!straight && [at(x - 1, y - 1), at(x + 1, y - 1), at(x - 1, y + 1), at(x + 1, y + 1)].every((value) => value < 0)) strays++;
       if (x < minX) minX = x;
@@ -123,26 +129,35 @@ function presentationShift(result) {
 // Integrity checks are separate from the seven scores: they answer "does every
 // control do something here", not "does it look good".
 export function characterIntegrity(result) {
-  const warnings = [];
+  const notes = [];
   const schemaIssues = contractIssues(result.values || {});
-  if (schemaIssues.length) warnings.push(`Parameter contract is incomplete: ${schemaIssues.join(", ")}.`);
-  const limited = limitedParameters(result.values || {}, Math.min(result.width, result.height));
+  if (schemaIssues.length) notes.push(note("contract", "structure", "Parameter contract is incomplete", schemaIssues.join(", ")));
+  const limited = limitedParameters(result.values || {}, detailResolution(result.width, result.height));
   if (limited.length)
-    warnings.push(`${limited.length} active ${limited.length === 1 ? "detail is" : "details are"} too small to show at ${result.width}px: ${limited.slice(0, 5).map((entry) => entry.label).join(", ")}${limited.length > 5 ? "…" : ""}.`);
+    notes.push(note(
+      "limited", "resolution",
+      `${limited.length} active ${limited.length === 1 ? "detail is" : "details are"} too small to show at ${result.width}×${result.height}px`,
+      `${limited.slice(0, 5).map((entry) => entry.label).join(", ")}${limited.length > 5 ? "…" : ""}`,
+      { level: "info" },
+    ));
   const clipping = clippedPixels(result);
-  if (clipping.body > 0) warnings.push(`${clipping.body} body pixels fall outside the canvas in this pose.`);
-  if (clipping.gear > Math.max(6, result.width * 0.4)) warnings.push("Gear is cut off by the canvas edge. Shrink the figure with Height or use a larger canvas.");
+  if (clipping.body > 0) notes.push(note("clipped-body", "silhouette", `${clipping.body} body pixels fall outside the canvas in this pose`, "", { key: "height" }));
+  if (clipping.gear > Math.max(6, result.width * 0.4))
+    notes.push(note("clipped-gear", "silhouette", "Gear is cut off by the canvas edge", "Shrink the figure with Height or use a larger canvas.", { key: "height" }));
   const shift = presentationShift(result);
   const strength = Number(result.values?.presentationStrength ?? 0);
   if (shift !== null && result.values.genderPresentation !== "neutral" && strength > 0 && result.values.bodyFrame !== "custom" && shift < 1.5)
-    warnings.push("Presentation changes less than two pixels here. Raise its strength or use a larger canvas.");
+    notes.push(note(
+      "presentation", "silhouette", "Presentation changes less than two pixels here", "Raise its strength or use a larger canvas.",
+      { level: "info", key: "presentationStrength" },
+    ));
   return {
     schemaComplete: schemaIssues.length === 0,
     limitedParameters: limited.map((entry) => entry.key),
     clippedBodyPixels: clipping.body,
     clippedGearPixels: clipping.gear,
     presentationShift: shift === null ? null : Math.round(shift * 10) / 10,
-    warnings,
+    notes,
   };
 }
 
@@ -168,7 +183,7 @@ function connectedHoles(part) {
 
 export function validateCharacterStructure(result) {
   const errors = [];
-  const warnings = [];
+  const notes = [];
   if (!result?.rig?.length) errors.push("The character has no rig.");
   if (!result?.frames?.length) errors.push("The character has no animation frames.");
   const ids = new Set((result?.rig || []).map((part) => part.id));
@@ -193,17 +208,17 @@ export function validateCharacterStructure(result) {
       errors.push(`${part.name || part.id} contains an invalid palette index.`);
     const holes = connectedHoles(part);
     if (holes > Math.max(12, part.width * part.height * 0.18))
-      warnings.push(`${part.name || part.id} contains an unusually large transparent hole.`);
+      notes.push(note("hole", "silhouette", `${part.name || part.id} contains an unusually large transparent hole`, "Generate again, or choose another design for this part."));
   }
   const frameIds = new Set(result?.frames?.[0]?.pose ? Object.keys(result.frames[0].pose) : []);
   for (const id of frameIds)
     if (!ids.has(id)) errors.push(`An animation frame targets the missing part "${id}".`);
   for (const issue of result?.issues || [])
-    if (!errors.includes(issue)) warnings.push(issue);
+    if (!errors.includes(issue)) notes.push(note("issue", "structure", issue, ""));
   const hairStyle = resolvedHairStyle(result?.values || {});
   if (hairStyle.definition.none && result?.values?.facialHair === "none")
-    warnings.push("This character has no hair; add a hairstyle or facial hair for a finished look.");
-  return { errors, warnings };
+    notes.push(note("hairless", "hair", "This character has no hair", "Add a hairstyle or facial hair, unless it belongs to the design.", { level: "info", key: "hairstyle" }));
+  return { errors, notes };
 }
 
 export function scoreCharacter(result) {
@@ -221,7 +236,9 @@ export function scoreCharacter(result) {
   anatomy = (anatomy + scoreRange(armRatio, 0.28, 0.5, 320)) / 2;
   const legRatio = (layout.leg?.thighLen + layout.leg?.shinLen || 0) / Math.max(1, layout.targetH);
   anatomy = (anatomy + scoreRange(legRatio, 0.34, 0.58, 280)) / 2;
-  const feetOnGround = Math.abs((layout.leg?.left?.ankleY || 0) + (layout.leg?.footH || 0) - (layout.groundY || 0));
+  // Legs may differ in length, and the longer one carries the figure.
+  const ankle = Math.max(layout.leg?.left?.ankleY || 0, layout.leg?.right?.ankleY || 0);
+  const feetOnGround = Math.abs(ankle + (layout.leg?.footH || 0) - (layout.groundY || 0));
   anatomy = (anatomy + scoreRange(feetOnGround, 0, 2, 30)) / 2;
   push("anatomy", anatomy, `${headRatio.toFixed(1)} heads tall; arms ${Math.round(armRatio * 100)}% of height`);
 
@@ -309,16 +326,19 @@ export function scoreCharacter(result) {
 }
 
 export function evaluateCharacterQuality(result) {
-  const { errors, warnings } = validateCharacterStructure(result);
+  const structure = validateCharacterStructure(result);
+  const { errors } = structure;
   const report = scoreCharacter(result);
   // A broken rig cannot be posed, so the integrity pass only runs on a sound one.
-  const integrity = errors.length ? null : characterIntegrity(result);
+  const { notes: remarks = [], ...integrity } = errors.length ? {} : characterIntegrity(result);
+  const notes = [...structure.notes, ...remarks];
   return {
     ...report,
     passed: errors.length === 0,
     errors,
-    warnings: [...warnings, ...(integrity?.warnings || [])],
-    integrity,
+    warnings: notes.map(noteText),
+    notes,
+    integrity: errors.length ? null : integrity,
   };
 }
 

@@ -4,6 +4,7 @@ import {
   generateBatch,
   generatePack,
 } from "../generators/index.js";
+import { diagnoseCharacter } from "../character-engine/diagnostics.js";
 
 let counter = 0;
 
@@ -80,6 +81,7 @@ export class GenerationClient {
         });
       if (job.type === "pack")
         return await generatePack(job.config, { isCancelled, onProgress });
+      if (job.type === "diagnose") return diagnoseCharacter(job.result);
       return await generateAsync(job.config, { isCancelled, onProgress });
     } catch (error) {
       if (controller.cancelled || error.cancelled) {

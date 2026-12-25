@@ -1,15 +1,37 @@
 // Anime face construction. Eye size and openness come from the eye style, the
 // lid curve comes from the eye shape, and the expression only bends the result,
 // so each control keeps its own visible effect.
-import { Grid } from "../core/pixels.js";
-import { createRandom } from "../core/seed.js";
+//
+// The art style picks the grammar of the eye itself: solid marks, a flat white
+// and iris, the full anime eye, or a luminous one. Style, shape and expression
+// stay outside that choice, so they read the same way under every grammar.
 import { RAMP } from "../../character-engine/palette.js";
-import { characterRendering, finishOutline, tone } from "../../character-engine/shading.js";
-import { bump, clamp, ellipse, lerp, onto, polygon, smooth, trimPart } from "./draw.js";
-import { headProfile } from "./proportions.js";
+import {
+  accent,
+  finishOutline,
+  RENDER_VALUE_KEYS,
+  shift,
+  tone,
+} from "../../character-engine/shading.js";
+import { luminance } from "../core/color.js";
+import { Grid } from "../core/pixels.js";
+import { clamp, ellipse, lerp, onto, polygon, smooth, trimPart } from "./draw.js";
+import { evenOutline, fringeEdge, settle } from "./hair-shape.js";
+import {
+  browPixels,
+  earPolygon,
+  EYE_STYLES,
+  faceMetrics,
+  headWorld,
+  insideFace,
+  MARK_ROWS,
+  moodFor,
+} from "./head-geometry.js";
+import { drawMouth, faceDetails } from "./mouth.js";
 
 // Every value read while drawing a head. The rig memoises on this list, so a
-// key that is missing here would return stale artwork.
+// key that is missing here would return stale artwork. The hair keys are here
+// because the forehead lies in the shadow of the fringe.
 export const HEAD_VALUE_KEYS = [
   "faceShape", "jawWidth", "chinLength", "cheeks", "eyeStyle", "eyeShape", "eyeSize",
   "eyeSpacing", "eyeTilt", "irisSize", "irisColor", "irisShape", "pupilSize",
@@ -19,52 +41,21 @@ export const HEAD_VALUE_KEYS = [
   "noseWidth", "noseLength", "noseBridge", "mouthWidth", "mouthPosition", "lipStyle",
   "lipColor", "mouthStyle", "expression", "earSize", "earShape", "asymmetry", "freckles",
   "moles", "scars", "makeup", "eyeshadowColor", "blush", "facialMarkings", "markingColor",
-  "skinTone", "hairColor", "hairstyle", "bangs", "hairVolume", "species", "ageCategory",
-  "artStyle", "outline", "outlineStyle", "outlineThickness", "detailLevel",
-  "lightDirection", "shadowDirection", "view", "facing",
+  "skinTone", "hairColor", "hairstyle", "bangs", "hairVolume", "hairLength", "hairThickness",
+  "hairTexture", "bangsCoverEyes", "sideHair", "sideLockLength", "backHair", "headwear",
+  "species", "ageCategory", "view", "facing", ...RENDER_VALUE_KEYS,
 ];
 
-// The oversized drawing frame shared by the head, hair, headwear and glasses.
-// One set of coordinates keeps every layer registered; parts are trimmed later.
-export function headFrame(layout) {
-  const rows = Math.max(3, Math.round(layout.headH));
-  const cx = Math.ceil(layout.headW * 1.35) + 8;
-  const top = Math.ceil(rows * 1.1) + 8;
-  return {
-    width: cx * 2,
-    height: top + rows + Math.ceil(rows * 0.5) + 6,
-    cx,
-    top,
-    rows,
-    half: layout.headW / 2,
-    pivotX: cx,
-    pivotY: top + rows,
-  };
-}
-
-export const headWorld = (layout) => ({ x: layout.centerX, y: layout.chinY });
-
-// w, h: size. lash: lid weight. iris: iris size. lid: how far the lid hangs.
-const EYE_STYLES = {
-  anime: { w: 1, h: 1, lash: 1, iris: 1, lid: 0 },
-  large: { w: 1.18, h: 1.22, lash: 1.1, iris: 1.12, lid: 0 },
-  round: { w: 1.06, h: 1, lash: 0.8, iris: 0.8, lid: 0, whole: true },
-  narrow: { w: 1.16, h: 0.62, lash: 1, iris: 0.86, lid: 0 },
-  sharp: { w: 1.14, h: 0.8, lash: 1.5, iris: 0.88, lid: 0.04, wing: 1 },
-  droopy: { w: 1.08, h: 0.9, lash: 1, iris: 1, lid: 0.08, sag: 0.24 },
-  happy: { w: 1.12, h: 0.7, lash: 1.1, iris: 1, lid: 0, closed: true },
-  sleepy: { w: 1.08, h: 0.94, lash: 1.1, iris: 1, lid: 0.36 },
-  hunter: { w: 1.16, h: 0.68, lash: 1.7, iris: 0.66, lid: 0.06, wing: 1, whole: true },
-  soft: { w: 1.02, h: 0.96, lash: 0.7, iris: 1.04, lid: 0, pale: true },
-};
-
 // Fractions of the eye height removed from the top and bottom edge. `u` runs
-// from the inner corner (-1) to the outer corner (1).
+// from the inner corner (-1) to the outer corner (1). `calm` gives the eye
+// height at which the lid starts to curve and the one at which it reaches its
+// full shape: on a small eye a low inner corner would look like a frown.
 const EYE_SHAPES = {
-  round: { top: (u) => 0.26 * u ** 4, bottom: (u) => 0.3 * u ** 4 },
+  round: { top: (u) => 0.26 * u ** 4, bottom: (u) => 0.3 * u ** 4, calm: [5, 5] },
   almond: {
     top: (u) => 0.34 * Math.max(0, -u) ** 1.6 + 0.1 * Math.max(0, u) ** 2,
     bottom: (u) => 0.24 * Math.max(0, -u) ** 2 + 0.2 * Math.max(0, u) ** 2,
+    calm: [5, 12],
   },
   sharp: { top: (u) => 0.38 * ((1 - u) / 2), bottom: (u) => 0.12 + 0.3 * Math.abs(u) ** 1.5, flick: 1 },
   sleepy: { top: (u) => 0.3 + 0.06 * u * u, bottom: (u) => 0.12 * u * u },
@@ -73,174 +64,40 @@ const EYE_SHAPES = {
   downturned: { top: (u) => 0.44 * ((1 + u) / 2) ** 1.2, bottom: (u) => 0.32 * ((1 - u) / 2), flick: -1 },
 };
 
-// Brow offsets are [inner, outer], positive downward, in face units.
-const MOODS = {
-  neutral: { brow: [0, 0], mouth: "neutral" },
-  happy: { brow: [-0.5, -0.3], mouth: "open-smile", lower: 0.16, blush: 16 },
-  sad: { brow: [-1.5, 1], mouth: "frown", lidOuter: 0.3 },
-  angry: { brow: [1.8, -1.1], mouth: "grit", lidInner: 0.36 },
-  surprised: { brow: [-1.8, -1.8], mouth: "round", iris: 0.72, tall: 1.12 },
-  embarrassed: { brow: [-1.2, 0.6], mouth: "wavy", lower: 0.08, blush: 62, sweat: true },
-  confident: { brow: [0.5, -0.5], mouth: "smirk", lid: 0.08, raise: 1.3 },
-  sleepy: { brow: [0.2, 0.7], mouth: "small", lid: 0.4 },
-  tired: { brow: [-0.3, 0.9], mouth: "flat", lid: 0.26, bags: true },
-  determined: { brow: [1.3, -0.7], mouth: "flat", lidInner: 0.18 },
-  crying: { brow: [-1.6, 1.1], mouth: "wail", lower: 0.14, tears: true, blush: 24 },
-  smug: { brow: [0.2, -0.6], mouth: "cat", lid: 0.26, raise: 1.4 },
-};
-
-export const moodFor = (values) => MOODS[values.expression] || MOODS.neutral;
-
-// Side view: distance of the face edge and the skull edge from the centre, in
-// half head widths. The jaw settings still shape the lower face.
-function sideSpans(frame, values) {
-  const { rows, half } = frame;
-  const jaw = (Number(values.jawWidth ?? 50) - 50) / 50;
-  const chin = (Number(values.chinLength ?? 50) - 50) / 50;
-  const nose = values.noseStyle === "none" ? 0.02 : 0.07 + (Number(values.noseLength ?? 42) / 100) * 0.12;
-  const end = 1 - Math.max(0, -chin) * 0.07;
-  return Array.from({ length: rows }, (_, row) => {
-    const t = (row + 0.5) / rows;
-    if (t > end) return [0, 0];
-    const dome = t < 0.42 ? Math.sqrt(Math.max(0, 1 - ((0.42 - t) / 0.42) ** 2)) ** 0.86 : 1;
-    const brow = 0.92 * dome;
-    const front =
-      t < 0.42
-        ? brow
-        : 0.9 - bump(t, 0.56, 0.08) * 0.05 + bump(t, 0.7, 0.055) * nose -
-          smooth((t - 0.72) / 0.2) * 0.1 + smooth((t - 0.84) / 0.12) * (0.03 + chin * 0.07) -
-          smooth((t - 0.95) / 0.05) * 0.16;
-    const back = t < 0.56 ? dome : lerp(1, -0.12 + jaw * 0.12, smooth((t - 0.56) / (0.4 + jaw * 0.05)));
-    return [front * half, back * half];
-  });
-}
-
-export function faceMetrics(layout, values = {}) {
-  const frame = headFrame(layout);
-  const { cx, top, rows, half } = frame;
-  const side = values.view === "side";
-  const facingSign = values.facing === "right" ? 1 : -1;
-  // Fill out the jaw and round the last rows, so the chin never ends in a slab.
-  const profile = headProfile(layout, values).map((value, row) => {
-    const t = (row + 0.5) / rows;
-    if (value <= 0 || t < 0.62) return value;
-    const full = half * Math.min(1.1, value / half) ** 0.9;
-    const end = clamp((t - 0.88) / 0.12, 0, 1);
-    return full * Math.sqrt(Math.max(0.16, 1 - end * end * 0.72));
-  });
-  const spans = side
-    ? sideSpans(frame, values).map(([front, back]) => {
-        const f = Math.round(front);
-        const b = Math.round(back);
-        return facingSign > 0 ? [cx - b, cx + f] : [cx - f, cx + b];
-      })
-    : profile.map((value) => {
-        const h = value > 0 ? Math.max(1, Math.round(value)) : 0;
-        return [cx - h, cx + h];
-      });
-  const eyeStyle = EYE_STYLES[values.eyeStyle] ? values.eyeStyle : "anime";
-  const look = EYE_STYLES[eyeStyle];
+// A single dark mark for the smallest heads. It takes the darkest iris shade
+// that still stands out; on very dark skin a light upper pixel does the work.
+function drawMark(grid, metrics, values, palette, skin, box, details) {
+  const { eyeTop, eyeH, eyeY, half } = metrics;
   const mood = moodFor(values);
-  const size = clamp(Number(values.eyeSize ?? 60), 0, 100) / 100;
-  let eyeW = Math.max(1, Math.round(layout.headW * (0.15 + size * 0.15) * look.w));
-  const eyeH = Math.max(1, Math.round(rows * (0.15 + size * 0.24) * look.h * (mood.tall || 1)));
-  const eyeY = clamp(top + Math.round(rows * 0.6), top + 1, top + rows - 2);
-  // Both eyes and the bridge must fit inside the face at the eye row.
-  const room = Math.max(2, Math.floor(profile[clamp(eyeY - top, 0, rows - 1)] || half) - (rows > 14 ? 1 : 0));
-  const inner = Math.max(1, Math.round(layout.headW * (0.045 + (Number(values.eyeSpacing ?? 50) / 100) * 0.12)));
-  if (eyeW + 1 > room) eyeW = Math.max(1, room - 1);
-  const gap = clamp(inner, 1, Math.max(1, room - eyeW));
-  if (side) eyeW = Math.max(1, Math.round(eyeW * 0.76));
-  const sideX = cx + facingSign * Math.round(half * 0.48) - (facingSign > 0 ? Math.floor(eyeW / 2) : Math.ceil(eyeW / 2));
-  const eyeBoxes = side
-    ? [{ x: sideX, w: eyeW, outer: -facingSign, index: facingSign > 0 ? 1 : 0 }]
-    : [
-        { x: cx - gap - eyeW, w: eyeW, outer: -1, index: 0 },
-        { x: cx + gap, w: eyeW, outer: 1, index: 1 },
-      ];
-  const eyeTop = eyeY - Math.floor(eyeH / 2);
-  const px = rows * 0.045;
-  const browLift = (Number(values.eyebrowPosition ?? 50) - 50) / 50;
-  const mouthY = clamp(
-    top + Math.round(rows * (0.855 + ((Number(values.mouthPosition ?? 50) - 50) / 50) * 0.05)),
-    Math.min(top + rows - 2, eyeTop + eyeH + 1),
-    top + rows - 2,
-  );
-  return {
-    rendering: characterRendering(values, layout),
-    frame,
-    width: frame.width,
-    height: frame.height,
-    cx,
-    top,
-    rows,
-    half,
-    profile,
-    spans,
-    side,
-    eyeStyle,
-    eyeY,
-    eyeTop,
-    eyeW,
-    eyeH,
-    eyeBoxes,
-    eyeSpacingInner: gap,
-    eyeXs: [cx - gap - Math.ceil(eyeW / 2), cx + gap + Math.floor(eyeW / 2)],
-    browY: Math.round(eyeTop - Math.max(1.6, rows * 0.115) - browLift * rows * 0.075),
-    unitY: px,
-    mouthY,
-    // Always leave bare skin between the nose and the mouth.
-    noseY: Math.min(Math.round(lerp(eyeTop + eyeH, mouthY, 0.42)), mouthY - Math.max(2, Math.round(rows * 0.11))),
-    facingSign,
-  };
-}
-
-const insideFace = (metrics, x, y) => {
-  const span = metrics.spans[y - metrics.top];
-  return !!span && x >= span[0] && x < span[1];
-};
-
-// Brow pixels are exposed so the fringe can let the brows show through, the
-// usual anime shorthand that keeps an expression readable under heavy bangs.
-export function browPixels(metrics, values, rng = null) {
-  const pixels = [];
-  if (values.view === "back" || metrics.rows < 9) return pixels;
-  const mood = moodFor(values);
-  const shape = values.eyebrowShape || "soft";
-  const thick = Number(values.eyebrowThickness ?? 42) / 100;
-  let weight = metrics.rows * (0.018 + thick * 0.062);
-  if (shape === "thick") weight = weight * 1.35 + 0.5;
-  if (shape === "thin") weight *= 0.55;
-  const rowsHigh = clamp(Math.round(weight), 1, Math.max(1, Math.round(metrics.rows * 0.11)));
-  const strength = weight < 0.72 ? 0 : weight > 1.15 ? 2 : 1;
-  const uneven = Number(values.asymmetry || 0) > 30 ? (rng?.chance(0.5) ? 0 : 1) : -1;
-  for (const box of metrics.eyeBoxes) {
-    const length = Math.max(2, Math.round(box.w * (shape === "thin" ? 1 : 1.12)));
-    for (let k = 0; k < length; k++) {
-      const u = length > 1 ? k / (length - 1) : 0;
-      const curve = {
-        soft: -0.55 * Math.sin(u * Math.PI),
-        straight: 0,
-        arched: -1.5 * bump(u, 0.66, 0.3),
-        angled: 0.7 - u * 1.7,
-        thick: -0.3 * Math.sin(u * Math.PI),
-        thin: -0.8 * Math.sin(u * Math.PI * 0.9),
-      }[shape] ?? 0;
-      const raised = mood.raise && box.index === 1 ? -mood.raise : 0;
-      const shift = (curve + lerp(mood.brow[0], mood.brow[1], u) + raised) * metrics.unitY;
-      const y = Math.round(metrics.browY + shift) - (uneven === box.index ? 1 : 0);
-      const x = box.outer > 0 ? box.x + k : box.x + box.w - 1 - k;
-      // The outer third tapers.
-      const height = u > 0.7 ? Math.max(1, rowsHigh - 1) : rowsHigh;
-      for (let i = 0; i < height; i++) pixels.push([x, y + i, strength]);
-    }
+  const ramp = palette.tones(values.heterochromia && box.index === 1 ? values.heterochromiaColor : values.irisColor);
+  const light = (index) => luminance(palette.hexes[index]) + 0.05;
+  const contrast = (index) => light(skin[RAMP.base]) / light(index);
+  const dark = contrast(ramp[RAMP.deep]) > 3 ? ramp[RAMP.deep] : ramp[RAMP.outline];
+  const color = values.glowingEyes ? ramp[RAMP.base] : dark;
+  const inner = box.outer > 0 ? box.x : box.x + box.w - 1;
+  if (EYE_STYLES[metrics.eyeStyle].closed) {
+    // A smile: one short dash, as wide as the face can spare.
+    for (let i = 0; i < (half >= 4 ? 2 : 1); i++) grid.set(inner + box.outer * i, eyeY, skin[RAMP.outline]);
+    return;
   }
-  return pixels;
+  // Heavy lids, the smallest eye size and a drooping eye leave the lower half.
+  const height = Math.min(3, eyeH);
+  const heavy = (mood.lid || 0) >= 0.25 || Number(values.eyeSize ?? 60) < 20 || details.droop === box.index;
+  const from = heavy && height > 1 ? 1 : 0;
+  for (let i = from; i < height; i++) grid.set(inner, eyeTop + i, color);
+  // On pale skin a glow would fade away, so it sits under a dark lid. On dark
+  // skin a dark mark gets a light one above it instead.
+  if (values.glowingEyes) {
+    if (height > 1 && contrast(color) > 0.62) grid.set(inner, eyeTop, dark);
+  } else if (height - from > 1 && contrast(dark) < 1.9) grid.set(inner, eyeTop, palette.nearest(values.scleraTint || "#fffaf0"));
+  if (mood.tears) grid.set(inner, eyeTop + height, palette.fixed("tear"));
 }
 
-function drawIris(grid, metrics, values, palette, box, column, rowsOpen, look, mood) {
-  const { eyeTop, eyeH } = metrics;
+function drawIris(grid, metrics, values, palette, box, column, look, mood) {
+  const { eyeTop, eyeH, rendering, side } = metrics;
   const { w } = box;
+  const grammar = rendering.face;
+  const solid = grammar === "dot";
   const hetero = values.heterochromia && box.index === 1;
   const ramp = palette.tones(hetero ? values.heterochromiaColor : values.irisColor);
   const ink = palette.fixed("ink");
@@ -250,34 +107,55 @@ function drawIris(grid, metrics, values, palette, box, column, rowsOpen, look, m
   let irisW = clamp(Math.round(w * (0.42 + size * 0.5) * look.iris * (mood.iris || 1)), 1, w);
   if (shape === "vertical") irisW = Math.max(1, Math.round(irisW * 0.66));
   if (w >= 4 && irisW >= w) irisW = w - 1;
-  const start = Math.floor((w - irisW) / 2);
+  // In profile the iris sits at the front of the eye and the white behind it.
+  const start = side ? 0 : Math.floor((w - irisW) / 2);
   const whole = look.whole || mood.iris;
   const irisH = whole ? Math.max(1, Math.round(eyeH * (0.5 + size * 0.36) * (mood.iris || 1))) : eyeH;
   const iy0 = whole ? Math.round(eyeTop + (eyeH - irisH) * 0.55) : eyeTop;
   const iy1 = iy0 + irisH - 1;
-  const midY = lerp(iy0, iy1, whole ? 0.5 : 0.52);
+  // The tones share the rows that the lids leave open, so a heavy lid shades
+  // the iris below it instead of cutting its dark upper half away.
+  const cells = Array.from({ length: irisW }, (_, k) => column(start + k));
+  const lowest = Math.max(...cells.map((cell) => cell.to));
+  const first = Math.max(Math.min(iy0, lowest), Math.min(...cells.map((cell) => cell.from)));
+  const last = Math.max(first, whole ? Math.min(iy1, lowest) : lowest);
+  const span = last - first + 1;
+  const midY = lerp(first, last, whole || span > 8 ? 0.5 : 0.53);
   const glow = !!values.glowingEyes;
-  for (let k = 0; k < irisW; k++) {
-    const { x, from, to } = column(start + k);
-    const across = irisW > 1 ? Math.abs((k + 0.5) / irisW * 2 - 1) : 0;
-    for (let y = Math.max(from, iy0); y <= Math.min(to, iy1); y++) {
-      const v = irisH > 1 ? (y - iy0) / (irisH - 1) : 0.5;
-      // Round the lower corners once there are enough pixels to do so.
-      if (irisW >= 5 && across > 0.72 && (v > 0.86 || (whole && v < 0.14))) continue;
-      let slot;
-      if (glow) slot = v < 0.3 ? RAMP.light : v < 0.7 ? RAMP.highlight : RAMP.specular;
-      else if (rowsOpen <= 1) slot = RAMP.shadow;
-      else if (eyeH <= 4) slot = v < 0.4 ? RAMP.shadow : v < 0.75 ? RAMP.base : RAMP.light;
-      else slot = v < 0.3 ? RAMP.deep : v < 0.5 ? RAMP.shadow : v < 0.72 ? RAMP.base : v < 0.92 ? RAMP.light : RAMP.highlight;
-      if (!glow && irisW >= 5 && across > 0.7) slot = Math.max(RAMP.outline, slot - 2);
+  const pupil = Number(values.pupilSize ?? 48) / 100;
+  const gradient = solid || grammar === "simple" ? 0 : rendering.level("eyeGradient");
+  const depth = grammar === "simple" || solid ? 0 : rendering.level("eyeDepth");
+  // Without a pupil of its own, the dark upper half stands for it.
+  const split = clamp((solid ? 0.42 : 0.22) + pupil * 0.44, 0.24, 0.86);
+  const slotAt = (f) => {
+    if (glow) return f < 0.3 ? RAMP.base : RAMP.light;
+    if (span < 3) return solid ? RAMP.deep : RAMP.shadow;
+    if (!gradient) return f < split ? RAMP.deep : RAMP.base;
+    // Three bands. The dark one stands for the pupil and grows with it.
+    if (gradient === 1) return f < 0.18 + pupil * 0.34 ? RAMP.deep : f < 0.76 ? RAMP.base : RAMP.light;
+    // A step between dark and base needs two rows of its own. In a smaller eye
+    // the pupil would leave only single pixels of it on either side.
+    const between = span > 10;
+    if (grammar === "luminous") return f < (between ? 0.26 : 0.34) ? RAMP.deep : f < 0.42 && between ? RAMP.shadow : f < 0.62 ? RAMP.base : f < 0.82 ? RAMP.light : RAMP.highlight;
+    return f < (between ? 0.3 : 0.38) ? RAMP.deep : f < 0.45 && between ? RAMP.shadow : f < 0.8 ? RAMP.base : RAMP.light;
+  };
+  cells.forEach(({ x, from, to }, k) => {
+    const across = irisW > 1 ? Math.abs(((k + 0.5) / irisW) * 2 - 1) : 0;
+    for (let y = Math.max(from, first); y <= Math.min(to, last); y++) {
+      const f = (y - first + 0.5) / span;
+      // Round the lower corners once there are enough pixels to do so, unless
+      // the lids have already cut the corner.
+      if (irisW >= 4 && span >= 5 && across > 0.72 && to >= last && (y === last || (whole && y === first) || (irisW >= 7 && y === last - 1 && across > 0.8))) continue;
+      let slot = slotAt(f);
+      // A darker rim keeps a bright iris apart from the white.
+      if (!glow && depth && irisW >= 8 && across > 1 - 1.9 / irisW) slot = f < 0.6 ? RAMP.deep : RAMP.shadow;
       if (shape === "ring" && irisW >= 3) {
-        const ring = Math.hypot(across, ((y - midY) / Math.max(1, irisH / 2)));
+        const ring = Math.hypot(across, (y - midY) / Math.max(1, span / 2));
         slot = ring > 0.62 ? RAMP.deep : ring > 0.3 ? RAMP.highlight : RAMP.shadow;
       }
       grid.set(x, y, ramp[slot]);
     }
-  }
-  const pupil = Number(values.pupilSize ?? 48) / 100;
+  });
   const paintPupil = (k, y, color) => {
     if (k < 0 || k >= irisW) return;
     const { x, from, to } = column(start + k);
@@ -293,12 +171,18 @@ function drawIris(grid, metrics, values, palette, box, column, rowsOpen, look, m
     }
   } else if (values.animalPupil === "slit") {
     const width = Math.max(1, Math.round(irisW * (0.12 + pupil * 0.16)));
-    for (let y = Math.round(midY - irisH * 0.4); y <= Math.round(midY + irisH * 0.4); y++)
-      for (let i = 0; i < width; i++) paintPupil(Math.round(middle - (width - 1) / 2) + i, y, ink);
-  } else if (values.animalPupil !== "none" && !glow && irisW >= 2 && eyeH >= 3) {
+    const from = Math.round(lerp(first, last, 0.08));
+    const to = Math.round(lerp(first, last, 0.88));
+    for (let y = from; y <= to; y++) for (let i = 0; i < width; i++) paintPupil(Math.round(middle - (width - 1) / 2) + i, y, solid || !gradient ? (y - first + 0.5) / span < split ? ramp[RAMP.specular] : ink : ink);
+  } else if (glow && irisW >= 3 && span >= 3) {
+    // A glowing eye has a bright core where others have a pupil.
+    const inset = Math.max(1, Math.round(irisW * 0.28));
+    for (let k = inset; k < irisW - inset; k++)
+      for (let y = Math.round(lerp(first, last, 0.3)); y <= Math.round(lerp(first, last, 0.72)); y++) paintPupil(k, y, ramp[RAMP.specular]);
+  } else if (values.animalPupil !== "none" && !glow && gradient > 1 && irisW >= 2 && span >= 3) {
     let width = Math.max(1, Math.round(irisW * (0.18 + pupil * 0.44)));
     if (width % 2 !== irisW % 2 && width + 1 < irisW) width += 1;
-    const height = Math.max(1, Math.round(irisH * (0.14 + pupil * 0.42)));
+    const height = Math.max(Math.min(2, span), Math.round(irisH * (0.14 + pupil * 0.42)));
     const y0 = Math.round(midY - height / 2);
     for (let i = 0; i < width; i++)
       for (let j = 0; j < height; j++) {
@@ -306,44 +190,98 @@ function drawIris(grid, metrics, values, palette, box, column, rowsOpen, look, m
         paintPupil(Math.round(middle - (width - 1) / 2) + i, y0 + j, irisW === 2 ? ramp[RAMP.outline] : ink);
       }
   }
+  // Light that passes through the iris collects at its lower edge.
+  if (!glow && irisW >= 4 && span >= 5 && (depth || (grammar === "luminous" && gradient > 1))) {
+    const high = span >= 11 ? 2 : 1;
+    for (let i = 0; i < high; i++) {
+      const inset = irisW >= 7 ? 2 + i : 1;
+      for (let k = inset; k < irisW - inset; k++) {
+        const y = Math.min(last - (span >= 8 ? 1 : 0), column(start + k).to) - (high - 1 - i);
+        paintPupil(k, y, ramp[grammar === "luminous" ? RAMP.specular : RAMP.highlight]);
+      }
+    }
+  }
   // With one or two iris pixels, a highlight would erase the eye colour.
-  if (glow || rowsOpen * irisW < 3) return;
+  const level = rendering.level("eyeHighlights");
+  if (glow || !level || span * irisW < 6 || (irisW < 3 && (solid || w > 4))) return;
   // Highlights stay on the same screen side in both eyes, as one light would.
-  const count = clamp(Math.round(values.eyeHighlightCount || 2), 1, 4);
-  const lights = [column(start).x, column(start + irisW - 1).x];
+  const single = level === 1 || solid || grammar === "simple";
+  const count = single ? 1 : clamp(Math.round(values.eyeHighlightCount || 2), 1, 4);
+  const lights = [cells[0].x, cells[irisW - 1].x];
   const left = Math.min(...lights);
   const right = Math.max(...lights);
-  const big = w >= 13 ? 4 : w >= 9 ? 3 : w >= 5 ? 2 : 1;
-  const inset = irisW >= 6 ? 1 : 0;
+  const more = grammar === "luminous" && irisW >= 4 ? 1 : 0;
+  const bigW = Math.min(irisW - 1, (irisW >= 9 ? 3 : irisW >= 4 ? 2 : 1) + (irisW >= 6 ? more : 0));
+  const bigH = Math.max(1, Math.min(span >> 1, (span >= 14 ? 4 : span >= 9 ? 3 : span >= 4 ? 2 : 1) + more));
+  // The light stays inside the iris. Touching the white, it would bite a notch
+  // out of the eye and make it look sideways.
+  const inset = irisW >= 4 ? 1 : 0;
   const position = values.eyeHighlightPosition || "top-left";
-  const hx = position === "top-right" ? right - big + 1 - inset : position === "center" ? Math.round((left + right + 1 - big) / 2) : left + inset;
-  const opening = column(Math.floor(w / 2));
-  const hy = Math.max(opening.from + (rowsOpen > 5 ? 1 : 0), iy0);
-  const dot = (x, y, width, height) => {
+  const hx = position === "top-right" ? right - bigW + 1 - (irisW >= 5 ? 1 : 0) : position === "center" ? Math.floor((left + right + 1 - bigW) / 2) : left + inset;
+  const hy = first + (span > 6 && !more ? 1 : 0) + (position === "center" ? Math.max(1, Math.round(span * 0.16)) : 0);
+  const dot = (x, y, width, height, color = shine, rounded = false) => {
     for (let py = y; py < y + height; py++)
       for (let qx = x; qx < x + width; qx++) {
+        if (rounded && (qx === x || qx === x + width - 1) && (py === y || py === y + height - 1)) continue;
         const k = box.outer > 0 ? qx - box.x : box.x + w - 1 - qx;
         if (k < 0 || k >= w) continue;
         const cell = column(k);
-        if (py >= cell.from && py <= cell.to) grid.set(qx, py, shine);
+        if (py >= cell.from && py <= cell.to) grid.set(qx, py, color);
       }
   };
-  dot(hx, hy, big, Math.max(1, rowsOpen > 5 ? big : 1));
-  const farX = hx <= (left + right) / 2 ? right - inset : left + inset;
-  const small = big >= 3 ? 2 : 1;
-  if (count > 1 && rowsOpen > 3) dot(farX - (farX === right - inset ? small - 1 : 0), Math.min(opening.to - small, iy1 - small), small, small);
-  if (count > 2 && rowsOpen > 4) dot(farX, hy + 1, 1, 1);
-  if (count > 3 && rowsOpen > 5) dot(hx + (big > 1 ? 1 : 0), opening.to - 1, 1, 1);
+  dot(hx, hy, bigW, bigH, shine, bigW >= 4 && bigH >= 4);
+  const fromLeft = hx <= (left + right) / 2;
+  const wide = irisW >= 7 ? 2 : 1;
+  const rim = irisW >= 6 ? 1 : 0;
+  const farLeft = fromLeft ? right - rim - wide + 1 : left + rim;
+  // A small iris has no room to keep the other lights off its edge, so they
+  // take its brightest own tone and do not melt into the white.
+  const small = irisW < 6 ? ramp[RAMP.specular] : shine;
+  if (count > 1 && span > 4) dot(farLeft, last - 1 - Math.round(span * 0.16), wide, 2, small);
+  if (count > 2 && span > 4) dot(farLeft, hy, wide, 2, small);
+  if (count > 3 && span > 4) dot(hx, last - 1, wide, 2, small);
+}
+
+// Inside the head with a neighbour on every side, so never on the contour.
+const inner = (grid, x, y) => grid.get(x, y) >= 0 && grid.get(x - 1, y) >= 0 && grid.get(x + 1, y) >= 0 && grid.get(x, y - 1) >= 0 && grid.get(x, y + 1) >= 0;
+
+// Where the pupil, a light or a lid cuts a tone down to one pixel, that pixel
+// joins the tone beside it. Lights, lashes and the pupil stay as drawn.
+function mendEye(grid, metrics, box, families) {
+  const { eyeTop, eyeH } = metrics;
+  const reach = Math.ceil(eyeH * 0.4);
+  const changes = [];
+  for (let y = eyeTop - reach; y <= eyeTop + eyeH + 2; y++)
+    for (let x = box.x - 3; x < box.x + box.w + 3; x++) {
+      const color = grid.get(x, y);
+      const family = families.find((ramp) => ramp.includes(color));
+      // Freckles and moles are single pixels on purpose.
+      if (!family || grid.accents?.has(y * grid.width + x)) continue;
+      let alone = true;
+      for (let dy = -1; dy <= 1 && alone; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && grid.get(x + dx, y + dy) === color) alone = false;
+      if (!alone) continue;
+      const beside = [[0, -1], [0, 1], [-1, 0], [1, 0]].map(([dx, dy]) => grid.get(x + dx, y + dy)).filter((value) => family.includes(value));
+      const best = beside.sort((a, b) => beside.filter((value) => value === b).length - beside.filter((value) => value === a).length)[0];
+      if (best !== undefined) changes.push([x, y, best]);
+    }
+  for (const [x, y, color] of changes) grid.set(x, y, color);
 }
 
 function drawEye(grid, metrics, values, palette, skin, box, details) {
-  const { eyeH, eyeTop, rendering, unitY } = metrics;
+  const { eyeH, eyeTop, rendering, unitY, rows } = metrics;
+  const solid = rendering.face === "dot";
+  if (rows <= MARK_ROWS || (solid && rows < 12)) {
+    drawMark(grid, metrics, values, palette, skin, box, details);
+    return;
+  }
   const look = EYE_STYLES[metrics.eyeStyle];
   const mood = moodFor(values);
   const shape = EYE_SHAPES[values.eyeShape] || EYE_SHAPES.almond;
   const hair = palette.tones(values.hairColor);
   const lash = look.pale ? hair[RAMP.deep] : hair[RAMP.outline];
   const sclera = palette.nearest(values.scleraTint || "#fffaf0");
+  const lashes = rendering.level("lashes");
+  const lids = rendering.level("eyelids");
   const { w, outer } = box;
   const at = (k) => (outer > 0 ? box.x + k : box.x + w - 1 - k);
   const offsetY = details.droop === box.index ? 1 : 0;
@@ -352,10 +290,14 @@ function drawEye(grid, metrics, values, palette, skin, box, details) {
   const tilt = (Number(values.eyeTilt || 0) / 50) * eyeH * 0.34;
   const shear = (u) => -tilt * u + (look.sag || 0) * eyeH * 0.4 * Math.max(0, u);
   // Tiny eyes keep at most one flick pixel, or the lashes fuse with the outline.
-  const flick = Math.min(w < 2 ? 0 : w < 4 ? 1 : 9, Math.round(lashLength * Math.max(3.2, w * 0.5) + (look.wing || 0) * 0.5 - 0.3));
+  // Without lashes only the styles that are known for their wing keep one.
+  const wing = look.wing || 0;
+  const flick = lashes
+    ? Math.min(w < 2 ? 0 : w < 4 || lashes < 2 ? 1 : 9, Math.round(lashLength * Math.max(3.2, w * 0.5) + wing * 0.5 - 0.3))
+    : wing && w >= 4 ? 1 : 0;
   if (look.closed) {
     // A smiling closed eye: one confident arc with lashes.
-    const thickness = Math.max(1, Math.round(eyeH * 0.26));
+    const thickness = eyeH >= 9 ? 2 : 1;
     const height = Math.max(1, eyeH * 0.62);
     const arc = (k) => {
       const u = ((k + 0.5) / w) * 2 - 1;
@@ -371,259 +313,217 @@ function drawEye(grid, metrics, values, palette, skin, box, details) {
       grid.set(outer > 0 ? box.x + w - 1 + i : box.x - i, Math.round(metrics.eyeY + height * 0.5 + shear(1) * 0.6) - Math.floor(i / 2), lash);
     return;
   }
-  let lashRows = Math.max(1, Math.round(eyeH * 0.1 * look.lash * (0.75 + lashLength * 0.6)));
-  if (eyeH <= 5) lashRows = 1;
-  else if (lashLength > 0.7) lashRows += 1;
+  // The lid is one line. Only very large eyes carry a second row, and heavy
+  // styles or long lashes thicken the outer half, where a lash line is fullest.
+  const heavy = look.lash * (0.75 + lashLength * 0.6);
+  const lashRows = !lashes || eyeH < 12 ? 1 : clamp(Math.round(eyeH * 0.1 * heavy), 1, eyeH >= 20 ? 3 : 2);
+  const wedge = lashes > 1 && eyeH >= 6 && (look.lash >= 1.4 || lashLength > 0.7) ? 1 : 0;
   const columns = Array.from({ length: w }, (_, k) => {
     const u = w > 1 ? ((k + 0.5) / w) * 2 - 1 : 0;
     const base = eyeTop + offsetY + shear(u);
-    const curve = shape.top(u);
+    const [begin, full] = shape.calm || [2, 2];
+    const curve = eyeH <= begin ? 0 : shape.top(u) * (full > begin ? clamp((eyeH - begin) / (full - begin), 0, 1) : 1);
     const hang =
       look.lid + (mood.lid || 0) + (mood.lidInner || 0) * ((1 - u) / 2) + (mood.lidOuter || 0) * ((1 + u) / 2);
     const upper = Math.round(base + curve * eyeH);
-    const lid = Math.round(base + Math.min(0.7, curve + hang) * eyeH);
+    // A hanging lid lies flat across the eye. With the full curve of the open
+    // eye its low inner corner would turn a tired look into a scowl.
+    const relaxed = 1 - clamp((look.lid + (mood.lid || 0)) * 1.9, 0, 0.8);
+    const lid = Math.round(base + Math.min(0.7, curve * relaxed + hang) * eyeH);
     const bottom = Math.round(base + eyeH * (1 - Math.min(0.4, shape.bottom(u) + (mood.lower || 0) * (1 - u * u * 0.4)))) - 1;
-    const from = lid + lashRows;
-    return { x: at(k), u, upper, lid, from, to: eyeH > 1 ? Math.max(from, bottom) : from - 1 };
+    const thick = Math.max(1, lashRows - (w >= 5 && u < -0.65 ? 1 : 0)) + (wedge && u > 0.1 ? 1 : 0);
+    const from = lid + thick;
+    return { x: at(k), u, upper, lid, thick, from, to: eyeH > 1 ? Math.max(from, bottom) : from - 1 };
   });
   const column = (k) => columns[clamp(k, 0, w - 1)];
   const makeup = Number(values.makeup || 0);
   if (makeup > 0) {
+    // Eyeshadow is one clean band above the lid; strong makeup ends in a wing.
     const shadow = palette.tones(values.eyeshadowColor);
-    const band = Math.max(1, Math.round(metrics.rows * (0.02 + (makeup / 100) * 0.09)));
-    for (const cell of columns)
-      for (let i = 1; i <= band; i++) {
-        if (makeup < 35 && (cell.x + i) % 2) continue;
-        onto(grid, cell.x, cell.upper - i, shadow[i === band && band > 1 ? RAMP.light : RAMP.base]);
-      }
+    const band = makeup < 35 ? 1 : Math.max(1, Math.round(rows * (0.02 + (makeup / 100) * 0.09)));
+    for (const cell of columns) for (let i = 1; i <= band; i++) onto(grid, cell.x, cell.upper - i, shadow[i === band && (band > 1 || makeup < 35) ? RAMP.light : RAMP.base]);
     if (makeup > 45) {
-      const wing = column(w - 1);
-      for (let i = 1; i <= Math.max(1, Math.round(w * 0.3)); i++) onto(grid, wing.x + outer * i, wing.lid - i + 1, shadow[RAMP.shadow]);
+      const corner = column(w - 1);
+      for (let i = 1; i <= Math.max(1, Math.round(w * 0.3)); i++) onto(grid, corner.x + outer * i, corner.lid - i + 1, shadow[RAMP.shadow]);
     }
   }
+  const depth = solid ? 0 : rendering.level("eyeDepth");
+  // The shade of the white: neutral for a pale eye, a skin tone for a tinted one.
+  const shaded = luminance(palette.hexes[sclera]) > 0.75 ? palette.fixedRamp("shirt")[RAMP.shadow] : skin[RAMP.light];
   for (const cell of columns) {
     for (let y = cell.upper; y < cell.lid; y++) grid.set(cell.x, y, skin[RAMP.shadow]);
-    for (let y = cell.from; y <= cell.to; y++) grid.set(cell.x, y, sclera);
+    if (solid) for (let y = cell.from; y <= cell.to; y++) onto(grid, cell.x, y, skin[RAMP.base]);
+    else for (let y = cell.from; y <= cell.to; y++) grid.set(cell.x, y, sclera);
     // The lid throws a soft shadow on the white of a large eye.
-    if (cell.to - cell.from >= 5 && !rendering.lightNone && rendering.detailLevel > 0.35) grid.set(cell.x, cell.from, skin[RAMP.light]);
+    if (depth && eyeH >= 10 && cell.to - cell.from >= 5 && !rendering.lightNone)
+      for (let i = 0; i < 2; i++) grid.set(cell.x, cell.from + i, shaded);
   }
   const rowsOpen = Math.max(...columns.map((cell) => cell.to - cell.from + 1));
-  if (rowsOpen > 0) drawIris(grid, metrics, values, palette, box, column, rowsOpen, look, mood);
-  for (const cell of columns) {
-    const taper = w >= 5 && cell.u < -0.65;
-    for (let i = 0; i < lashRows; i++) {
-      if (taper && i > 0 && lashRows > 1) continue;
-      grid.set(cell.x, cell.lid + i, taper ? hair[RAMP.deep] : lash);
-    }
-  }
-  if (values.glowingEyes) {
+  if (rowsOpen > 0) drawIris(grid, metrics, values, palette, box, column, look, mood);
+  columns.forEach((cell, k) => {
+    const taper = lashes > 1 && w >= 9 && cell.u < -0.65;
+    // Steep lids climb more than one row per column; close those steps, so the
+    // lash line stays one stroke.
+    const rise = k ? columns[k - 1].lid + 1 : cell.lid;
+    const fall = k < w - 1 ? columns[k + 1].lid + 1 : cell.lid;
+    for (let y = Math.min(cell.lid, Math.max(rise, cell.lid - 2), Math.max(fall, cell.lid - 2)); y < cell.lid + cell.thick; y++) grid.set(cell.x, y, taper ? hair[RAMP.deep] : lash);
+  });
+  if (values.glowingEyes && eyeH >= 6) {
+    // The light spills onto the skin below the eye and, given room, beside it.
     const ramp = palette.tones(values.heterochromia && box.index === 1 ? values.heterochromiaColor : values.irisColor);
-    for (const cell of [column(0), column(w - 1)])
-      onto(grid, cell.x + (cell === column(0) ? -outer : outer), Math.round((cell.from + cell.to) / 2), ramp[RAMP.light]);
-    onto(grid, column(Math.floor(w / 2)).x, column(Math.floor(w / 2)).to + 1, ramp[RAMP.light]);
+    const from = Math.floor(w * 0.25);
+    for (let k = from; k < w - from; k++) onto(grid, column(k).x, column(k).to + 1, ramp[RAMP.light]);
+    if (metrics.eyeSpacingInner > 2)
+      for (const cell of [column(0), column(w - 1)])
+        for (let i = 0; i < 2; i++) onto(grid, cell.x + (cell === column(0) ? -outer : outer), Math.round((cell.from + cell.to - 1) / 2) + i, ramp[RAMP.light]);
   }
   // Outer lashes: a wing whose direction follows the eye shape.
   const last = column(w - 1);
   const rise = shape.flick ?? 0;
   for (let i = 1; i <= Math.max(flick, rise > 1 && w >= 5 ? 2 : 0); i++) {
-    const lift = rise < 0 ? i : rise > 0 || look.wing ? -i : i > 1 ? -(i - 1) : 0;
-    grid.set(last.x + outer * i, last.lid + lift, lash);
+    const lift = rise < 0 ? i : rise > 0 || wing ? -i : i > 1 ? -(i - 1) : 0;
+    onto(grid, last.x + outer * i, last.lid + lift, lash);
   }
-  if (w >= 5 && last.to - last.from >= 2) grid.set(last.x, last.from, lash);
-  if (lashLength > 0.3 && w >= 4) {
-    const spikes = Math.max(lashLength > 0.55 ? 1 : 0, Math.round(density * 3.4 * (lashLength + 0.35)));
+  if (lashes > 1 && w >= 5 && last.to - last.from >= 2) grid.set(last.x, last.from, lash);
+  // Rows from the lid up to its crease, 0 when there is none.
+  const crease = lids && makeup < 35 && !mood.lid && !look.lid ? Math.max(2, Math.round(unitY * 1.6)) : 0;
+  if (lashes > 1 && lashLength > 0.3 && w >= 6 && (eyeH >= 14 || density > 0.6)) {
+    // A few lashes grow out of the lid and fan toward the outer corner. On a
+    // smaller eye they would bridge the gap to the fringe, so they need asking.
+    // They end below the crease, or the two would look like a ladder.
+    const spikes = Math.max(lashLength > 0.55 ? 1 : 0, Math.round(density * (1.2 + w * 0.34) * (lashLength + 0.35)));
     for (let i = 0; i < spikes; i++) {
       const cell = column(w - 1 - Math.round(((i + 0.5) / Math.max(1, spikes)) * w * 0.8));
-      const tall = Math.max(1, Math.round(lashLength * eyeH * 0.34));
-      for (let j = 1; j <= tall; j++) grid.set(cell.x + (j > 1 ? outer : 0), cell.lid - j, hair[RAMP.deep]);
+      const tall = Math.max(1, Math.min(Math.round(lashLength * eyeH * 0.34), crease ? crease - (lashLength > 0.8 ? 1 : 2) : eyeH));
+      for (let j = 1; j <= tall; j++) grid.set(cell.x + (j > 1 ? outer : 0), cell.lid - j, lash);
     }
-  } else if (density > 0.6 && lashLength > 0.3) grid.set(last.x, last.lid - 1, hair[RAMP.deep]);
-  // Lower lid: a short line under the iris, never a full outline.
-  if (eyeH >= 5) {
-    const from = Math.floor(w * (look.pale ? 0.3 : 0.45));
-    for (let k = from; k < w - (w > 6 ? 1 : 0); k++) onto(grid, column(k).x, column(k).to + 1, skin[density > 0.7 ? RAMP.deep : RAMP.shadow]);
   }
-  if (mood.bags && metrics.rows >= 12)
+  // A line below the eye. Where the edge of the eye is steep the line follows it
+  // down, so it stays one stroke.
+  const underline = (k, color) => {
+    const first = column(k).to + 1;
+    const end = Math.max(first, column(k - 1).to, column(k + 1).to);
+    // On the contour it would change the colour of the outline beside it.
+    for (let y = first; y <= end; y++) if (y === first || inner(grid, column(k).x, y)) onto(grid, column(k).x, y, color);
+  };
+  // Lower lid: a short line under the iris, never a full outline.
+  if (eyeH >= 5 && !values.glowingEyes) {
+    const from = Math.floor(w * (look.pale || rendering.level("faceAccents") ? 0.3 : 0.45));
+    for (let k = from; k < w - (w > 6 ? 1 : 0); k++) underline(k, skin[density > 0.7 ? RAMP.deep : RAMP.shadow]);
+  }
+  if (mood.bags && rows >= 12)
     for (let k = 0; k < w; k++) onto(grid, column(k).x, column(k).to + 2, skin[RAMP.shadow]);
-  // Double-lid crease.
-  if (eyeH >= 7 && makeup < 35 && !mood.lid && rendering.detailLevel > 0.35)
-    for (let k = Math.floor(w * 0.35); k < w; k++) onto(grid, column(k).x, column(k).upper - Math.max(2, Math.round(unitY * 1.6)), skin[RAMP.shadow]);
+  // Double-lid crease. It is one shade darker than the skin it lies in, because
+  // the shadow of the fringe may already cover that skin.
+  const large = eyeH >= 14;
+  if (crease)
+    for (let k = Math.floor(w * (lids > 1 && large ? 0.15 : 0.4)); k < w; k++) shift(grid, palette, column(k).x, column(k).upper - crease, -1);
+  if (rendering.level("faceAccents") && !solid) {
+    // The lower lashes are one short line that hugs the white under its outer
+    // third and closes the corner. It is softer than the upper lid. The upper
+    // lid of a large eye gets a soft tint.
+    // Around a glowing eye that skin is lit, so the lashes stay away. Fair hair
+    // has fair lashes, and the lower ones may not be darker than the upper ones.
+    const long = values.glowingEyes ? 0 : Math.max(2, Math.round(w * 0.36));
+    const dark = luminance(palette.hexes[skin[RAMP.outline]]) < luminance(palette.hexes[lash]) * 0.6 ? RAMP.deep : RAMP.outline;
+    for (let i = 0; i < long; i++)
+      if (inner(grid, column(w - 1 - i).x, column(w - 1 - i).to + 1)) underline(w - 1 - i, skin[long < 4 || i < long / 2 ? dark : RAMP.deep]);
+    if (large && makeup < 5 && !look.pale) for (let k = Math.floor(w * 0.4); k < w; k++) shift(grid, palette, column(k).x, column(k).upper - 1, -1);
+  }
   if (mood.tears) {
     const tear = palette.fixed("tear");
     const cell = column(Math.floor(w * 0.6));
     const width = w >= 6 ? 2 : 1;
-    for (let y = cell.to + 1; y < metrics.top + metrics.rows - 1; y++)
+    for (let y = cell.to + 1; y < metrics.top + rows - 1; y++)
       for (let i = 0; i < width; i++) if (insideFace(metrics, cell.x + i, y)) grid.set(cell.x + i, y, i === 0 ? palette.fixed("white") : tear);
   }
 }
 
 function drawNose(grid, metrics, values, skin) {
+  const { rendering, side, facingSign, rows } = metrics;
   const style = values.noseStyle || "minimal";
-  if (style === "none" || metrics.rows < 9) return;
-  const { rendering, side, facingSign } = metrics;
+  const level = rendering.level("nose");
+  // Below twelve rows the bridge is two pixels wide; a nose would join the eyes.
+  if (style === "none" || !level || rows < 12) return;
   const width = Number(values.noseWidth ?? 38) / 100;
   const length = Number(values.noseLength ?? 42) / 100;
   const bridge = Number(values.noseBridge ?? 40) / 100;
+  const mark = (x, y, slot) => {
+    if (grid.get(x, y) >= 0) accent(grid, x, y, skin[slot]);
+  };
   if (side) {
     const span = metrics.spans[metrics.noseY - metrics.top];
     if (!span) return;
     const edge = facingSign > 0 ? span[1] - 1 : span[0];
-    onto(grid, edge - facingSign * Math.max(1, Math.round(metrics.half * 0.1)), metrics.noseY + 1, skin[RAMP.deep]);
+    const nostril = edge - facingSign * Math.max(1, Math.round(metrics.half * 0.1));
+    for (let i = 0; i < (rows >= 18 ? 2 : 1); i++) mark(nostril - facingSign * i, metrics.noseY + 1, RAMP.deep);
     return;
   }
   // The nose is a cast shadow, so it sits on the side away from the light.
   const away = rendering.lightFromLeft ? 1 : -1;
   const x = metrics.cx - (away > 0 ? 0 : 1);
-  const tall = Math.max(1, Math.round(metrics.rows * (0.015 + length * 0.125)));
+  const tall = Math.max(1, Math.round(rows * (0.015 + length * 0.125)));
   const wide = Math.max(1, Math.round(metrics.half * 2 * (0.02 + width * 0.13)));
   const y = metrics.noseY;
+  if (bridge > 0.45 && rows >= 14) {
+    const from = metrics.eyeTop - Math.round(metrics.unitY);
+    const reach = Math.min(y - from - 1, Math.round((bridge - 0.4) * (y - from) * 1.4));
+    // In the shadow of the fringe the bridge has to be one step darker.
+    for (let i = 0; i < reach; i++) {
+      const at = x + away * (bridge > 0.8 && rows > 30 ? 1 : 0);
+      onto(grid, at, from + i, skin[grid.get(at, from + i) === skin[RAMP.shadow] ? RAMP.deep : RAMP.shadow]);
+    }
+  }
+  if (level === 1 || (tall < 2 && wide < 2)) {
+    // Two pixels are the smallest mark that does not look like a freckle. Next
+    // to the eyes a shadow would tie them together, so there the nose is light.
+    const beside = y < metrics.eyeTop + metrics.eyeH;
+    if (style === "button") for (let i = -1; i < 1; i++) mark(metrics.cx + i, y, RAMP.deep);
+    else for (let i = 0; i < (width > 0.72 ? 3 : 2); i++) mark(style === "shadow" ? x : x - away * i, style === "shadow" ? y - i : y, beside && style === "minimal" && !rendering.lightNone ? RAMP.light : RAMP.shadow);
+    if (style !== "shadow" && length > 0.72) mark(x, y - 1, beside && style === "minimal" && !rendering.lightNone ? RAMP.light : RAMP.shadow);
+    return;
+  }
   if (style === "minimal") {
-    for (let i = 0; i < tall; i++) onto(grid, x, y - i, skin[i === 0 ? RAMP.deep : RAMP.shadow]);
-    for (let i = 1; i < wide; i++) onto(grid, x - away * i, y, skin[i * 2 > wide ? RAMP.shadow : RAMP.deep]);
+    // The base takes the darkest value; a lone pixel above it would be noise.
+    for (let i = 0; i < Math.max(2, wide); i++) mark(x - away * i, y, RAMP.deep);
+    if (tall > 2) for (let i = 1; i < tall; i++) mark(x, y - i, RAMP.shadow);
+    else if (tall > 1) mark(x, y - 1, RAMP.deep);
   } else if (style === "shadow") {
     for (let i = 0; i < tall + 1; i++) {
       const reach = Math.max(1, Math.round(wide * (1 - i / (tall + 1)) + 0.4));
-      for (let k = 0; k < reach; k++) onto(grid, x + away * k, y - i, skin[RAMP.shadow]);
+      for (let k = 0; k < reach; k++) mark(x + away * k, y - i, RAMP.shadow);
     }
-    onto(grid, x, y + 1, skin[RAMP.deep]);
+    for (let k = 0; k < Math.max(2, wide); k++) mark(x + away * k - (away < 0 ? 0 : 1), y + 1, RAMP.deep);
   } else {
     const reach = Math.max(1, Math.round(wide * 0.75));
     for (let i = -reach; i < reach; i++) {
-      onto(grid, metrics.cx + i, y, skin[RAMP.light]);
-      onto(grid, metrics.cx + i, y + 1, skin[RAMP.deep]);
+      mark(metrics.cx + i, y, RAMP.light);
+      mark(metrics.cx + i, y + 1, RAMP.deep);
     }
-    if (tall > 1) onto(grid, metrics.cx - 1, y - 1, skin[RAMP.highlight]);
+    if (tall > 1) for (let i = -1; i < 1; i++) mark(metrics.cx + i, y - 1, RAMP.highlight);
   }
-  if (bridge > 0.45 && metrics.rows >= 14) {
-    const from = metrics.eyeTop - Math.round(metrics.unitY);
-    const reach = Math.round((bridge - 0.4) * (y - from) * 1.4);
-    for (let i = 0; i < reach; i++) onto(grid, x + away * (bridge > 0.8 && metrics.rows > 30 ? 1 : 0), from + i, skin[RAMP.shadow]);
-  }
-}
-
-function drawMouth(grid, metrics, values, palette, skin, details) {
-  const { rows, side, facingSign, half, mouthY } = metrics;
-  if (rows < 8) return;
-  const mood = moodFor(values);
-  const lips = palette.tones(values.lipColor);
-  const lipStyle = values.lipStyle || "soft";
-  const chosen = values.mouthStyle && values.mouthStyle !== "neutral" ? values.mouthStyle : mood.mouth;
-  const type = chosen === "neutral" && lipStyle === "smile" ? "smile" : chosen;
-  let width = Math.max(2, Math.round(half * 2 * (0.09 + (Number(values.mouthWidth ?? 46) / 100) * 0.23)));
-  if (side) width = Math.max(1, Math.round(width * 0.55));
-  else if (width % 2) width += details.wideMouth ? 1 : -1;
-  width = Math.max(side ? 1 : 2, width);
-  const span = metrics.spans[mouthY - metrics.top] || [metrics.cx, metrics.cx];
-  const left = side
-    ? facingSign > 0 ? span[1] - width : span[0]
-    : metrics.cx - width / 2 + (Number(values.asymmetry || 0) > 45 ? details.lean : 0);
-  const right = left + width - 1;
-  const line = lipStyle === "thin" ? skin[RAMP.outline] : lips[RAMP.deep];
-  const dark = lips[RAMP.outline];
-  const put = (x, y, color) => {
-    if (insideFace(metrics, x, y)) grid.set(x, y, color);
-  };
-  const row = (from, to, y, color) => {
-    for (let x = from; x <= to; x++) put(x, y, color);
-  };
-  const lift = Math.max(1, Math.round(rows * 0.06));
-  const tall = Math.max(1, Math.round(rows * 0.09));
-  const makeup = Number(values.makeup || 0) > 30;
-  if (type === "open" || type === "open-smile" || type === "wail") {
-    const height = type === "wail" ? tall + 1 : tall;
-    const grow = type === "open" ? 0 : 1;
-    row(left - (side ? 0 : grow), right + (side ? 0 : grow), mouthY - 1, dark);
-    for (let i = 0; i < height; i++) {
-      const inset = i === height - 1 && width > 3 ? 1 : 0;
-      row(left + inset, right - inset, mouthY + i, i === height - 1 && height > 1 ? palette.fixed("blush") : lips[RAMP.deep]);
-    }
-    if (width >= 5 && type !== "wail") row(left + 1, right - 1, mouthY, palette.fixed("white"));
-    if (type === "open-smile" && !side) {
-      put(left - 1, mouthY - 1 - (rows > 18 ? 1 : 0), dark);
-      put(right + 1, mouthY - 1 - (rows > 18 ? 1 : 0), dark);
-    }
-  } else if (type === "round") {
-    const w = Math.max(1, Math.round(width * 0.5));
-    const from = side ? left : metrics.cx - Math.ceil(w / 2);
-    for (let i = 0; i < tall + 1; i++) row(from, from + w - (side ? 1 : 0), mouthY - 1 + i, i === 0 || i === tall ? dark : lips[RAMP.deep]);
-  } else if (type === "grit") {
-    if (width >= 5) {
-      row(left, right, mouthY - 1, dark);
-      row(left, right, mouthY, palette.fixed("white"));
-      for (let x = left + 1; x < right; x += 2) put(x, mouthY, skin[RAMP.light]);
-      row(left, right, mouthY + 1, dark);
-      put(left, mouthY, dark);
-      put(right, mouthY, dark);
-    } else {
-      row(left, right, mouthY - 1, dark);
-      put(left, mouthY, dark);
-      put(right, mouthY, dark);
-    }
-  } else if (type === "wavy") {
-    for (let x = left - (side ? 0 : 1); x <= right + (side ? 0 : 1); x++) put(x, mouthY + ((x - left + 1) % 3 === 1 ? -1 : 0), line);
-  } else if (type === "cat") {
-    for (let x = left - (side ? 0 : 1); x <= right + (side ? 0 : 1); x++) {
-      const u = Math.abs(((x - left + 0.5) / width) * 2 - 1);
-      put(x, mouthY - (u < 0.25 || u > 0.85 ? 1 : 0), dark);
-    }
-  } else {
-    const flat = type === "small" ? Math.max(1, Math.round(width * 0.45)) : type === "pout" ? Math.max(1, Math.round(width * 0.5)) : width;
-    const from = side ? left : Math.round(metrics.cx - flat / 2);
-    const to = from + flat - 1;
-    // A frown arches: its middle sits higher than its corners.
-    row(from, to, mouthY - (type === "frown" && rows >= 18 ? 1 : 0), line);
-    if (type === "smile" && !side) {
-      for (let i = 1; i <= lift; i++) {
-        put(from - i, mouthY - i, line);
-        put(to + i, mouthY - i, line);
-      }
-    } else if (type === "smile") put(facingSign > 0 ? from - 1 : to + 1, mouthY - 1, line);
-    else if (type === "frown") {
-      for (let i = 1; i <= lift; i++) {
-        const drop = mouthY + i - (rows >= 18 ? 1 : 0);
-        put(from - (side ? 0 : i), drop, line);
-        put(to + (side ? 0 : i), drop, line);
-      }
-    } else if (type === "smirk") {
-      const up = side ? (facingSign > 0 ? from - 1 : to + 1) : to + 1;
-      for (let i = 0; i < Math.max(1, lift); i++) put(up + (side ? -facingSign * i : i), mouthY - 1 - i, line);
-      // The other corner tucks in, so the line reads as lopsided.
-      if (!side && flat >= 4) put(from, mouthY, skin[RAMP.shadow]);
-    } else if (type === "pout") {
-      row(from, to, mouthY - 1, lips[RAMP.base]);
-      row(from, to, mouthY + 1, lips[RAMP.shadow]);
-    }
-    if ((lipStyle === "full" || makeup) && type !== "pout" && rows >= 11) {
-      const inset = flat > 3 ? 1 : 0;
-      row(from + inset, to - inset, mouthY + 1, lips[RAMP.light]);
-      if (lipStyle === "full" && rows >= 18) row(from + inset, to - inset, mouthY - 1, lips[RAMP.base]);
-    } else if (lipStyle === "soft" && rows >= 20) {
-      const inset = Math.max(1, Math.round(flat * 0.28));
-      row(from + inset, to - inset, mouthY + 1, skin[RAMP.shadow]);
-    }
-  }
-  const fanged = ["cat-like", "wolf-like", "demon-like", "beastfolk", "dragon-like"].includes(values.species);
-  if (values.species === "orc") {
-    const tusk = palette.fixed("tusk");
-    const height = Math.max(1, Math.round(rows * 0.09));
-    for (const x of side ? [facingSign > 0 ? left : right] : [left - 1, right + 1])
-      for (let i = 0; i < height; i++) put(x, mouthY - i, tusk);
-  } else if (fanged && rows >= 11) put(side ? left : right - (width > 3 ? 1 : 0), mouthY + 1, palette.fixed("tusk"));
 }
 
 function drawSkinDetails(grid, metrics, values, palette, skin, details) {
-  const { rows, half, cx, top, side, facingSign, eyeH, eyeTop } = metrics;
+  const { rows, half, cx, top, side, facingSign, eyeH, eyeTop, rendering } = metrics;
   const mood = moodFor(values);
-  const under = Math.min(eyeTop + eyeH + Math.max(1, Math.round(rows * 0.03)), top + rows - Math.max(2, Math.round(rows * 0.15)));
-  const cheeks = side
-    ? [cx + facingSign * Math.round(half * 0.36)]
-    : [cx - Math.round(half * 0.6), cx + Math.round(half * 0.6) - 1];
+  // The row below the eyes. On a short face it touches them, or the cheeks
+  // would share a row with the mouth.
+  const under = Math.min(eyeTop + eyeH + (rows < 16 ? 0 : Math.max(1, Math.round(rows * 0.03))), top + rows - Math.max(2, Math.round(rows * 0.15)));
+  const apart = Math.round(half * (rows < 16 ? 0.5 : 0.6));
+  const cheeks = side ? [cx + facingSign * Math.round(half * 0.36)] : [cx - apart, cx + apart - 1];
   const put = (x, y, color) => {
     if (insideFace(metrics, x, y)) onto(grid, x, y, color);
   };
+  const dot = (x, y, color) => {
+    if (insideFace(metrics, x, y) && grid.get(x, y) >= 0) accent(grid, x, y, color);
+  };
+  // Colours that are not part of the skin stay off the contour, or the outline
+  // next to them would turn black.
+  const inner = (x, y) => insideFace(metrics, x - 1, y) && insideFace(metrics, x + 1, y) && insideFace(metrics, x, y + 1);
   // Cheek fullness models the face itself, because hair often hides the contour.
   const fullness = Number(values.cheeks ?? 50);
-  if (rows >= 14 && Math.abs(fullness - 50) > 12 && !metrics.rendering.flat)
+  if (rows >= 14 && Math.abs(fullness - 50) > 12 && !rendering.flat)
     for (const x of cheeks) {
       const strength = (Math.abs(fullness - 50) - 12) / 38;
       if (fullness > 50) ellipse(grid, x + 0.5, under + rows * 0.05, half * (0.12 + strength * 0.12), rows * (0.03 + strength * 0.04), (nx, ny, px, py) => (insideFace(metrics, px, py) && grid.get(px, py) >= 0 ? skin[RAMP.light] : -1));
@@ -634,33 +534,51 @@ function drawSkinDetails(grid, metrics, values, palette, skin, details) {
       }
     }
   const blush = Math.min(100, Number(values.blush || 0) + (mood.blush || 0));
-  if (blush > 6 && rows >= 9) {
+  if (blush > 6 && rows >= 12) {
+    // One flat patch per cheek that grows with the setting. A strong blush adds
+    // short slanted lines, the shorthand for a burning face.
     const pink = palette.fixed("blush");
-    const rx = Math.max(1, half * (0.1 + blush * 0.0022));
-    const ry = Math.max(0.6, rows * (0.012 + blush * 0.0006));
-    for (const x of cheeks)
-      ellipse(grid, x + 0.5, under + ry * 0.5, rx, Math.max(0.8, ry), (nx, ny, px, py) => {
-        if (!insideFace(metrics, px, py) || grid.get(px, py) < 0) return -1;
-        if (blush < 45 && (px + py) % 2) return -1;
-        return pink;
-      });
-    if (blush > 70 && rows >= 20)
-      for (const x of cheeks) for (let i = -1; i <= 1; i++) put(x + i * 2, under, skin[RAMP.deep]);
+    const wide = Math.max(1, Math.round(half * (0.12 + blush * 0.0036)));
+    // Under war paint only a thin line of it is left.
+    const high = Number(values.facialMarkings || 0) > 0 ? 1 : Math.max(1, Math.round(rows * (0.024 + blush * 0.0008)));
+    // Next to the mouth a wide patch would read as a second pair of lips.
+    const lips = side ? 0 : half * (0.09 + (Number(values.mouthWidth ?? 46) / 100) * 0.23) + (rows < 18 ? 0.8 : 2);
+    const clear = (x) => Math.abs(x + 0.5 - cx) > lips;
+    for (const x of cheeks) {
+      const from = side ? x - Math.floor(wide / 2) : x < cx ? x - Math.floor(wide / 2) - 1 : x - Math.ceil(wide / 2) + 1;
+      const s = side ? facingSign : x < cx ? 1 : -1;
+      const patch = [];
+      for (let j = 0; j < high; j++) {
+        // Two rows lean toward the mouth, more rows round off to an oval.
+        const inset = high > 2 && (j === 0 || j === high - 1) ? 1 : 0;
+        const lean = high === 2 && j ? s : 0;
+        for (let i = inset; i <= wide - inset; i++) if (inner(from + i + lean, under + j) && clear(from + i + lean)) patch.push([from + i + lean, under + j]);
+      }
+      // A cheek with room for one pixel only would get a pimple, not a blush.
+      if (patch.length > 1) for (const [px, py] of patch) put(px, py, pink);
+      if (blush > 70 && rows >= 34) {
+        const outside = side || x < cx ? from + 1 : from + wide - 1;
+        for (let i = 0; i < 3; i++) for (let j = 0; j < Math.max(2, high - 1); j++) put(outside - (side || x < cx ? -1 : 1) * i * 3 - j, under + j, skin[RAMP.deep]);
+      }
+    }
   }
   const freckles = Number(values.freckles || 0);
-  if (freckles > 0 && rows >= 9) {
+  if (freckles > 0 && rows >= 12) {
+    // Two loose arcs that run over the cheeks and meet on the nose.
     const count = Math.max(2, Math.round((freckles / 100) * (rows >= 18 ? 22 : 7)));
     for (let i = 0; i < count; i++) {
       const spot = details.spots[i % details.spots.length];
-      put(cx + Math.round((spot[0] * 2 - 1) * half * 0.78), under - Math.round(rows * 0.05) + Math.round(spot[1] * rows * 0.17), skin[i % 3 ? RAMP.shadow : RAMP.deep]);
+      const u = ((i + 0.5 + (spot[0] - 0.5) * 0.7) / count) * 2 - 1;
+      const arc = i % 2 ? 0.075 : 0;
+      dot(cx + Math.round(u * half * 0.76), under - Math.round(rows * 0.02) + Math.round((arc + (1 - u * u) * 0.03 + spot[1] * 0.03) * rows), skin[i % 3 ? RAMP.shadow : RAMP.deep]);
     }
   }
   const moles = Number(values.moles || 0);
   if (moles > 0 && rows >= 9) {
     const ink = skin[RAMP.outline];
-    const dot = rows >= 34 ? 2 : 1;
+    const size = rows >= 34 ? 2 : 1;
     const mole = (x, y) => {
-      for (let i = 0; i < dot * dot; i++) put(x + (i % dot), y + Math.floor(i / dot), ink);
+      for (let i = 0; i < size * size; i++) dot(x + (i % size), y + Math.floor(i / size), ink);
     };
     // Beauty marks sit in open skin: beside the mouth, under an eye, on the brow.
     mole(cx + details.lean * Math.round(half * 0.36), metrics.mouthY - Math.round(rows * 0.04));
@@ -670,18 +588,24 @@ function drawSkinDetails(grid, metrics, values, palette, skin, details) {
   const marks = Number(values.facialMarkings || 0);
   if (marks > 0 && rows >= 9) {
     const ink = palette.tones(values.markingColor);
-    const length = Math.max(1, Math.round(half * (0.14 + marks * 0.0022)));
+    // War paint: two strokes per cheek. They start on the blush, so no pink is
+    // left beside them, and the lower one is shorter because the jaw narrows.
+    const length = Math.max(2, Math.round(half * (0.2 + marks * 0.0026)));
     for (const x of cheeks) {
-      const sign = x < cx ? -1 : 1;
+      const sign = side ? -facingSign : x < cx ? -1 : 1;
       for (let line = 0; line < (rows >= 18 ? 2 : 1); line++)
-        for (let i = 0; i < length; i++) put(x + sign * i, under + 1 + line * 2 + Math.round(i * 0.4), ink[RAMP.base]);
+        for (let i = 0; i < length - line; i++) if (inner(x + sign * (i - 1), under + line * 2)) put(x + sign * (i - 1), under + line * 2, ink[RAMP.base]);
     }
     if (marks > 35 && !side) {
       const size = Math.max(1, Math.round(rows * 0.05));
       for (let i = -size; i <= size; i++)
         for (let j = -(size - Math.abs(i)); j <= size - Math.abs(i); j++) put(cx + j - (j > 0 ? 1 : 0), top + Math.round(rows * 0.3) + i, ink[RAMP.base]);
     }
-    if (marks > 65)
+    // Strong markings add a line below each eye, or on a small face, where that
+    // line would run into the strokes, a stripe on the chin.
+    if (marks > 65 && rows < 34 && !side)
+      for (let y = metrics.mouthY + 2; y < top + rows - 1; y++) for (let i = -1; i < 1; i++) put(cx + i, y, ink[RAMP.base]);
+    else if (marks > 65)
       for (const box of metrics.eyeBoxes) {
         const x = box.x + Math.floor(box.w / 2);
         for (let y = under; y < top + rows * 0.9; y++) put(x, y, ink[RAMP.shadow]);
@@ -693,11 +617,12 @@ function drawSkinDetails(grid, metrics, values, palette, skin, details) {
     const slash = (x0, y0, lean, count) => {
       for (let i = 0; i < count; i++) {
         const x = x0 - lean * Math.round(i * 0.7);
-        put(x, y0 + i, skin[RAMP.deep]);
-        if (rows >= 18) put(x + 1, y0 + i, skin[RAMP.highlight]);
+        dot(x, y0 + i, skin[RAMP.deep]);
+        // The raised edge catches light, but not on the contour of the cheek.
+        if (rows >= 18 && inner(x + 1, y0 + i)) dot(x + 1, y0 + i, skin[RAMP.highlight]);
       }
     };
-    slash(cx + details.lean * Math.round(half * 0.66), under - 1, details.lean, length);
+    slash(cx + details.lean * Math.round(half * (rows < 34 ? 0.56 : 0.66)), under - (rows < 34 ? 0 : 1), details.lean, length);
     if (scars > 30) {
       // A second cut runs through one brow and carries on below the eye.
       const box = metrics.eyeBoxes[details.lean > 0 ? metrics.eyeBoxes.length - 1 : 0];
@@ -714,9 +639,14 @@ function drawSkinDetails(grid, metrics, values, palette, skin, details) {
         for (let i = 1; i <= Math.max(2, Math.round(half * 0.2)); i++) put(x + sign * i, under + 2 + line * 2, skin[RAMP.deep]);
     }
   if (values.species === "dragon-like" && rows >= 12) {
+    // Scales are short plates in two staggered rows along the cheekbone.
     const scale = palette.tones(values.hairColor);
-    for (const x of cheeks)
-      for (let i = 0; i < 4; i++) put(x + (x < cx ? -1 : 1) * (1 + (i % 2)) , eyeTop + eyeH - 1 + i, scale[i % 2 ? RAMP.shadow : RAMP.light]);
+    const size = Math.max(2, Math.round(rows * 0.06));
+    for (const x of cheeks) {
+      const sign = x < cx ? -1 : 1;
+      for (let i = 0; i < 3; i++)
+        for (let k = 0; k < size; k++) put(x + sign * (1 + (i % 2) + k), eyeTop + eyeH - 1 + i * 2, scale[i % 2 ? RAMP.shadow : RAMP.light]);
+    }
   }
   if (values.species === "fantasy" && !side && rows >= 9) {
     const jewel = palette.tones(values.irisColor);
@@ -731,21 +661,26 @@ function drawSkinDetails(grid, metrics, values, palette, skin, details) {
     }
   }
   if (mood.sweat && rows >= 14) {
+    // A drop: pointed at the top, round and bright at the bottom.
     const x = cx + Math.round(half * 0.76);
     const y = top + Math.round(rows * 0.36);
-    put(x, y, palette.fixed("white"));
-    put(x, y + 1, palette.fixed("tear"));
-    put(x + (rows > 20 ? 1 : 0), y + 1, palette.fixed("tear"));
+    const tear = palette.fixed("tear");
+    dot(x, y, tear);
+    dot(x, y + 1, palette.fixed("white"));
+    if (rows > 20) dot(x + 1, y + 1, tear);
+    dot(x, y + 2, tear);
+    if (rows > 20) dot(x + 1, y + 2, tear);
   }
   if (values.expression === "angry" && rows >= 18) {
+    // The throbbing vein of comics: four bent strokes around an open middle.
     const x = cx + Math.round(half * 0.66);
     const y = top + Math.round(rows * 0.28);
     const red = palette.tones(values.lipColor)[RAMP.base];
-    for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put(x + dx, y + dy, red);
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const [dx, dy] of [[1, 1], [2, 1], [1, 2]]) put(x + sx * dx, y + sy * dy, red);
   }
   if (values.ageCategory === "elder" && rows >= 14) {
     for (const box of metrics.eyeBoxes) {
-      put(box.outer > 0 ? box.x + box.w + 1 : box.x - 2, metrics.eyeY + 1, skin[RAMP.shadow]);
+      for (let i = 0; i < 2; i++) put(box.outer > 0 ? box.x + box.w + 1 + i : box.x - 2 - i, metrics.eyeY + 1 + i, skin[RAMP.shadow]);
       for (let i = 0; i < Math.max(2, box.w - 2); i++) put(box.x + 1 + i, eyeTop + eyeH + 1, skin[RAMP.shadow]);
     }
     if (!side)
@@ -755,49 +690,33 @@ function drawSkinDetails(grid, metrics, values, palette, skin, details) {
   }
 }
 
-// Outline points of one human or elven ear, relative to the shared frame.
-export function earPolygon(metrics, values, sign) {
-  const { cx, top, rows, half, side, facingSign } = metrics;
-  const size = Number(values.earSize ?? 42) / 100;
-  const shape = values.earShape || "round";
-  const y = top + rows * 0.6;
-  const reach = {
-    round: half * (0.1 + size * 0.22),
-    pointed: half * (0.42 + size * 0.5),
-    long: half * (0.7 + size * 0.75),
-    elf: half * (0.3 + size * 0.4),
-  }[shape] ?? half * 0.2;
-  const tall = rows * (0.08 + size * 0.1);
-  // In profile the ear sits behind the jaw hinge and points to the back.
-  const direction = side ? -facingSign : sign;
-  const root = side ? cx - facingSign * half * 0.2 : cx + sign * (half - Math.max(1, half * 0.12));
-  if (shape === "round")
-    return { points: null, x: side ? root : root + sign * reach * 0.5, y, rx: Math.max(1, side ? half * 0.16 + size * half * 0.1 : reach), ry: Math.max(1.2, tall * 1.1), direction };
-  const tipY = { pointed: y - rows * (0.12 + size * 0.12), long: y - rows * 0.02, elf: y - rows * (0.26 + size * 0.24) }[shape];
-  return {
-    points: [
-      [root, y - tall],
-      [root + direction * (reach + half * 0.12), tipY],
-      [root + direction * reach * 0.42, y + tall * 0.35],
-      [root, y + tall * 1.1],
-    ],
-    direction,
-    y,
-  };
-}
-
 function drawEar(grid, metrics, values, skin, sign) {
   const ear = earPolygon(metrics, values, sign);
-  const { rendering, side } = metrics;
+  const { rendering, side, rows } = metrics;
   const base = tone(rendering, side ? 0 : sign * 0.8);
+  const detail = rendering.level("earDetail");
+  const dark = (slot) => Math.max(RAMP.deep, slot - 1);
+  const cells = [];
+  const paint = (nx, ny, x, y) => {
+    cells.push([x, y]);
+    return skin[base];
+  };
+  if (ear.points) polygon(grid, ear.points, paint);
+  else ellipse(grid, ear.x, ear.y, ear.rx, ear.ry, paint);
+  if (side && rows >= 12) {
+    // On a bare temple the ear needs an edge of its own to stand out.
+    const own = new Set(cells.map(([x, y]) => y * grid.width + x));
+    for (const [x, y] of cells)
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) if (!own.has((y + dy) * grid.width + x + dx)) onto(grid, x + dx, y + dy, skin[RAMP.shadow]);
+  }
   if (!ear.points) {
-    ellipse(grid, ear.x, ear.y, ear.rx, ear.ry, () => skin[base]);
-    if (ear.ry >= 2) ellipse(grid, ear.x, ear.y + 0.3, ear.rx * 0.45, ear.ry * 0.5, () => skin[RAMP.deep]);
+    // One hollow, darker with more detail and then with a lit rim above it.
+    if (ear.ry >= 2 && ear.rx >= 2) ellipse(grid, ear.x, ear.y + 0.3, ear.rx * 0.45, ear.ry * 0.5, () => skin[detail ? RAMP.deep : dark(base)]);
+    if (detail > 1 && ear.ry >= 3 && !rendering.lightNone) ellipse(grid, ear.x, ear.y - ear.ry * 0.62, ear.rx * 0.6, 0.8, () => skin[Math.min(RAMP.light, base + 1)]);
     return;
   }
-  polygon(grid, ear.points, () => skin[base]);
   const [root, tip, lower] = ear.points;
-  if (metrics.rows >= 12)
+  if (rows >= 12)
     polygon(
       grid,
       [
@@ -805,7 +724,18 @@ function drawEar(grid, metrics, values, skin, sign) {
         [lerp(root[0], tip[0], 0.78), lerp(root[1], tip[1], 0.78) + 0.6],
         [lower[0], lower[1] - 0.6],
       ],
-      () => skin[RAMP.shadow],
+      () => skin[dark(base)],
+    );
+  // The deep fold next to the head, where the ear leaves the cheek.
+  if (detail && rows >= 18)
+    polygon(
+      grid,
+      [
+        [lerp(root[0], tip[0], 0.16), lerp(root[1], lower[1], 0.4)],
+        [lerp(root[0], tip[0], detail > 1 ? 0.52 : 0.4), lerp(lerp(root[1], tip[1], 0.5), lower[1], 0.5)],
+        [lerp(root[0], lower[0], 0.7), lower[1] - 0.4],
+      ],
+      () => skin[RAMP.deep],
     );
 }
 
@@ -817,29 +747,33 @@ const BEASTS = {
 };
 
 function drawSpecies(grid, metrics, values, palette) {
-  const { cx, top, rows, half, side, facingSign, rendering } = metrics;
+  const { cx, top, rows, half, side, facingSign, rendering, limits } = metrics;
   const back = values.view === "back";
   // Ears and horns start under the hair and rise past its volume.
-  const lift = half * 2 * (0.03 + (Number(values.hairVolume ?? 50) / 100) * 0.1);
+  const volume = values.hairstyle === "none" ? 0 : Number(values.hairVolume ?? 50) / 100;
+  const lift = half * 2 * (0.03 + volume * 0.1);
   const beast = BEASTS[values.species];
   const places = side ? [[-facingSign, 0.12], [facingSign, 0.02]] : [[-1, 1], [1, 1]];
+  // Room beside the centre line, so nothing grows past the canvas.
+  const beside = (sign) => (sign > 0 ? limits.right - cx : cx - limits.left);
   if (beast && rows >= 4) {
     const fur = palette.tones(values.hairColor);
     const inner = palette.fixed("inner");
     for (const [sign, at] of places) {
-      const x = cx + sign * half * (side ? at + (sign === -facingSign ? 0.12 : 0) : beast.at);
       const width = Math.max(1.4, half * beast.width);
-      const height = rows * beast.height * 0.72 + lift;
+      const wanted = half * (side ? at + (sign === -facingSign ? 0.12 : 0) : beast.at);
+      const x = cx + sign * Math.min(wanted, beside(sign) - width);
       const root = top + rows * 0.12;
+      const height = Math.min(rows * beast.height * 0.72 + lift, root - limits.top);
       const slot = tone(rendering, sign * 0.7, -0.2);
       if (beast.round) {
         const r = Math.max(1.5, half * 0.34);
-        const y = top - lift * 0.55;
+        const y = Math.max(limits.top + r, top - lift * 0.55);
         ellipse(grid, x, y, r, r, () => fur[slot]);
         if (!back) ellipse(grid, x, y + r * 0.2, r * 0.52, r * 0.56, () => inner);
         continue;
       }
-      const tip = [x + sign * half * beast.lean, root - height];
+      const tip = [x + sign * Math.min(half * beast.lean, beside(sign) - Math.abs(x - cx)), root - height];
       polygon(grid, [[x - width, root], tip, [x + width, root]], () => fur[slot]);
       if (beast.tip)
         polygon(grid, [[lerp(x - width, tip[0], 0.66), lerp(root, tip[1], 0.66)], tip, [lerp(x + width, tip[0], 0.66), lerp(root, tip[1], 0.66)]], () => fur[RAMP.outline]);
@@ -855,25 +789,29 @@ function drawSpecies(grid, metrics, values, palette) {
     const demon = values.species === "demon-like";
     const horn = palette.fixedRamp(demon ? "demonHorn" : "horn");
     const steps = Math.max(6, Math.round(rows * 1.6));
+    const ridge = Math.max(3, Math.round(rows * 0.16));
     for (const [sign] of places) {
       const direction = side ? -facingSign : sign;
       const x0 = cx + (side ? (sign === facingSign ? facingSign * half * 0.34 : 0) : sign * half * 0.52);
       const y0 = top + rows * 0.08;
+      const thick = half * (demon ? 0.17 : 0.15);
+      const reach = Math.max(0, Math.min(half * (demon ? 0.42 : 0.62), beside(direction) - (x0 - cx) * direction - thick - 0.5));
+      const height = Math.min(rows * (demon ? 0.5 : 0.36) + lift, y0 - limits.top - 0.6);
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
         // Demon horns hook inward at the tip; dragon horns sweep outward.
-        const x = x0 + direction * half * (demon ? Math.sin(t * 2.7) * 0.42 : t * 0.62);
-        const y = y0 - (rows * (demon ? 0.5 : 0.36) + lift) * (demon ? t : Math.sin(t * 1.4));
-        const r = Math.max(0.6, half * (demon ? 0.17 : 0.15) * (1 - t * 0.85));
-        ellipse(grid, x, y, r, r, (nx) => horn[i % Math.max(3, Math.round(rows * 0.16)) === 0 ? RAMP.shadow : tone(rendering, nx)]);
+        const x = x0 + direction * reach * (demon ? Math.sin(t * 2.7) : t);
+        const y = y0 - height * (demon ? t : Math.sin(t * 1.4));
+        const r = Math.max(0.6, thick * (1 - t * 0.85));
+        ellipse(grid, x, y, r, r, (nx) => horn[i % ridge === 0 && rows >= 12 ? RAMP.shadow : tone(rendering, nx)]);
       }
     }
   }
   if (values.species === "angelic") {
     const gold = palette.fixedRamp("halo");
-    const y = top - lift - Math.max(2, rows * 0.2);
-    const rx = half * 0.78;
     const ry = Math.max(1, rows * 0.08);
+    const y = Math.max(limits.top + ry, top - lift - Math.max(2, rows * 0.2));
+    const rx = Math.min(half * 0.78, beside(1) - 1);
     const thickness = Math.max(1, rows * 0.045);
     for (let a = 0; a < 360; a += 2) {
       const r = (a * Math.PI) / 180;
@@ -883,57 +821,86 @@ function drawSpecies(grid, metrics, values, palette) {
   }
 }
 
+// A face is nearly flat in front and turns away quickly at its contour. That
+// leaves one narrow plane in shadow, which widens from the cheek to the jaw.
+function faceSlot(rendering, nx, t, modelled) {
+  const flatness = modelled ? 0.55 : 0.72;
+  const turn = Math.sign(nx) * smooth((Math.abs(nx) - flatness) / (1 - flatness));
+  return clamp(tone(rendering, turn, smooth((t - 0.8) / 0.2) * (modelled ? 0.7 : 0.4)), RAMP.shadow, RAMP.base);
+}
+
 export function drawHead(layout, values, palette, style, rng = null) {
-  const metrics = faceMetrics(layout, values);
-  const { frame, rendering, spans, top, rows } = metrics;
+  const shared = faceMetrics(layout, values);
+  // A checkerboard across a face reads as dirt, so skin never dithers.
+  const rendering = { ...shared.rendering, dither: 0 };
+  const metrics = { ...shared, rendering };
+  const { frame, spans, top, rows, cx, half } = metrics;
   const grid = new Grid(frame.width, frame.height, -1);
   const skin = palette.tones(values.skinTone);
   const back = values.view === "back";
-  const source = (rng || createRandom(1, "head")).fork("head-details");
-  const details = {
-    lean: source.chance(0.5) ? 1 : -1,
-    wideMouth: source.chance(0.5),
-    spots: Array.from({ length: 22 }, () => [source.next(), source.next()]),
-    droop: -1,
-  };
-  if (Number(values.asymmetry || 0) > 60) details.droop = details.lean > 0 ? 1 : 0;
+  const details = faceDetails(values, rng);
   drawSpecies(grid, metrics, values, palette);
   if (!metrics.side) for (const sign of [-1, 1]) drawEar(grid, metrics, values, skin, sign);
-  // Hair throws a band of shadow over the forehead.
-  const shaded = !back && values.hairstyle !== "none" && values.bangs !== "none" && !rendering.lightNone;
+  const modelled = rendering.level("faceModelling");
+  const shade = back ? null : fringeShade(layout, values, metrics, rng, modelled);
   spans.forEach(([left, right], row) => {
     const t = (row + 0.5) / rows;
-    const width = right - left;
     for (let x = left; x < right; x++) {
-      const nx = ((x + 0.5 - left) / width) * 2 - 1;
-      // A face stays mostly lit; only a narrow far edge falls into shadow.
-      let slot = tone(rendering, nx * (rows < 16 ? 0.52 : 0.6), (t - 0.45) * 0.5, x, top + row);
-      if (shaded && t < 0.47) slot = Math.min(slot, RAMP.shadow);
+      const nx = ((x + 0.5 - left) / (right - left)) * 2 - 1;
+      let slot = rows < 12 ? RAMP.base : faceSlot(rendering, nx, t, modelled);
+      if (shade?.(x, top + row)) slot = Math.min(slot, RAMP.shadow);
       grid.set(x, top + row, skin[slot]);
     }
   });
   if (metrics.side) drawEar(grid, metrics, values, skin, 1);
   if (back) {
-    finishOutline(grid, palette, values, style);
+    finishOutline(grid, palette, values, style, { rendering });
     return trimPart(grid, frame.pivotX, frame.pivotY, headWorld(layout));
   }
-  // The far side of the jaw reads as a soft plane once there is room for it.
-  if (rows >= 18 && !rendering.lightNone && !rendering.flat && !metrics.side) {
-    const dark = rendering.lightFromLeft ? 1 : -1;
-    for (let row = Math.round(rows * 0.7); row < rows; row++) {
-      const span = spans[row];
-      if (span[1] - span[0] < 4) continue;
-      onto(grid, dark > 0 ? span[1] - 1 : span[0], top + row, skin[RAMP.shadow]);
-      if (row > rows * 0.86) onto(grid, dark > 0 ? span[1] - 2 : span[0] + 1, top + row, skin[RAMP.shadow]);
-    }
+  // The cheek that faces the light catches one small, clean patch of it, unless
+  // the blush already sits there.
+  const blushing = Number(values.blush || 0) + (moodFor(values).blush || 0) > 6;
+  if (modelled && !blushing && !rendering.lightNone && !rendering.flat && Math.abs(rendering.lx) > 0.2) {
+    const s = rendering.lx < 0 ? -1 : 1;
+    const x = metrics.side ? cx + metrics.facingSign * half * 0.4 : cx + s * half * 0.56;
+    if (!metrics.side || s === metrics.facingSign)
+      ellipse(grid, x, metrics.eyeTop + metrics.eyeH + rows * 0.07, half * 0.22, Math.max(0.8, rows * 0.032), (nx, ny, px, py) => (insideFace(metrics, px, py) && grid.get(px, py) === skin[RAMP.base] ? skin[RAMP.light] : -1));
   }
   drawSkinDetails(grid, metrics, values, palette, skin, details);
   drawNose(grid, metrics, values, skin);
   drawMouth(grid, metrics, values, palette, skin, details);
   for (const box of metrics.eyeBoxes) drawEye(grid, metrics, values, palette, skin, box, details);
   const brow = palette.tones(values.hairColor);
-  for (const [x, y, strength] of browPixels(metrics, values, source))
+  for (const [x, y, strength] of browPixels(metrics, values, rng))
     onto(grid, x, y, brow[strength === 0 ? RAMP.shadow : strength === 2 ? RAMP.outline : RAMP.deep]);
-  finishOutline(grid, palette, values, style);
+  if (metrics.eyeH >= 5)
+    for (const box of metrics.eyeBoxes) mendEye(grid, metrics, box, [skin, palette.tones(values.heterochromia && box.index === 1 ? values.heterochromiaColor : values.irisColor)]);
+  // Eyes are drawn pixel by pixel on purpose, so clean-up leaves them alone.
+  const inEye = (x, y) =>
+    y >= metrics.eyeTop - 3 && y <= metrics.eyeTop + metrics.eyeH + 1 &&
+    metrics.eyeBoxes.some((box) => x >= box.x - 3 && x < box.x + box.w + 3);
+  // Horns, animal ears and halos lie outside the face.
+  settle(grid, (x, y) => !insideFace(metrics, x, y));
+  const drawn = grid.pixels.slice();
+  finishOutline(grid, palette, values, style, { rendering, keep: inEye });
+  evenOutline(grid, drawn);
   return trimPart(grid, frame.pivotX, frame.pivotY, headWorld(layout));
+}
+
+// Which skin lies in the shadow of the hair: a few rows below the real edge of
+// the fringe, moved a little to the side the light does not reach.
+function fringeShade(layout, values, metrics, rng, modelled) {
+  const { rendering, rows, cx } = metrics;
+  const depth = modelled ? rendering.contact(rows * 0.08) : Math.min(1, rendering.contact(1));
+  if (!depth || rendering.lightNone || rows < 12 || ["none", "buzz"].includes(values.hairstyle)) return null;
+  const edge = fringeEdge(layout, values, metrics, rng);
+  const line = rows >= 16 && rendering.outline ? rendering.outlineThickness : 0;
+  const slide = (rendering.lx < -0.2 ? 1 : rendering.lx > 0.2 ? -1 : 0) * Math.round(rows * 0.03);
+  return (x, y) => {
+    const column = clamp(x - slide - edge.from, 0, edge.end.length - 1);
+    // Next to a parting the lower of both neighbours counts, so the shadow stays
+    // attached to the hair instead of floating beside it.
+    const own = edge.end[clamp(x - edge.from, 0, edge.end.length - 1)];
+    return y < Math.max(own + line, edge.end[column] + line + depth) && Math.abs(x + 0.5 - cx) < metrics.half * 2;
+  };
 }

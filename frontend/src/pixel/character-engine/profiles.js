@@ -7,6 +7,8 @@
 // Presentation profiles describe a drawing, not a person. They only bias
 // anatomy and facial construction; hair, clothing and colours never change.
 
+import { DETAIL_KEYS, DETAIL_PRESETS } from "./detail.js";
+
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export const ANATOMY_KEYS = [
@@ -167,9 +169,12 @@ export const ART_STYLE_PROFILES = {
   "high-detail": { ratio: 0.2, deltas: { detailLevel: 30 } },
 };
 
-const LIMITS = { eyeTilt: [-50, 50] };
+const LIMITS = { eyeTilt: [-50, 50], paletteDepth: [3, 7] };
 
-export function resolveEffectiveConfig(raw, overrides = {}) {
+// `direction` is the character block of the chosen art style and `locked` the
+// parameters the user pinned. Neither a detail preset nor a style may move a
+// pinned rendering slider.
+export function resolveEffectiveConfig(raw, overrides = {}, { direction = null, locked = [] } = {}) {
   const input = { ...raw, ...overrides };
   const effective = { ...input };
   const sources = {};
@@ -200,10 +205,19 @@ export function resolveEffectiveConfig(raw, overrides = {}) {
   collect("age", age.deltas, 1, custom);
   collect("species", SPECIES_PROFILES[input.species]?.deltas, 1, custom);
   collect("anime style", art.deltas, 1, custom);
+  const pinned = new Set(locked || []);
+  const free = (deltas) =>
+    Object.fromEntries(Object.entries(deltas || {}).filter(([key]) => DETAIL_KEYS.includes(key) && !pinned.has(key)));
+  const preset = free(DETAIL_PRESETS[input.detailPreset]?.deltas);
+  collect("detail preset", preset);
+  collect("art style", free(direction?.deltas));
   for (const [key, delta] of Object.entries(totals)) {
     const [min, max] = LIMITS[key] || [0, 100];
-    const base = Number(input[key] ?? 50);
-    effective[key] = clamp(base + delta, min, max);
+    // A detail preset stands for positions of the sliders, which Custom writes
+    // down. So it stops at their ends before an art style adds its part.
+    const shift = preset[key] || 0;
+    const base = clamp(Number(input[key] ?? 50) + shift, min, max);
+    effective[key] = clamp(base + delta - shift, min, max);
   }
   const ratioDelta = age.ratio + art.ratio;
   if (ratioDelta) {
@@ -237,5 +251,18 @@ export function bakeCustomFrame(params) {
   const next = { ...params, bodyFrame: "custom" };
   for (const key of ANATOMY_KEYS)
     if (effective[key] !== undefined) next[key] = Math.round(effective[key]);
+  return next;
+}
+
+// The same for detail: Custom starts from what the preset currently asks for.
+// Shifts that come from the art style stay with the style. A preset does not
+// move locked sliders, so they keep their value here as well.
+export function bakeDetailPreset(params, { locked = [] } = {}) {
+  const deltas = DETAIL_PRESETS[params.detailPreset]?.deltas || {};
+  const next = { ...params, detailPreset: "custom" };
+  for (const [key, delta] of Object.entries(deltas)) {
+    const [min, max] = LIMITS[key] || [0, 100];
+    if (params[key] !== undefined && !locked.includes(key)) next[key] = clamp(Number(params[key]) + delta, min, max);
+  }
   return next;
 }

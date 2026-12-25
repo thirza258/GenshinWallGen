@@ -208,15 +208,31 @@ function sidePose(angles, facing) {
 
 // `blade` is the weapon's angle on screen. The part itself is relative to the
 // hand, so everything the arm already adds has to be taken out again.
-function holdWeapon(rig, pose, blade = 0) {
+function holdWeapon(rig, pose, blade = 0, values = {}) {
   const weapon = rig.find((part) => part.id === "weapon");
   if (!weapon) return pose;
   const chain = PARENT_CHAIN[weapon.parent.startsWith("left") ? "left" : "right"];
   const held = chain.reduce((sum, id) => sum + (pose[id] || 0), 0);
   // A blade held straight up over the head would leave the canvas. The higher
   // the hand, the further it leans the way the arm is already pointing.
-  const lean = blade ? 0 : Math.min(1, Math.max(0, (Math.abs(held) - 95) / 55)) * 58 * -Math.sign(held);
+  const raised = blade ? 0 : Math.min(1, Math.max(0, (Math.abs(held) - 95) / 55)) * 58 * -Math.sign(held);
+  const lean = raised || (blade ? 0 : trailing(chain, pose, values));
   return { ...pose, weapon: Math.round((blade + lean - held) * 10) / 10 };
+}
+
+// In profile the far hand swings behind the body, and an upright blade would
+// vanish there for a few frames. The further back the hand is, the more the
+// blade trails behind the figure. A shaft sticks out on both sides anyway and
+// only leans a little.
+const TRAIL = { sword: 70, dagger: 70, wand: 70, axe: 70, staff: 30, spear: 30 };
+function trailing([hand, forearm, upperArm, torso], pose, values) {
+  const near = values?.facing === "right" ? "right" : "left";
+  if (viewOf(values) !== "side" || !TRAIL[values?.weapon] || hand.startsWith(near)) return 0;
+  const forward = values?.facing === "right" ? -1 : 1;
+  const upper = (((pose[torso] || 0) + (pose[upperArm] || 0)) * Math.PI) / 180;
+  const lower = upper + ((pose[forearm] || 0) * Math.PI) / 180;
+  const ahead = ((Math.sin(upper) + Math.sin(lower)) / 2) * forward;
+  return forward * TRAIL[values.weapon] * Math.min(1, Math.max(0, (0.35 - ahead) / 0.45));
 }
 
 // Side poses are written with the near arm striking. When the weapon is in the
@@ -246,7 +262,7 @@ export function presetPose(rig, name = "standing", values = {}) {
     return holdWeapon(rig, poseFor(rig, { ...angles, ...arms }), blade);
   }
   const raised = name === "attacking" ? 48 : 0;
-  return holdWeapon(rig, poseFor(rig, angles), viewOf(values) === "side" && values.facing !== "right" ? -raised : raised);
+  return holdWeapon(rig, poseFor(rig, angles), viewOf(values) === "side" && values.facing !== "right" ? -raised : raised, values);
 }
 
 // The gear module solves how far the arm must open to keep each weapon clear
@@ -394,12 +410,13 @@ function frontCycle(animation, phase, emote) {
         "right-forearm": (run ? 58 : 10) + left * (run ? 34 : 24),
       };
     }
+    // The trunk stays straight here: rocking it on the spot redraws every fold.
     case "fall":
-      return { ...mirrored({ arm: 122 + wave * 9, forearm: 16 + beat * 6, thigh: 16 + wave * 5, shin: -30, foot: 12 }), torso: wave * 3, head: -3 };
+      return { ...mirrored({ arm: 122 + wave * 9, forearm: 16 + beat * 6, thigh: 16 + wave * 5, shin: -30, foot: 12 }), head: -3 };
     case "cast":
       return { ...mirrored({ arm: 74 + wave * 10, forearm: 38 + beat * 8, thigh: 7, shin: -6 }), head: -3 + wave * 1.5, blade: wave * 6 };
     case "block":
-      return { ...POSE_PRESETS.guard, "left-forearm": -96 + wave * 4, "right-upper-arm": -30, "right-forearm": 74 + wave * 4, torso: wave * 1.5 };
+      return { ...POSE_PRESETS.guard, "left-forearm": -96 + wave * 4, "right-upper-arm": -30, "right-forearm": 74 + wave * 4 };
     case "victory":
       return { ...mirrored({ arm: 128 + Math.abs(wave) * 18, forearm: 20 + beat * 8, thigh: 6 + Math.abs(wave) * 5, shin: -6 - Math.abs(wave) * 9 }), head: -3 + wave * 3 };
     default:
@@ -458,11 +475,11 @@ function sideCycle(animation, phase, emote) {
       };
     }
     case "fall":
-      return { torso: 6 + wave * 3, "near-upper-arm": 128 + wave * 10, "near-forearm": 10, "far-upper-arm": 146 - wave * 10, "far-forearm": 10, "near-thigh": 24 + wave * 6, "near-shin": -46, "far-thigh": -8 - wave * 6, "far-shin": -34 };
+      return { torso: 6, "near-upper-arm": 128 + wave * 10, "near-forearm": 10, "far-upper-arm": 146 - wave * 10, "far-forearm": 10, "near-thigh": 24 + wave * 6, "near-shin": -46, "far-thigh": -8 - wave * 6, "far-shin": -34 };
     case "cast":
       return { ...SIDE_POSES.casting, "near-upper-arm": 78 + wave * 10, "far-upper-arm": 94 + wave * 8, head: wave * 2, blade: wave * 6 };
     case "block":
-      return { ...SIDE_POSES.guard, "near-forearm": 74 + wave * 4, "far-forearm": 62 + wave * 4, torso: 4 + wave * 1.5 };
+      return { ...SIDE_POSES.guard, "near-forearm": 74 + wave * 4, "far-forearm": 62 + wave * 4, torso: 4 };
     case "victory":
       return { ...SIDE_POSES.victory, "near-upper-arm": 146 + Math.abs(wave) * 18, "far-upper-arm": 134 + Math.abs(wave) * 18, "near-thigh": Math.abs(wave) * 8, "near-shin": -Math.abs(wave) * 14 };
     default:
@@ -502,6 +519,26 @@ function secondary(pose, phase, values) {
   return pose;
 }
 
+// A trunk or head that sways by about a pixel does not move. Its straight
+// lines and the face only break into stairs, and in a cycle those flicker. It
+// holds one angle for the whole clip instead. The head is judged by its angle
+// on screen, so it stays upright on a turned body.
+const STILL = 1.5;
+function steady(rig, poses) {
+  const sway = (id, angles) => {
+    const part = rig.find((entry) => entry.id === id);
+    const reach = part ? (Math.max(part.pivotY, part.height - part.pivotY) * Math.PI) / 180 : 0;
+    const [low, high] = [Math.min(...angles), Math.max(...angles)];
+    if (((high - low) / 2) * reach >= STILL) return angles;
+    const middle = (low + high) / 2;
+    return angles.map(() => (Math.abs(middle) * reach < STILL ? 0 : middle));
+  };
+  const torso = sway("torso", poses.map((pose) => pose.torso || 0));
+  const carried = poses.map((pose, index) => torso[index] + (pose.neck || 0));
+  const head = sway("head", poses.map((pose, index) => carried[index] + (pose.head || 0)));
+  return poses.map((pose, index) => ({ ...pose, torso: torso[index], head: head[index] - carried[index] }));
+}
+
 export function proceduralAnimation(rig, animation, { frames = null, seed = 1, values = null } = {}) {
   const ids = rig.map((part) => part.id);
   const context = { rigIds: ids, clip: animation, ...(values || {}) };
@@ -513,10 +550,14 @@ export function proceduralAnimation(rig, animation, { frames = null, seed = 1, v
   // A small seeded head offset keeps two characters in one scene from moving
   // in lockstep. It is constant within a clip, so loops never jitter.
   const lean = rng.float(-0.8, 0.8);
-  const make = (index) => {
-    const phase = (index / count) * Math.PI * 2;
-    if (animation === "none" || (!clip && !DEFAULT_FRAMES[animation]))
-      return presetPose(rig, values?.pose || "standing", values || {});
+  const steps = Array.from({ length: count }, (_, index) => index);
+  const rounded = (pose) => Object.fromEntries(ids.map((id) => [id, Math.round((pose[id] || 0) * 10) / 10]));
+  if (animation === "none" || (!clip && !DEFAULT_FRAMES[animation]))
+    return steps.map(() => rounded(presetPose(rig, values?.pose || "standing", values || {})));
+  const phaseOf = (index) => (index / count) * Math.PI * 2;
+  const blades = [];
+  const bodies = steps.map((index) => {
+    const phase = phaseOf(index);
     const source = clip
       ? samplePoses(clip, count > 1 ? index / (count - 1) : 1)
       : side
@@ -534,14 +575,12 @@ export function proceduralAnimation(rig, animation, { frames = null, seed = 1, v
       blade = stance.blade;
     }
     pose.head = (pose.head || 0) + lean;
-    return holdWeapon(rig, secondary(pose, phase, context), blade);
-  };
-  return Array.from({ length: count }, (_, index) => {
-    const pose = make(index);
-    const filtered = {};
-    for (const id of ids) filtered[id] = Math.round((pose[id] || 0) * 10) / 10;
-    return filtered;
+    blades[index] = blade;
+    return pose;
   });
+  return steady(rig, bodies).map((pose, index) =>
+    rounded(holdWeapon(rig, secondary(pose, phaseOf(index), context), blades[index], values)),
+  );
 }
 
 export function animationEvents(animation, frameCount) {

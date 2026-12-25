@@ -3,7 +3,7 @@
 // remain the source of truth for rendering.
 import { archetypeById } from "./archetypes.js";
 import { ANATOMY_KEYS } from "./profiles.js";
-import { resolvedHairStyle } from "../generators/characters/hair.js";
+import { resolvedHairStyle } from "../generators/characters/hair-shape.js";
 
 export const CHARACTER_DEFINITION_VERSION = 2;
 
@@ -81,6 +81,13 @@ export function characterDefinition(result, { name = null } = {}) {
     },
     rendering: {
       resolution: result.width,
+      height: result.height,
+      // The art style belongs to the generator settings, not to the parameters.
+      artDirection: result.style,
+      tier: layout.budget?.tier,
+      detailPreset: values.detailPreset,
+      shading: values.shadingStyle,
+      paletteDepth: values.paletteDepth,
       style: values.artStyle,
       outline: values.outlineStyle,
       outlineThickness: values.outlineThickness,
@@ -95,6 +102,13 @@ export function characterDefinition(result, { name = null } = {}) {
       interpolation: values.interpolation,
     },
     palette: result.paletteName || "Custom",
+    colorMode: result.config?.colorMode,
+    // Only designs with a palette of their own carry its colors.
+    ...(result.config?.customPalette?.length ? { customPalette: [...result.config.customPalette] } : {}),
+    ...(result.config?.referencePalette?.length ? { referencePalette: [...result.config.referencePalette] } : {}),
+    // Presets and styles leave locked sliders and colors alone, so the locks
+    // belong to the picture.
+    locked: [...(result.config?.locked || [])],
     quality: result.quality || null,
     // The raw choices rebuild the character exactly. The effective anatomy is
     // informative only: feeding it back in would apply the profiles twice.

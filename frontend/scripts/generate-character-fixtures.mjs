@@ -7,7 +7,9 @@ import { dirname, join } from "node:path";
 import { defaultConfig, generate } from "../src/pixel/generators/index.js";
 import { rasterizeRig } from "../src/pixel/generators/animation/keyframes.js";
 import { characterSchemaFor } from "../src/pixel/generators/characters/index.js";
+import { STYLE_PRESETS } from "../src/pixel/generators/core/styles.js";
 import { CHARACTER_ARCHETYPES } from "../src/pixel/character-engine/archetypes.js";
+import { DETAIL_PRESETS } from "../src/pixel/character-engine/detail.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
@@ -150,17 +152,46 @@ const MATRIX = [
     [32, 64, 128].map((size) => ({
       group: "views", name: `adventurer-${view}@${size}`, template: "character-adventurer", size, params: { view },
     }))),
+  // Every tier with three builds and outfits.
+  ...["character-female-adventurer", "character-knight", "character-child-adventurer"].flatMap((template) =>
+    [[16, 16], [24, 24], [24, 48], [32, 48], [48, 64], [64, 96], [96, 128], [128, 192], [192, 256]].map(([width, height]) => ({
+      group: "tiers", name: `${template.replace("character-", "")}@${width}x${height}`, template, width, height, params: {},
+    }))),
+  ...[[24, 48], [64, 96], [128, 192]].flatMap(([width, height]) =>
+    Object.keys(DETAIL_PRESETS).filter((id) => id !== "custom").map((detailPreset) => ({
+      group: "presets", name: `${detailPreset}@${width}x${height}`, template: "character-battle-mage", width, height, params: { detailPreset },
+    }))),
+  ...STYLE_PRESETS.map(({ id }) => ({
+    group: "styles", name: `style=${id}@96x128`, template: "character-adventurer", width: 96, height: 128, style: id, params: {},
+  })),
+  ...[[48, 64], [96, 128]].flatMap(([width, height]) =>
+    listed("topMaterial").map((topMaterial) => ({
+      group: "materials", name: `topMaterial=${topMaterial}@${width}x${height}`, template: "custom-character", width, height,
+      params: { ...PLAIN, topMaterial },
+    }))),
+  ...listed("weaponMaterial").map((weaponMaterial) => ({
+    group: "materials", name: `weaponMaterial=${weaponMaterial}@96x128`, template: "custom-character", width: 96, height: 128,
+    params: { ...PLAIN, weapon: "axe", weaponMaterial },
+  })),
+  ...vary("hair", "hairTexture", listed("hairTexture"), { ...PLAIN, hairstyle: "medium-layered" }),
+  ...["front", "side"].flatMap((view) =>
+    [[48, 64], [96, 128]].flatMap(([width, height]) =>
+      [0, 1, 2, 3].map((frame) => ({
+        group: "frames", name: `walk-${view}-${frame}@${width}x${height}`, template: "character-female-student", width, height, frame,
+        params: { animation: "walk", view },
+      })))),
 ];
 
 const groups = new Map();
-const matrix = MATRIX.map(({ group, name, template, size, params }) => {
+const matrix = MATRIX.map((entry) => {
+  const { group, template, size, width = size, height = size, style = "16-bit-rpg", frame = 0, params } = entry;
   const result = generate(defaultConfig("character", template, {
-    seed: MATRIX_SEED, width: size, height: size, palette: "Storybook", style: "16-bit-rpg", params,
+    seed: MATRIX_SEED, width, height, palette: "Storybook", style, params,
   }));
-  const pixels = rasterizeRig(result.rig, result.frames[0].pose, size, size, { pixelSnap: true });
+  const pixels = rasterizeRig(result.rig, result.frames[frame].pose, width, height, { pixelSnap: true });
   if (!groups.has(group)) groups.set(group, []);
-  groups.get(group).push({ pixels, palette: result.palette, size });
-  return { group, name, template, size, params, hash: hashPixels(pixels) };
+  groups.get(group).push({ pixels, palette: result.palette, width, height });
+  return { ...entry, hash: hashPixels(pixels) };
 });
 writeFileSync(
   MATRIX_PATH,
@@ -168,23 +199,26 @@ writeFileSync(
 );
 
 function writeSheet(path, items, columns = 12) {
-  const cell = Math.max(...items.map((item) => item.size));
-  const width = cell * columns;
-  const height = cell * Math.ceil(items.length / columns);
+  const cellWidth = Math.max(...items.map((item) => item.width));
+  const cellHeight = Math.max(...items.map((item) => item.height));
+  const width = cellWidth * columns;
+  const height = cellHeight * Math.ceil(items.length / columns);
   const palette = [];
   const lookup = new Map();
   const pixels = new Array(width * height).fill(-1);
   items.forEach((item, index) => {
-    const left = (index % columns) * cell + Math.floor((cell - item.size) / 2);
-    const top = Math.floor(index / columns) * cell + cell - item.size;
+    const left = (index % columns) * cellWidth + Math.floor((cellWidth - item.width) / 2);
+    const top = Math.floor(index / columns) * cellHeight + cellHeight - item.height;
     item.pixels.forEach((value, offset) => {
       if (value < 0) return;
       const hex = item.palette[value];
       if (!lookup.has(hex)) lookup.set(hex, palette.push(hex) - 1);
-      pixels[(top + Math.floor(offset / item.size)) * width + left + (offset % item.size)] = lookup.get(hex);
+      pixels[(top + Math.floor(offset / item.width)) * width + left + (offset % item.width)] = lookup.get(hex);
     });
   });
   writePng(path, pixels, width, height, palette);
 }
-for (const [group, items] of groups) writeSheet(join(OUT_DIR, `sheet-${group}.png`), items);
+// Groups with one row per size or build read best in rows of that length.
+const COLUMNS = { tiers: 9, presets: 5, materials: 11, frames: 4 };
+for (const [group, items] of groups) writeSheet(join(OUT_DIR, `sheet-${group}.png`), items, COLUMNS[group]);
 console.log(`Wrote ${matrix.length} matrix cases and ${groups.size} contact sheets`);

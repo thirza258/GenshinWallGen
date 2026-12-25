@@ -78,14 +78,20 @@ export function ontoRect(grid, x, y, width, height, color) {
     for (let px = Math.round(x); px < Math.round(x) + width; px++) onto(grid, px, py, color);
 }
 
-export function gem(grid, x, y, size, ramp) {
+// `light` is the rendering's light vector. The glint sits on the corner that
+// faces it and the dark corner opposite, whichever way the light comes from.
+export function gem(grid, x, y, size, ramp, light = null) {
   if (size <= 1) {
     grid.set(x, y, ramp[RAMP.light]);
     return;
   }
   grid.rect(x, y, size, size, ramp[RAMP.base]);
-  grid.set(x, y, ramp[RAMP.specular]);
-  grid.set(x + size - 1, y + size - 1, ramp[RAMP.deep]);
+  if (light?.lightNone) return;
+  const fromRight = (light?.lx ?? -1) > 0;
+  const fromBelow = (light?.ly ?? -1) > 0;
+  const far = size - 1;
+  grid.set(x + (fromRight ? far : 0), y + (fromBelow ? far : 0), ramp[RAMP.specular]);
+  grid.set(x + (fromRight ? 0 : far), y + (fromBelow ? 0 : far), ramp[RAMP.deep]);
 }
 
 const PART_LIMIT = 256;

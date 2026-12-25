@@ -193,6 +193,8 @@ export function configCacheKey(config) {
     density: config.density,
     detail: config.detail,
     params: config.params,
+    locked: config.locked,
+    componentSeeds: config.componentSeeds,
     customPalette: config.customPalette,
     referencePalette: config.referencePalette,
   });
